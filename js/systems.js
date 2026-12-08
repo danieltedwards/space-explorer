@@ -10,6 +10,13 @@ import {PR} from './renderer.js';
 import {isTouch} from './core.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
+// Classes only real stars use (generated systems pick from M to B).
+Object.assign(CLS,{O:{n:'Blue star',c:[.55,.68,1],r:62},A:{n:'Hot white star',c:[.86,.9,1],r:46},D:{n:'White dwarf',c:[.92,.95,1],r:12}});
+const TEFF={O:35000,B:15000,A:8800,F:6600,G:5700,K:4500,M:3200,D:12000};
+// Spectral type text (e.g. "K1III", "sdM4", "DA2") to class letter, size factor and a plain-words name.
+function specInfo(sp){sp=sp||'';const c=/^D/.test(sp)?'D':(sp.match(/[OBAFGKM]/)||['M'])[0],lc=(sp.match(/(Ia|Ib|III|II|IV|V)/)||[''])[0];
+ const giant=lc==='III',sg=lc==='Ia'||lc==='Ib'||lc==='II',col={O:'Blue',B:'Blue',A:'White',F:'Yellow-white',G:'Yellow',K:'Orange',M:'Red',D:'White'}[c];
+ return{c,k:sg?2.3:giant?1.7:1,n:sg?col+' supergiant':giant?col+' giant':CLS[c].n}}
 const SY=['ka','ru','vel','tor','an','mi','zen','or','la','qua','sid','ne','ix','pha','ro','dun','el','tha','cor','ys','bre','va','ter','ul','gan','os','ki','mar'];
 function genName(r){let s='';const k=2+(r()<.35);for(let i=0;i<k;i++)s+=SY[(r()*SY.length)|0];s=s[0].toUpperCase()+s.slice(1);return r()<.12?s+' Prime':s}
 
@@ -37,7 +44,7 @@ const LM=[
  {name:"Cat's Eye Nebula",img:'catseye',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:96.5,b:30,d:3000,col:[.6,1,.7],core:["Cat's Eye central star",'Dying star','A dying star that has been shedding shells of gas at regular intervals.'],fact:'Layer upon layer of gas around a dying star in Draco, roughly 3,000 light-years away.'},
  {name:'Tarantula Nebula',img:'tarantula',gal:'lmc',at:[.38,0,-.22],big:1,sub:'Star-forming nebula',kind:'nebula',col:[.6,.7,1],fact:'The biggest and brightest star-forming region in our Local Group of galaxies, about 161,000 light-years away in the Large Magellanic Cloud.'},
  {name:'NGC 602',img:'ngc602',gal:'smc',at:[.42,0,.22],sub:'Young star cluster',kind:'nebula',col:[.7,.6,1],fact:'Young stars carving a cavity in their birth cloud, in the Small Magellanic Cloud about 200,000 light-years away. Its gas is poor in heavy elements, like the early universe.'}];
-const sysType=s=>s.lm?s.lm.sub:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
+const sysType=s=>s.lm?s.lm.sub:s.real?specInfo(s.real[3][0][1]).n:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.real?realFact(s.real):s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
 
 // ----- Star system -----
 const SOL=[
@@ -55,6 +62,25 @@ const PAL={rocky:[[[.58,.53,.48],[.36,.32,.3],[.76,.7,.62]],[[.85,.6,.35],[.6,.3
  gas:[[[.86,.66,.46],[.6,.38,.22],[.96,.88,.76]],[[.56,.62,.86],[.36,.42,.72],[.86,.88,.98]],[[.42,.76,.7],[.26,.56,.56],[.76,.95,.9]],[[.66,.52,.8],[.46,.32,.6],[.9,.82,.96]]],
  icegiant:[[[.45,.7,.95],[.3,.5,.85],[.7,.88,1]],[[.5,.85,.85],[.35,.65,.7],[.8,.97,.97]]]};
 const TYPEN={rocky:'Rocky world',ice:'Frozen world',lava:'Lava world',terran:'Ocean world',gas:'Gas giant',icegiant:'Ice giant'};
+// ----- Real stars (js/near-stars.js) -----
+const realFact=R=>{const n=R[4].length,k=R[3].length;return 'Real star, '+R[1].toLocaleString()+' light-years from the Sun.'+(k>1?' '+k+' stars.':'')+(n?' '+n+' known planet'+(n>1?'s':'')+'.':' No planets confirmed yet.')};
+const METHOD={RV:'radial velocity',transit:'transit',imaging:'direct imaging',microlensing:'microlensing',timing:'timing'};
+// Known planets become game planets: real order, sizes and temperatures; orbits squeezed like Sol's (270 * sqrt(AU)); colors are a guess.
+function realPlanets(s,sunR){const R=s.real,st=R[3][0],si=specInfo(st[1]),L=st[2]||{O:1e5,B:1e3,A:20,F:3,G:1,K:.3,M:.01,D:.003}[si.c],Ts=TEFF[si.c],Ms=Math.max(.08,Math.min(20,L**(1/3.5)));
+ const Rs=Math.sqrt(L)*(5772/Ts)**2*.00465,r=rng(s.seed),out=[];let prev=sunR*1.8+10;
+ const pl=R[4].map(q=>({q,a:q[1]||(q[2]?Math.cbrt(Ms*(q[2]/365.25)**2):null)})).sort((x,y)=>(x.a??99)-(y.a??99));
+ for(const {q,a} of pl){const [name,,P,Re0,Me,T0,yr,m]=q;const Re=Re0||(Me?(Me<2?Me**.28:Me<130?Me**.59:11):null)||1.5,T=T0||(a?Ts*Math.sqrt(Rs/(2*a)):300);
+  let kind,tn;
+  if(Re>=6){kind='gas';tn=T>900?'Hot Jupiter':'Gas giant'}else if(Re>2.8){kind=T<500?'icegiant':'gas';tn=T<500?'Neptune-like planet':'Warm Neptune-like planet'}
+  else if(Re>1.6){kind=T>800?'lava':T<500?'icegiant':'rocky';tn=T<500?'Mini-Neptune or super-Earth':'Super-Earth'}
+  else{kind=T>900?'lava':T>400?'rocky':T>=180?'rocky':'ice';tn=T>900?'Lava world':T>400?'Hot rocky planet':T>=180?'Rocky planet, temperate zone':'Frozen rocky planet'}
+  const pals=kind==='gas'&&T>900?[PAL.gas[0]]:PAL[kind],orbit=Math.max(prev+(Re>6?60:40),a?270*Math.sqrt(a):prev+60);prev=orbit;
+  const d={name,kind,type:{rocky:0,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0,r:Math.max(2.2,Math.min(26,5.3*Re**.6)),tname:tn,band:kind==='icegiant'?.35:1,tilt:(r()-.5)*.3};
+  if(kind==='gas'||kind==='icegiant')d.atm=d.pal[2];else if(kind==='lava')d.atm=[1,.4,.15];else if(kind==='rocky'&&T<400&&Re>1)d.atm=[.6,.75,1];
+  const f=v=>v<10?v.toFixed(2):Math.round(v).toLocaleString();
+  d.fact='Real planet, found '+(yr||'')+(m?' by '+(METHOD[m]||m):'')+'. '+(P?'Orbits in '+f(P)+' days':'Orbit')+(a?' at '+f(a)+' AU':'')+'. About '+f(Re)+' Earth radii'+(T0||a?', around '+Math.round(T-273)+' °C':'')+'. Colors are a guess.';
+  out.push(d)}
+ return out}
 function genPlanets(s){const r=rng(s.seed),n=3+((r()*5)|0),out=[];let orbit=CLS[s.cls].r*3+60;const L='bcdefghi';
  for(let i=0;i<n;i++){orbit+=70+r()*120+(i>n*.45?120:0);const outer=i>n*.45,q=r();
   const kind=outer?(q<.55?'gas':q<.85?'icegiant':'ice'):(q<.45?'rocky':q<.65?'lava':q<.82?'terran':'ice');const pals=PAL[kind];
@@ -109,12 +135,12 @@ function imageNebula(grp,L,H,r){const map=imgTex(L.img,img=>{
  const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{map:{value:map},uB:{value:.8}},vertexShader:nebVS,fragmentShader:nebFS,transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide}));
  plane.scale.set(H,H,1);grp.add(plane)}
 const v2s=new T.Vector2();
-function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),cl=CLS[s.cls],sunR=s.sol?40:cl.r,list=[];
+function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),si=s.real?specInfo(s.real[3][0][1]):null,cl=CLS[s.cls],sunR=s.sol?40:cl.r*(si?si.k:1),list=[];
  S.sunMesh=new T.Mesh(new T.SphereGeometry(sunR,64,48),sunMat(cl.c));grp.add(S.sunMesh);S.suns.push(S.sunMesh);
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
  glow(sunR*7,.5,cl.c);glow(sunR*3.2,.55,[1,.97,.9]);sunLight.color.setRGB(...cl.c.map(v=>Math.min(1,v*1.1)));
- list.push({name:s.name,type:cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
- const defs=s.sol?SOL.map((d,i)=>({...d,seed:i*131+7,tname:d.tn})):genPlanets(s);
+ list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
+ const defs=s.sol?SOL.map((d,i)=>({...d,seed:i*131+7,tname:d.tn})):s.real?realPlanets(s,sunR):genPlanets(s);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
   const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,map:earthMap()}:d));tg.add(body);
   body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
@@ -125,7 +151,14 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
   const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
   for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);
    list.push({name:m.name,type:'Moon',fact:m.fact||(s.sol?'A moon of '+d.name+'.':'Generated moon.'),obj:mg,body:mb,r:m.r,moon:{p:pg,d:m.d+d.r,a:mi*2.1+d.seed%5,s:.08/(1+mi*.5)},spin:.03})}}
+ // Companion stars of real systems, placed beyond the planets (their real separations vary a lot).
+ const outer=defs.length?defs[defs.length-1].orbit:sunR*4;
+ if(s.real)s.real[3].slice(1).forEach(([nm,sp],k)=>{const ci=specInfo(sp),cc=CLS[ci.c],rr=cc.r*ci.k,dd=Math.max(outer*1.5,sunR*8)+k*rr*6+rr*3,a=2.2+k*2.4;
+  const m=new T.Mesh(new T.SphereGeometry(rr,48,32),sunMat(cc.c));m.position.set(Math.cos(a)*dd,0,Math.sin(a)*dd);grp.add(m);S.suns.push(m);
+  const g1=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...cc.c),transparent:true,opacity:.5,blending:ADD,depthWrite:false}));g1.scale.set(rr*7,rr*7,1);g1.position.copy(m.position);grp.add(g1);
+  list.push({name:nm,type:ci.n+(sp?' ('+sp+')':''),fact:'A companion star in the '+s.name+' system.',obj:m,r:rr,sun:true})});
+ if(!defs.length){const st=new V3(sunR*2.4,sunR*.6,sunR*4.2);S.sysEdge=Math.max(sunR*10,list.length>1?list[list.length-1].obj.position.length()*1.3:0);return{grp,list,start:st,look:new V3()}}
  const first=s.sol?defs[2]:(defs.find(d=>d.orbit>200)||defs[0]),fp=new V3(Math.cos(first.ang)*first.orbit,0,Math.sin(first.ang)*first.orbit),out=fp.clone().normalize();
  const start=fp.clone().add(out.multiplyScalar(first.r*3+14)).add(new V3(first.r*1.5+6,first.r*.6+3,0));
- S.sysEdge=defs[defs.length-1].orbit*1.25;return{grp,list,start,look:fp}}
-export {CLS,LM,buildSystem,genName,sysFact,sysType};
+ S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));return{grp,list,start,look:fp}}
+export {CLS,LM,buildSystem,genName,specInfo,sysFact,sysType};

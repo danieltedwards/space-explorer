@@ -45,6 +45,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Photos load only when needed and aren't precached. Service worker `spx-v13`.
    - Image hosts are blocked from the cloud sandbox; the photos were fetched in the browser on Dan's PC.
    - Next phases: 2 real nearby stars (HYG/Gaia) and known exoplanet systems (NASA Exoplanet Archive); 3 Sol's asteroid and Kuiper belts from real orbits, meteor showers; 4 black holes (Sagittarius A*, M87*), pulsars and magnetars.
-7. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
-8. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
-9. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
+7. **Real universe, phase 2 (Dec 2026):** the Sun's neighborhood is real. `js/near-stars.js` holds every star system within 20 light-years, every named star within 1,500, and every known planet host within about 108 (33 parsecs), at real galactic positions (HYG v4.1, CC BY-SA 4.0; planets from the NASA Exoplanet Archive via the Open Exoplanet Catalogue). Generated systems within 1,600 ly of the Sun are removed. Entering a real star shows its real class and size (giants and supergiants bigger), its companion stars, and its known planets in real order with real sizes and estimated temperatures; orbits are squeezed like Sol's (270 * sqrt(AU)) and colors are guesses, which the info card says. Stars with no known planets have no planets and no ring on the map. Saved-progress keys for real stars are `mw:100000+row`. Rebuild the data with `tools/build-near-stars.py`. Service worker `spx-v14`.
+8. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
+9. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
+10. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

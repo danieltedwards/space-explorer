@@ -19,7 +19,7 @@ function gZoom(f,sx,sy){const W=gc.clientWidth,H=gc.clientHeight;if(sx==null){sx
 function drawG(){if(!S.gOpen)return;const W=gc.clientWidth,H=gc.clientHeight,dp=Math.min(devicePixelRatio,2);gc.width=W*dp;gc.height=H*dp;const x=gx;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
  const half=S.cur.R*1.2,[hx,hy]=g2s(-half,-half,W,H);x.globalCompositeOperation='lighter';x.globalAlpha=.45;x.drawImage(haze(S.cur).image,hx,hy,half*2*gv.s,half*2*gv.s);x.globalAlpha=1;x.globalCompositeOperation='source-over';
  const names=gv.s>.55;let named=0;x.textAlign='left';
- const boxes=[],lbl=[],ord=S.systems.filter(s=>s.sol||s.lm).concat(S.systems.filter(s=>!s.sol&&!s.lm));for(const s of ord){const[px,py]=g2s(s.pos.x,s.pos.z,W,H);if(px<-30||py<-30||px>W+30||py>H+30)continue;const c=s.lm?s.lm.col:CLS[s.cls].c,rad=s.lm?3.6:gv.s>1.2?2.6:1.7;
+ const boxes=[],lbl=[],ord=S.systems.filter(s=>s.sol||s.lm).concat(S.systems.filter(s=>s.real&&s.real[4].length),S.systems.filter(s=>s.real&&!s.real[4].length),S.systems.filter(s=>!s.sol&&!s.lm&&!s.real));for(const s of ord){const[px,py]=g2s(s.pos.x,s.pos.z,W,H);if(px<-30||py<-30||px>W+30||py>H+30)continue;const c=s.lm?s.lm.col:CLS[s.cls].c,rad=s.lm?3.6:gv.s>1.2?2.6:1.7;
   x.fillStyle=`rgb(${c[0]*255|0},${c[1]*255|0},${c[2]*255|0})`;x.beginPath();x.arc(px,py,rad,0,6.283);x.fill();
   if(visSys.has(S.cur.id+':'+s.i)){x.strokeStyle='#ffb347';x.lineWidth=1;x.beginPath();x.arc(px,py,rad+3,0,6.283);x.stroke()}
   if(s.lm||s.sol||(names&&named<90)){x.font=(s.lm||s.sol?'500 12px':'11px')+' "Exo 2",sans-serif';const tw=x.measureText(s.name).width,bx=[px+5,py-8,px+9+tw,py+6];

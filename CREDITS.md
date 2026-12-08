@@ -27,4 +27,6 @@ The real space photos in `assets/space/` are used under the [Creative Commons At
 | Cat's Eye Nebula (Hubble) | ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA) | [ESA/Hubble heic0414a](https://esahubble.org/images/heic0414a/) |
 | Bode's Galaxy, M81 (Hubble) | NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics) | [ESA/Hubble heic0710a](https://esahubble.org/images/heic0710a/) |
 
+Star and planet data: real stars near the Sun come from the [HYG database](https://github.com/astronexus/HYG-Database) v4.1 (CC BY-SA 4.0; the trimmed copy in `js/near-stars.js` is shared under the same licence). Known exoplanets come from the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), as packaged by the [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/oec_gzip) (MIT). Planet colors in the game are guesses.
+
 Other sources: Earth climate map from [Natural Earth](https://www.naturalearthdata.com/) (public domain); [three.js](https://threejs.org/) r128 (MIT). Positions and distances are rounded published figures.
