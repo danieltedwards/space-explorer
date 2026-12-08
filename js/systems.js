@@ -6,6 +6,7 @@ import {sunLight} from './renderer.js';
 import {atmMat,cloudMat,diskMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
 import {S} from './state.js';
 import {imgTex} from './credits.js';
+import {addSol,solAngle} from './solar.js';
 import {PR} from './renderer.js';
 import {isTouch} from './core.js';
 
@@ -47,6 +48,7 @@ const LM=[
 const sysType=s=>s.lm?s.lm.sub:s.real?specInfo(s.real[3][0][1]).n:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.real?realFact(s.real):s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
 
 // ----- Star system -----
+// Sol: orbit sizes are squeezed (270 * sqrt(AU), roughly); each planet sits at its real longitude on 1 January 2000 (solAngle).
 const SOL=[
  {name:'Mercury',tn:'Rocky planet',type:0,r:3,orbit:150,ang:.4,pal:[[.55,.53,.5],[.33,.31,.3],[.7,.68,.65]],fact:'Smallest planet and closest to the Sun.'},
  {name:'Venus',tn:'Rocky planet under thick clouds',type:2,r:5,orbit:215,ang:2.1,band:.25,pal:[[.95,.85,.6],[.82,.66,.42],[.98,.92,.76]],atm:[1,.85,.55],fact:'The hottest planet, wrapped in thick clouds of carbon dioxide and sulfuric acid.'},
@@ -140,7 +142,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
  glow(sunR*7,.5,cl.c);glow(sunR*3.2,.55,[1,.97,.9]);sunLight.color.setRGB(...cl.c.map(v=>Math.min(1,v*1.1)));
  list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
- const defs=s.sol?SOL.map((d,i)=>({...d,seed:i*131+7,tname:d.tn})):s.real?realPlanets(s,sunR):genPlanets(s);
+ const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):s.real?realPlanets(s,sunR):genPlanets(s);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
   const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,map:earthMap()}:d));tg.add(body);
   body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
@@ -160,5 +162,5 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  if(!defs.length){const st=new V3(sunR*2.4,sunR*.6,sunR*4.2);S.sysEdge=Math.max(sunR*10,list.length>1?list[list.length-1].obj.position.length()*1.3:0);return{grp,list,start:st,look:new V3()}}
  const first=s.sol?defs[2]:(defs.find(d=>d.orbit>200)||defs[0]),fp=new V3(Math.cos(first.ang)*first.orbit,0,Math.sin(first.ang)*first.orbit),out=fp.clone().normalize();
  const start=fp.clone().add(out.multiplyScalar(first.r*3+14)).add(new V3(first.r*1.5+6,first.r*.6+3,0));
- S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));return{grp,list,start,look:fp}}
+ S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol)S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);return{grp,list,start,look:fp}}
 export {CLS,LM,buildSystem,genName,specInfo,sysFact,sysType};

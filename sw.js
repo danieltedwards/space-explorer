@@ -1,4 +1,4 @@
-const C='spx-v14';
+const C='spx-v15';
 const ASSETS=[
  './',
  './index.html',
@@ -18,6 +18,8 @@ const ASSETS=[
  './js/renderer.js',
  './js/settings.js',
  './js/shaders.js',
+ './js/sol-data.js',
+ './js/solar.js',
  './js/ship.js',
  './js/sky.js',
  './js/state.js',
@@ -28,7 +30,7 @@ const ASSETS=[
  './js/world.js',
  './manifest.webmanifest',
  './assets/earth-map.png',
-// Real space photos (assets/space/) aren't precached: each is cached the first time the game loads it.
+// Real space photos (assets/space/) and Sol's asteroid data (assets/data/) aren't precached: each is cached the first time the game loads it.
  './icon-192.png',
  './icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});

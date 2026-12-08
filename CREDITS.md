@@ -29,4 +29,6 @@ The real space photos in `assets/space/` are used under the [Creative Commons At
 
 Star and planet data: real stars near the Sun come from the [HYG database](https://github.com/astronexus/HYG-Database) v4.1 (CC BY-SA 4.0; the trimmed copy in `js/near-stars.js` is shared under the same licence). Known exoplanets come from the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), as packaged by the [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/oec_gzip) (MIT). Planet colors in the game are guesses.
 
+Sol's small bodies: positions of 18,172 asteroids, Trojans, centaurs and Kuiper belt objects, the dwarf planets and comets Halley and Swift-Tuttle on about 1 January 2000 come from NASA JPL's Small-Body Database and HORIZONS system (public domain), as gathered for Eleanor Lutz's [Atlas of Space](https://github.com/eleanorlutz/asteroids_atlas_of_space). Orbits for the Leonids' and Geminids' parents (55P/Tempel-Tuttle, 3200 Phaethon) are JPL Small-Body Database elements.
+
 Other sources: Earth climate map from [Natural Earth](https://www.naturalearthdata.com/) (public domain); [three.js](https://threejs.org/) r128 (MIT). Positions and distances are rounded published figures.
