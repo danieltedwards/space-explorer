@@ -35,7 +35,9 @@ addEventListener('wheel',e=>{if(S.started&&!S.mapOpen&&!S.gOpen)st.thr=Math.max(
   else{const v=Math.max(0,Math.min(1.25,p.thr+(p.y-e.clientY)/(innerHeight*.45)));tBoost=v>1.06;st.thr=Math.min(1,v)}});
  const up=e=>{const p=ps[e.pointerId];if(!p)return;delete ps[e.pointerId];if(p.left){tStick.x=tStick.y=0;kn.style.display='none'}else tBoost=false};
  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
-$('bLeave').addEventListener('click',()=>S.mode==='system'&&startTrans('leave'));$('act').addEventListener('click',doAct);
+$('bLeave').addEventListener('click',()=>S.mode==='system'&&startTrans('leave'));
+$('bUni').addEventListener('click',()=>{if(S.started){if(S.gOpen)toggleG();toggleMap()}});
+$('bStop').addEventListener('click',()=>{if(S.lock)setLock(null);st.thr=0});$('act').addEventListener('click',doAct);
 $('bHelp').addEventListener('click',()=>{$('go').textContent='Resume';$('start').classList.remove('hide');setSteer(false)});
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');if(isTouch&&!document.fullscreenElement){try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(q)q.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}if(!ac)audioInit();else if(ac.state==='suspended')ac.resume();S.started=true});
 export {clamp,dz,held,keys,mx,my,releaseKeys,setSteer,steer,tBoost,tStick};

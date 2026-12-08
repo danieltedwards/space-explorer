@@ -88,7 +88,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact);else pc.style.display='none';
   const w=$('warn');if(S.mode==='galaxy'&&ship.position.length()>S.cur.R*1.8){w.style.display='block';w.textContent='Leaving the galaxy. Open the map to jump to another one.'}else w.style.display='none';
   if(frame%15===0)assignLabels();if(S.gOpen&&frame%30===0)drawG()}
- const W=innerWidth,H=innerHeight,hudTop=$('bMap').getBoundingClientRect().bottom+6;
+ const W=innerWidth,H=innerHeight,hudTop=$('hudTR').getBoundingClientRect().bottom+6;
  for(const l of LP){if(!l.item)continue;const p=l.item.obj?l.item.obj.getWorldPosition(pv):pv.copy(l.item.p);p.project(cam);const vis=p.z<1&&!S.trans&&!S.mapOpen&&!S.gOpen&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05&&(-p.y*.5+.5)*H>hudTop;l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W}px,${(-p.y*.5+.5)*H}px)`}
  if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;$('spdv').textContent=S.mode==='galaxy'?Math.round(v*S.lyU).toLocaleString():Math.round(v/AU*499).toLocaleString();
   const tb=$('thrbar');tb.style.width=(boost?100:st.thr*100)+'%';tb.classList.toggle('boost',boost);$('gfill').style.height=(boost?100:st.thr*82)+'%';$('gfill').style.background=boost?'var(--amber)':''}

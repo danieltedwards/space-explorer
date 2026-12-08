@@ -20,10 +20,13 @@ function autopilot(dt){const tb=S.lock.body,tp=S.lock.sys?S.lock.sys.pos:tb.obj.
  let dy=Math.atan2(-dir.x,-dir.z)-st.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const dp=Math.asin(Math.max(-1,Math.min(1,dir.y)))-st.pitch;
  const yr=Math.max(-1.7,Math.min(1.7,dy*2.6)),pr=Math.max(-1.3,Math.min(1.3,dp*2.6));st.y+=(yr-st.y)*(1-Math.exp(-dt*6));st.p=pr;st.yaw+=st.y*dt;st.pitch=Math.max(-1.4,Math.min(1.4,st.pitch+pr*dt));orient();
  fwd.set(0,0,-1).applyQuaternion(ship.quaternion);const err=Math.acos(Math.max(-1,Math.min(1,fwd.dot(dir))));
- const gal=S.mode==='galaxy',stop=gal?6:tb.r*(tb.sun?2.2:2.4)+3,vmax=gal?260:130,cruise=gal?45:24;
- const target=Math.min(vmax,Math.max(gal?3:1.5,(d-stop)*1.5))*Math.max(.12,Math.cos(Math.min(err,1.5)));
- st.speed+=(target-st.speed)*(1-Math.exp(-dt*2.2));st.boost=st.speed>cruise*1.05;st.thr=Math.min(1,st.speed/cruise);
- if(gal&&d<9){const t=S.lock.sys;S.lock=null;startTrans('enter',t)}else if(!gal&&d<stop+1.5){S.lock=null;st.thr=0;st.speed*=.4;st.boost=false}}
+ // Braking profile: the speed is capped by how fast the ship can still stop with a fixed deceleration (brake),
+ // so it starts slowing early from light speed and never overshoots. Close in, a linear tail eases it to a halt.
+ // The stop point is scaled to the target's size, so big stars and small moons both end up nicely framed.
+ const gal=S.mode==='galaxy',stop=gal?6:tb.r*(tb.sun?2.6:3)+4,vmax=gal?260:130,cruise=gal?45:24,brake=gal?70:30,x=Math.max(0,d-stop);
+ const prof=Math.min(vmax,Math.sqrt(2*brake*x),x*(gal?3:1.5)+.6),target=prof*Math.max(.12,Math.cos(Math.min(err,1.5)));
+ st.speed+=(target-st.speed)*(1-Math.exp(-dt*2.2));st.speed=Math.min(st.speed,prof);st.boost=st.speed>cruise*1.05;st.thr=Math.min(1,st.speed/cruise);
+ if(gal&&d<9){const t=S.lock.sys;S.lock=null;startTrans('enter',t)}else if(!gal&&d<stop+1.5){S.lock=null;st.thr=0;st.speed*=.3;st.boost=false}}
 function orient(){ship.quaternion.setFromEuler(eul.set(st.pitch,st.yaw,0,'YXZ'))}
 function face(pos,target){const d=tmp2.copy(target).sub(pos).normalize();st.yaw=Math.atan2(-d.x,-d.z);st.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)));orient()}
 function move(dt,v){fwd.set(0,0,-1).applyQuaternion(ship.quaternion);ship.position.addScaledVector(fwd,v*dt);

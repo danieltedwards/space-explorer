@@ -17,7 +17,7 @@ import {toggleG} from './galaxy-map.js';
 // ===== Mode switching =====
 function setHUD(){if(S.mode==='galaxy'){$('gname').textContent=S.cur.name;$('gsub').textContent=S.cur.type+(S.cur.dist?' · '+fmtDist(S.cur.dist)+' from home':' · home galaxy')}
  else{$('gname').textContent=S.curSys.name+(S.curSys.lm?'':' system');$('gsub').textContent=sysType(S.curSys)+' · '+S.cur.name}
- $('bLeave').style.display=S.mode==='system'?'':'none';$('spdu').textContent=S.mode==='galaxy'?'ly/s':'× light speed'}
+ $('bLeave').style.display=S.mode==='system'?'inline-block':'none';$('spdu').textContent=S.mode==='galaxy'?'ly/s':'× light speed'}
 function enterGalaxy(id,from,atSys){
  if(S.galRoot){scene.remove(S.galRoot);dispose(S.galRoot);starMats.length=0}if(S.sysRoot){scene.remove(S.sysRoot);dispose(S.sysRoot);S.sysRoot=null;S.bodies=[]}
  S.cur=byId[id];const b=buildGalaxy(S.cur);S.galRoot=b.grp;S.systems=b.sys;scene.add(S.galRoot);buildSky(S.cur);skyBand.visible=false;
