@@ -1,4 +1,4 @@
-const C='spx-v7';
+const C='spx-v9';
 const ASSETS=[
  './',
  './index.html',
@@ -27,11 +27,12 @@ const ASSETS=[
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 // Network first for the game's own files (page, scripts, styles) so updates show up together;
-// cache first for libraries and fonts from CDNs.
+// cache first for libraries and fonts from CDNs. The game's files skip the browser's HTTP cache
+// (GitHub Pages lets browsers keep them for 10 minutes), so a new version shows on the next load.
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
  const page=r.mode==='navigate'||new URL(r.url).origin===location.origin;
- if(page){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./'):m))));return}
+ if(page){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./'):m))));return}
  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})))});
