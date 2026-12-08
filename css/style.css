@@ -17,7 +17,9 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .tl{top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
 #gname{font-size:24px;font-weight:700;line-height:1.1}
 #gsub{color:var(--dim);font-size:13px}
-.tr{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
+.tr{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100% - 240px);pointer-events:auto}
+.tr button{white-space:nowrap}
+@media (max-width:760px){.tr{gap:6px}.tr button{padding:0 11px}.tr .w{display:none}}
 #bLeave{display:none;border-color:var(--amber);color:var(--amber)}
 .bc{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;width:min(340px,60vw)}
 .spd{font-size:20px;font-weight:500;color:var(--hud)}.spd small{font-size:12px;color:var(--dim)}
