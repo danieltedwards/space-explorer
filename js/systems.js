@@ -1,5 +1,6 @@
 // Star systems: star classes, names, Milky Way landmarks, the real solar system and generated planets.
 import {ADD,T,V3,gauss,rng} from './core.js';
+const earthMap=()=>earthMap.t||(earthMap.t=new T.TextureLoader().load('assets/earth-map.png',t=>{t.anisotropy=4}));
 import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
 import {atmMat,cloudMat,diskMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
@@ -26,14 +27,14 @@ const sysType=s=>s.lm?s.lm.sub:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.sol?'Our
 
 // ----- Star system -----
 const SOL=[
- {name:'Mercury',tn:'Rocky planet',type:0,r:3,orbit:150,ang:.4,pal:[[.62,.6,.57],[.38,.36,.35],[.78,.76,.72]],fact:'Smallest planet and closest to the Sun.'},
+ {name:'Mercury',tn:'Rocky planet',type:0,r:3,orbit:150,ang:.4,pal:[[.55,.53,.5],[.33,.31,.3],[.7,.68,.65]],fact:'Smallest planet and closest to the Sun.'},
  {name:'Venus',tn:'Rocky planet under thick clouds',type:2,r:5,orbit:215,ang:2.1,band:.25,pal:[[.95,.85,.6],[.82,.66,.42],[.98,.92,.76]],atm:[1,.85,.55],fact:'The hottest planet, wrapped in thick clouds of carbon dioxide and sulfuric acid.'},
- {name:'Earth',tn:'Rocky planet',type:1,r:5.3,orbit:270,ang:-.6,pal:[[.04,.16,.45],[.1,.45,.75],[.28,.55,.25]],atm:[.35,.65,1],clouds:1,moons:[{name:'The Moon',r:1.4,d:12,fact:"Earth's only natural satellite."}],fact:'Home. The only world known to have life.'},
- {name:'Mars',tn:'Rocky planet',type:0,r:4,orbit:350,ang:1.2,pal:[[.8,.38,.18],[.52,.22,.1],[.92,.62,.42]],atm:[1,.6,.4],fact:'A cold desert world with the tallest volcano in the solar system, Olympus Mons.'},
- {name:'Jupiter',tn:'Gas giant',type:2,r:22,orbit:600,ang:-1.9,spot:1,pal:[[.88,.78,.62],[.66,.45,.3],[.97,.93,.86]],atm:[1,.9,.7],moons:[{name:'Io',r:1.5,d:34},{name:'Europa',r:1.3,d:42},{name:'Ganymede',r:2.1,d:52},{name:'Callisto',r:1.9,d:62}],fact:'The largest planet. The Great Red Spot is a storm bigger than Earth.'},
- {name:'Saturn',tn:'Gas giant',type:2,r:18,orbit:850,ang:.9,band:.7,pal:[[.93,.85,.62],[.8,.68,.48],[.98,.94,.82]],atm:[1,.9,.65],ring:[1.25,2.3,[.92,.86,.7]],moons:[{name:'Titan',r:2,d:50}],fact:'Its rings are mostly ice, from specks of dust to chunks as big as houses.'},
- {name:'Uranus',tn:'Ice giant',type:2,r:11,orbit:1080,ang:2.8,band:.25,tilt:1.7,pal:[[.62,.87,.92],[.52,.8,.87],[.75,.93,.96]],atm:[.6,.95,1],ring:[1.5,1.9,[.6,.7,.75]],fact:'It spins tipped on its side, at nearly 98 degrees.'},
- {name:'Neptune',tn:'Ice giant',type:2,r:10.5,orbit:1300,ang:-2.6,band:.5,pal:[[.26,.42,.92],[.2,.3,.78],[.48,.62,1]],atm:[.4,.6,1],fact:'Home to the fastest winds in the solar system, over 2,000 km/h.'}];
+ {name:'Earth',tn:'Rocky planet',type:1,r:5.3,orbit:270,ang:-.6,earth:1,tilt:.41,pal:[[.04,.16,.45],[.1,.45,.75],[.28,.55,.25]],atm:[.35,.62,1],clouds:1,moons:[{name:'The Moon',r:1.4,d:12,fact:"Earth's only natural satellite."}],fact:'Home. The only world known to have life.'},
+ {name:'Mars',tn:'Rocky planet',type:0,r:4,orbit:350,ang:1.2,cap:1,tilt:.44,pal:[[.72,.34,.17],[.45,.2,.1],[.85,.55,.36]],atm:[1,.6,.4],fact:'A cold desert world with the tallest volcano in the solar system, Olympus Mons.'},
+ {name:'Jupiter',tn:'Gas giant',type:2,r:22,orbit:600,ang:-1.9,spot:1,pal:[[.85,.74,.58],[.58,.4,.27],[.95,.92,.85]],atm:[1,.9,.7],moons:[{name:'Io',r:1.5,d:34},{name:'Europa',r:1.3,d:42},{name:'Ganymede',r:2.1,d:52},{name:'Callisto',r:1.9,d:62}],fact:'The largest planet. The Great Red Spot is a storm bigger than Earth.'},
+ {name:'Saturn',tn:'Gas giant',type:2,r:18,orbit:850,ang:.9,band:.85,bandFreq:1.6,turb:.35,tilt:.47,pal:[[.88,.76,.5],[.72,.58,.36],[.95,.9,.74]],atm:[1,.88,.6],ring:[1.24,2.3,[.9,.84,.7]],sat:1,moons:[{name:'Titan',r:2,d:50}],fact:'Its rings are mostly ice, from specks of dust to chunks as big as houses.'},
+ {name:'Uranus',tn:'Ice giant',type:2,r:11,orbit:1080,ang:2.8,band:.2,tilt:1.7,pal:[[.55,.8,.85],[.47,.74,.8],[.68,.87,.9]],atm:[.6,.95,1],ring:[1.5,1.9,[.6,.7,.75]],fact:'It spins tipped on its side, at nearly 98 degrees.'},
+ {name:'Neptune',tn:'Ice giant',type:2,r:10.5,orbit:1300,ang:-2.6,band:.45,pal:[[.24,.38,.85],[.17,.27,.7],[.45,.58,.95]],atm:[.4,.6,1],fact:'Home to the fastest winds in the solar system, over 2,000 km/h.'}];
 const PAL={rocky:[[[.58,.53,.48],[.36,.32,.3],[.76,.7,.62]],[[.85,.6,.35],[.6,.38,.2],[.95,.8,.55]],[[.72,.32,.2],[.45,.18,.12],[.86,.56,.4]]],
  ice:[[[.85,.93,1],[.55,.7,.85],[1,1,1]],[[.75,.88,.9],[.5,.65,.72],[.95,1,1]]],lava:[[[.13,.09,.08],[1,.36,.05],[.32,.22,.19]]],
  terran:[[[.04,.18,.45],[.1,.45,.7],[.3,.55,.25]],[[.05,.25,.35],[.15,.55,.55],[.55,.45,.3]]],
@@ -78,11 +79,11 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  list.push({name:s.name,type:cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
  const defs=s.sol?SOL.map((d,i)=>({...d,seed:i*131+7,tname:d.tn})):genPlanets(s);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
-  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d));tg.add(body);
+  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,map:earthMap()}:d));tg.add(body);
   body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
   if(d.clouds){const cm=new T.Mesh(new T.SphereGeometry(d.r*1.02,64,48),cloudMat(d.seed));tg.add(cm);body.userData.clouds=cm}
-  if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.07,48,32),atmMat(d.atm,d.type===2?.7:1.1)))}
-  if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed));rg.rotation.x=-Math.PI/2+.12;tg.add(rg)}
+  if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.045,48,32),atmMat(d.atm,d.type===2?.5:1.1)))}
+  if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed,d.r,d.sat));rg.material.uniforms.uCen.value.copy(pg.position);rg.rotation.x=-Math.PI/2+(d.sat?0:.12);tg.add(rg)}
   const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:160},(_,i)=>new V3(Math.cos(i/160*6.283)*d.orbit,0,Math.sin(i/160*6.283)*d.orbit))),new T.LineBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.08}));grp.add(ol);
   const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
   for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);

@@ -60,7 +60,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position;b.obj.position.set(pp.x+Math.cos(b.moon.a)*b.moon.d,pp.y+Math.sin(b.moon.a*.7)*b.moon.d*.08,pp.z+Math.sin(b.moon.a)*b.moon.d)}
    if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
 }
- if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.95;bloom.threshold=gm?.75:.4;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
+ if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.hz){const R=S.cur.R,dc=Math.hypot(ship.position.x,ship.position.z),h=Math.abs(ship.position.y);S.galRoot.userData.hz.opacity=.05+.25*Math.min(1,Math.max(0,(dc-R*.9)/(R*.8)))+.2*Math.min(1,Math.max(0,(h-R*.12)/(R*.5)))}
  // camera
  camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.34,1.6+sf*.25+(boost?.45:0)).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
