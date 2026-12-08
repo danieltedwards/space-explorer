@@ -75,3 +75,21 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;margin:0 0 20px;font-size:14px}
 .ctl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0}.ctl b{font-weight:500;color:var(--hud);text-align:right}
 #go{background:var(--amber);color:#1a0e00;border:0;font-weight:700;font-size:17px;padding:0 28px;min-height:52px}
+.sbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.touch #bKeys{display:none}
+
+#keys{position:fixed;inset:0;z-index:10;display:none;padding:20px;background:rgba(2,4,10,.94);overflow:auto}
+#keys.open{display:grid}
+.kcard{max-width:560px;width:100%;margin:auto}
+.kcard h2{margin:0 0 4px;font-size:26px}
+.ksub{margin:0 0 12px;color:var(--dim);font-size:14px}
+#klist{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 8px;font-size:14px}
+.krow{display:contents}
+.krow span{align-self:center;padding:4px 0}
+.kslot{min-width:112px;min-height:32px;padding:0 10px;color:var(--hud);font-weight:500}
+.kslot.empty{color:var(--dim)}
+.kslot.wait{border-color:var(--amber);color:var(--amber)}
+#kmsg{min-height:22px;margin:10px 0;color:var(--amber);font-size:14px}
+#kDone{background:var(--hud);color:#02121a;border:0;font-weight:700;padding:0 24px}
+#kReset:disabled{opacity:.45;cursor:default}
+@media (max-height:600px){.kslot{min-height:28px}.ksub{display:none}}

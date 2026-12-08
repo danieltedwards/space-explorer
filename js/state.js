@@ -3,7 +3,7 @@ import {T,V3} from './core.js';
 
 // ===== World state =====
 // Mutable world state, shared across modules as properties of S.
-const S={suns:[],lock:null,cand:null,pendLock:null,actState:null,gOpen:false,mode:'galaxy',cur:null,galRoot:null,sysRoot:null,systems:[],curSys:null,bodies:[],sunMesh:null,sysEdge:1000,lyU:1,started:false,trans:null,mapOpen:false,sel:null,nearSys:null,nearBody:null};
+const S={suns:[],lock:null,cand:null,pendLock:null,actState:null,gOpen:false,mode:'galaxy',cur:null,galRoot:null,sysRoot:null,systems:[],curSys:null,bodies:[],sunMesh:null,sysEdge:1000,lyU:1,started:false,trans:null,mapOpen:false,keysOpen:false,sel:null,nearSys:null,nearBody:null};
 const tmp3=new V3(),st={speed:0,thr:.25,p:0,y:0,boost:false,yaw:0,pitch:0},eul=new T.Euler(),tmp2=new V3(),camQ=new T.Quaternion(),v2=new T.Vector2(),fwd=new V3(),off=new V3(),pv=new V3(),tmp=new V3();
 const AU=270,fmtDist=d=>d===0?'Home':d<1e6?Math.round(d).toLocaleString()+' ly':(d/1e6).toLocaleString(undefined,{maximumFractionDigits:2})+' million ly';
 function dispose(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material&&c.material.dispose)c.material.dispose()})}

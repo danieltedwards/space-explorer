@@ -7,18 +7,23 @@ import {startTrans} from './world.js';
 import {setLock} from './labels.js';
 import {toggleMap} from './universe-map.js';
 import {toggleG} from './galaxy-map.js';
+import {actionOf,binds} from './keybinds.js';
 
 // ===== Input =====
 const keys={},clamp=v=>Math.max(-1,Math.min(1,v)),dz=v=>Math.abs(v)<.05?0:Math.sign(v)*Math.min(1,(Math.abs(v)-.05)/.75);
+const held=a=>binds[a].some(c=>c&&keys[c]),releaseKeys=()=>{for(const k in keys)keys[k]=false};
 let steer=false,mx=innerWidth/2,my=innerHeight/2,tStick={x:0,y:0},tBoost=false;
 function setSteer(on){steer=on;$('ret').style.display=on?'block':'none';cv.style.cursor=on?'none':'crosshair';if(!isTouch)$('hint').textContent=on?'Steering. Click again or press Esc to let go':'Click the screen to take the stick'}
 function doAct(){const a=S.actState;if(a==='enter')startTrans('enter',S.nearSys);else if(a==='leave')startTrans('leave');else if(a==='cancel')setLock(null);else if(a==='lock'&&S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand})}
-addEventListener('keydown',e=>{if(!S.started)return;keys[e.code]=true;
- if(e.code==='KeyM'){if(S.mapOpen)toggleMap();toggleG()}else if(e.code==='KeyU'){if(S.gOpen)toggleG();toggleMap()}else if(e.code==='Escape'){S.mapOpen?toggleMap():S.gOpen?toggleG():S.lock?setLock(null):setSteer(false)}else if(e.code==='KeyJ'&&S.mapOpen&&S.sel)startTrans('jump',S.sel);
- else if(e.code==='KeyL'){if(S.lock)setLock(null);else if(S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand})}
- else if(e.code==='KeyE'&&S.mode==='galaxy'&&S.nearSys)startTrans('enter',S.nearSys);else if(e.code==='KeyX'&&S.mode==='system')startTrans('leave');
- else if(e.code==='Space'){st.thr=0;e.preventDefault()}else if(e.code.startsWith('Arrow'))e.preventDefault()});
-addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+// Keys go through the bindings in keybinds.js; Esc is fixed. Ignored while the controls screen is open.
+addEventListener('keydown',e=>{if(!S.started||S.keysOpen)return;keys[e.code]=true;const a=actionOf(e.code);
+ if(e.code==='Escape'){S.mapOpen?toggleMap():S.gOpen?toggleG():S.lock?setLock(null):setSteer(false)}
+ else if(a==='gmap'){if(S.mapOpen)toggleMap();toggleG()}else if(a==='umap'){if(S.gOpen)toggleG();toggleMap()}else if(a==='jump'&&S.mapOpen&&S.sel)startTrans('jump',S.sel);
+ else if(a==='lock'){if(S.lock)setLock(null);else if(S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand})}
+ else if(a==='enter'&&S.mode==='galaxy'&&S.nearSys)startTrans('enter',S.nearSys);else if(a==='leave'&&S.mode==='system')startTrans('leave');
+ else if(a==='stop')st.thr=0;
+ if(e.code.startsWith('Arrow')||e.code==='Space'||(a&&e.code==='Tab'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',releaseKeys);
 cv.addEventListener('click',()=>{if(S.started&&!isTouch)setSteer(!steer)});
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(steer)$('ret').style.transform=`translate(${mx}px,${my}px)`});
 addEventListener('wheel',e=>{if(S.started&&!S.mapOpen&&!S.gOpen)st.thr=Math.max(0,Math.min(1,st.thr-e.deltaY*.0008))},{passive:true});
@@ -33,4 +38,4 @@ addEventListener('wheel',e=>{if(S.started&&!S.mapOpen&&!S.gOpen)st.thr=Math.max(
 $('bLeave').addEventListener('click',()=>S.mode==='system'&&startTrans('leave'));$('act').addEventListener('click',doAct);
 $('bHelp').addEventListener('click',()=>{$('go').textContent='Resume';$('start').classList.remove('hide');setSteer(false)});
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');if(isTouch&&!document.fullscreenElement){try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(q)q.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}if(!ac)audioInit();else if(ac.state==='suspended')ac.resume();S.started=true});
-export {clamp,dz,keys,mx,my,setSteer,steer,tBoost,tStick};
+export {clamp,dz,held,keys,mx,my,releaseKeys,setSteer,steer,tBoost,tStick};
