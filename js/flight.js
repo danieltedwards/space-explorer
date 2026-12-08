@@ -3,15 +3,15 @@ import {ship} from './ship.js';
 import {S,eul,fwd,st,tmp,tmp2,tmp3} from './state.js';
 import {startTrans} from './world.js';
 import {setLock} from './labels.js';
-import {clamp,dz,keys,mx,my,steer,tBoost,tStick} from './input.js';
+import {clamp,dz,held,mx,my,steer,tBoost,tStick} from './input.js';
 
 // ===== Flight =====
 function fly(dt){let pi=0,yi=0;
  if(steer){pi=-dz((my-innerHeight/2)/(innerHeight/2));yi=-dz((mx-innerWidth/2)/(innerWidth/2))}
- pi+=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)-tStick.y;yi+=(keys.ArrowLeft||keys.KeyA?1:0)-(keys.ArrowRight||keys.KeyD?1:0)-tStick.x;
+ pi+=(held('pitchUp')?1:0)-(held('pitchDown')?1:0)-tStick.y;yi+=(held('turnLeft')?1:0)-(held('turnRight')?1:0)-tStick.x;
  if(S.lock){if(Math.abs(pi)+Math.abs(yi)>.6)setLock(null);else{autopilot(dt);return}}
- if(keys.KeyW)st.thr=Math.min(1,st.thr+dt*.7);if(keys.KeyS)st.thr=Math.max(0,st.thr-dt*.7);
- st.boost=!!(keys.ShiftLeft||keys.ShiftRight||tBoost);const k=1-Math.exp(-dt*4);
+ if(held('throttleUp'))st.thr=Math.min(1,st.thr+dt*.7);if(held('throttleDown'))st.thr=Math.max(0,st.thr-dt*.7);
+ st.boost=held('boost')||tBoost;const k=1-Math.exp(-dt*4);
  st.p+=(clamp(pi)*1.05-st.p)*k;st.y+=(clamp(yi)*1.1-st.y)*k;
  st.yaw+=st.y*dt;st.pitch=Math.max(-1.4,Math.min(1.4,st.pitch+st.p*dt));orient()
  const cruise=S.mode==='galaxy'?45:24,boostV=S.mode==='galaxy'?260:130,target=st.boost?boostV:st.thr*cruise;

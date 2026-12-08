@@ -14,7 +14,7 @@
 <div id="touch"><div id="knob"><i></i></div></div>
 <div id="labels"></div><div id="ret"></div>
 <div class="hud tl"><div id="gname">Milky Way</div><div id="gsub">Loading…</div></div>
-<div class="hud tr"><button id="bLeave">Leave system<kbd>X</kbd></button><button id="bMap">Map<kbd>M</kbd></button><button id="bSnd" aria-pressed="true">Sound on</button><button id="bHelp" aria-label="Controls">?</button></div>
+<div class="hud tr"><button id="bLeave">Leave system<kbd data-k="leave">X</kbd></button><button id="bMap">Map<kbd data-k="gmap">M</kbd></button><button id="bSnd" aria-pressed="true">Sound on</button><button id="bHelp" aria-label="Controls">?</button></div>
 <div class="hud bc"><div class="spd"><span id="spdv">0</span> <small id="spdu">ly/s</small></div><div class="bar"><i id="thrbar"></i></div><div id="hint">Click the screen to take the stick</div></div>
 <button id="act"></button>
 <div id="pcard"><b id="pn"></b><i id="pt"></i><p id="pf"></p></div>
@@ -24,34 +24,36 @@
 
 <section id="map" aria-label="Universe map">
   <canvas id="mc"></canvas>
-  <div class="mhead"><div><h2>Universe map</h2><p>Pick a galaxy, then jump.</p></div><button id="mClose">Close<kbd>M</kbd></button></div>
+  <div class="mhead"><div><h2>Universe map</h2><p>Pick a galaxy, then jump.</p></div><button id="mClose">Close<kbd data-k="umap">U</kbd></button></div>
   <div id="info"><h3 id="iname"></h3><div id="itype"></div>
     <dl><dt>Distance</dt><dd id="idist"></dd><dt>Size</dt><dd id="isize"></dd><dt>Stars</dt><dd id="istars"></dd><dt>Systems visited</dt><dd id="ivis"></dd></dl>
-    <p id="inote"></p><button id="ijump">Jump to light speed<kbd>J</kbd></button></div>
+    <p id="inote"></p><button id="ijump">Jump to light speed<kbd data-k="jump">J</kbd></button></div>
   <div class="foot">Galaxy distances on a log scale; directions are schematic. Figures are rounded published estimates. Star systems inside galaxies, other than Sol, are generated.</div>
 </section>
 
 <section id="gmap" aria-label="Galaxy map"><canvas id="gc"></canvas>
   <div class="mhead"><div><h2 id="gmt">Galaxy map</h2><p>Tap a star, then set a course. The autopilot flies you there.</p></div>
-  <div class="gbtns"><button class="z" id="gzIn" aria-label="Zoom in">+</button><button class="z" id="gzOut" aria-label="Zoom out">&minus;</button><button id="gFit">Whole galaxy</button><button id="gUni">Universe<kbd>U</kbd></button><button id="gClose">Close<kbd>M</kbd></button></div></div>
+  <div class="gbtns"><button class="z" id="gzIn" aria-label="Zoom in">+</button><button class="z" id="gzOut" aria-label="Zoom out">&minus;</button><button id="gFit">Whole galaxy</button><button id="gUni">Universe<kbd data-k="umap">U</kbd></button><button id="gClose">Close<kbd data-k="gmap">M</kbd></button></div></div>
   <div id="ginfo"><h3 id="gn"></h3><div id="gty"></div><p id="gd"></p><p id="gf"></p><button id="gGo">Set course</button></div>
 </section>
 
 <section id="start"><div class="card">
   <h1>Space Explorer</h1><p class="sub">Fly a tiny ship through real galaxies. Drop into star systems. Start at home, next to the Sun.</p>
-  <div class="ctl" id="ctlD">
-    <div>Steer<b>Mouse (click to grab)</b></div><div>Throttle<b>W / S or wheel</b></div>
-    <div>Turn<b>A / D or arrows</b></div><div>Boost<b>Shift (hold)</b></div>
-    <div>Lock on / autopilot<b>L</b></div><div>Enter system<b>E</b></div>
-    <div>Galaxy map<b>M</b></div><div>Universe map<b>U</b></div>
-    <div>Leave system<b>X</b></div><div>Full stop<b>Space</b></div>
-  </div>
+  <div class="ctl" id="ctlD"></div>
   <div class="ctl" id="ctlT" style="display:none">
     <div>Steer<b>Left thumb, drag anywhere</b></div><div>Throttle<b>Right thumb, slide up or down anywhere</b></div>
     <div>Boost<b>Slide past full throttle and hold</b></div><div>Lock on<b>Tap a star's name, or the prompt</b></div>
     <div>Set a course<b>Map, tap a star, Set course</b></div><div>Steer to cancel autopilot<b>Left thumb</b></div>
   </div>
-  <button id="go">Launch</button>
+  <div class="sbtns"><button id="go">Launch</button><button id="bKeys">Change keys</button></div>
+</div></section>
+
+<section id="keys" aria-label="Keyboard controls"><div class="kcard">
+  <h2>Keyboard controls</h2>
+  <p class="ksub">Click a key, then press the new one. Each action can have two keys. Mouse steering, the wheel and Esc stay as they are.</p>
+  <div id="klist"></div>
+  <p id="kmsg" role="status" aria-live="polite"></p>
+  <div class="sbtns"><button id="kDone">Done</button><button id="kReset">Reset to defaults</button></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
