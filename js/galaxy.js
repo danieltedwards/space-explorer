@@ -3,7 +3,9 @@ import {ADD,T,V3,hash,isTouch,rng} from './core.js';
 import {starCol,starPos,visSys} from './catalog.js';
 import {cloudTex,dotTex,haze} from './textures.js';
 import {pointsGeo,starMat} from './shaders.js';
-import {CLS,LM,genName} from './systems.js';
+import {CLS,LM,genName,specInfo} from './systems.js';
+import {NEAR} from './near-stars.js';
+const NEAR_R=1600; // ly: no generated systems this close to the Sun
 import {thumbTex} from './credits.js';
 
 // ----- Galaxy (miniature) -----
@@ -23,6 +25,10 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  let place=L=>new V3(L.at[0]*R,L.at[1]*R,L.at[2]*R);
  if(g.id==='mw'){sys[0]={i:0,name:'Sol',cls:'G',pos:new V3(R*.52,R*.004,R*.02),seed:1,sol:true};
   const sol=sys[0].pos,ec=new V3().sub(sol).setY(0).normalize(),up=new V3(0,1,0),e90=new V3().crossVectors(up,ec).normalize(),u=g.dia/(2*R);
+  // Real stars near the Sun (HYG catalog + known exoplanets), at their real galactic positions. They replace generated
+  // systems in the Sun's neighborhood. Saved-progress keys use 100000+row so other systems keep theirs.
+  const RS=NEAR_R/u;for(let k=sys.length-1;k>0;k--)if(sys[k].pos.distanceTo(sol)<RS)sys.splice(k,1);
+  NEAR.forEach((R,j)=>{const [x,y,z]=R[2],sp=specInfo(R[3][0][1]);sys.push({i:100000+j,name:R[0],cls:sp.c,real:R,pos:sol.clone().addScaledVector(ec,x/u).addScaledVector(e90,y/u).addScaledVector(up,z/u),seed:hash('real:'+R[0])})});
   place=L=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;return L.kind==='bh'?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d)}}
  // Real landmarks: Milky Way ones by galactic coordinates and distance from the Sun, others by a rough spot in their galaxy.
  // Milky Way landmarks come first in LM, so k (part of the saved-progress key) stays the same as before.
@@ -31,7 +37,7 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
   if(L.img&&L.kind!=='star'){const m=new T.SpriteMaterial({map:thumbTex(L.img),transparent:true,opacity:.85,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.position.copy(pos);const sc=L.kind==='cluster'?11:L.big?20:14;sp.scale.set(sc,sc,1);grp.add(sp)}
   else if(L.kind==='nebula'||L.kind==='cluster')spr(L.col,L.kind==='cluster'?10:16,.45,pos.x,pos.y,pos.z,cloudTex)});
  const n=sys.length,sp=new Float32Array(n*3),sc=new Float32Array(n*3),ssz=new Float32Array(n),smk=new Float32Array(n);
- sys.forEach((s,i)=>{sp.set([s.pos.x,s.pos.y,s.pos.z],i*3);sc.set(s.lm?s.lm.col:CLS[s.cls].c,i*3);ssz[i]=s.lm?6:s.cls==='B'?5:s.cls==='M'?3:4;smk[i]=s.lm?3:visSys.has(g.id+':'+s.i)?2:1});
+ sys.forEach((s,i)=>{sp.set([s.pos.x,s.pos.y,s.pos.z],i*3);sc.set(s.lm?s.lm.col:CLS[s.cls].c,i*3);ssz[i]=s.lm?6:s.real&&!s.real[4].length?3:s.cls==='B'||s.cls==='O'?5:s.cls==='M'||s.cls==='D'?3:4;smk[i]=s.lm?3:visSys.has(g.id+':'+s.i)?2:s.real&&!s.real[4].length?0:1});
  const sg=pointsGeo(sp,sc,ssz,smk);grp.add(new T.Points(sg,starMat(4.2,52,1)));grp.userData.sysGeo=sg;
  return{grp,sys}}
 

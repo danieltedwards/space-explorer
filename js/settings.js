@@ -43,7 +43,7 @@ if(isTouch)$('bKeys').style.display='none';
 
 // ----- Credits screen -----
 // Other sources used by the game.
-const OTHER=[['Earth climate map','Made from Natural Earth coastlines (public domain)','https://www.naturalearthdata.com/'],['3D engine','three.js r128 (MIT licence)','https://threejs.org/'],['Positions and distances','Rounded published figures (galactic coordinates and distances)','']];
+const OTHER=[['Real stars near the Sun','HYG star database v4.1 (astronexus), CC BY-SA 4.0','https://github.com/astronexus/HYG-Database'],['Known exoplanets','NASA Exoplanet Archive, via the Open Exoplanet Catalogue (MIT)','https://exoplanetarchive.ipac.caltech.edu/'],['Earth climate map','Made from Natural Earth coastlines (public domain)','https://www.naturalearthdata.com/'],['3D engine','three.js r128 (MIT licence)','https://threejs.org/'],['Positions and distances','Rounded published figures (galactic coordinates and distances)','']];
 function buildCred(){const l=$('clist');l.innerHTML='';
  const row=(h,c,href,lic)=>{const d=document.createElement('div');d.className='crow';const b=document.createElement('b');b.textContent=h;const p=document.createElement('span');p.textContent=c;d.append(b,p);
   if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent='Source';d.append(a)}
