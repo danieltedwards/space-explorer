@@ -1,9 +1,9 @@
 # Space Explorer: handoff for Claude Code
 
-Paste this to Claude Code at the start, with the project files (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, README.md) in the working folder.
+Paste this to Claude Code at the start, with the project files (index.html, css/, js/, manifest.webmanifest, sw.js, icons, README.md) in the working folder.
 
 ## What it is
-A space-exploration web game in the spirit of No Man's Sky, with a "mini model" feel: a tiny, detailed ship flying through real galaxies at diorama scale. It ships as a single-page web app with no build step (Three.js r128 plus the postprocessing scripts from the CDN). It's installable as a PWA (manifest plus service worker) and meant to be hosted on GitHub Pages. On phones it runs landscape only.
+A space-exploration web game in the spirit of No Man's Sky, with a "mini model" feel: a tiny, detailed ship flying through real galaxies at diorama scale. It ships as a static web app in plain ES modules with no build step (Three.js r128 plus the postprocessing scripts from the CDN, loaded as classic scripts that set the global `THREE`). It's installable as a PWA (manifest plus service worker) and meant to be hosted on GitHub Pages. On phones it runs landscape only.
 
 ## Owner's priorities (Dan)
 - **The Milky Way comes first.** Make it look great and play well before improving the other galaxies.
@@ -34,7 +34,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 ## Known gaps / next steps
 1. **Browser test (done, Dec 2026):** ran headless Chromium on desktop (1280x720) and a Pixel 7 in landscape. Start screen, Milky Way flight, entering and leaving Sol, galaxy map, universe map and the jump to Andromeda all work, with no JavaScript errors. Fixes from that pass: galaxy-map labels no longer overlap and are drawn on top of the dots, the galaxy-map core haze is dimmer so Sagittarius A* reads, the universe map is shifted so the info panel doesn't cover M81, and flight labels hide under the top buttons. **Still to do:** check frame rate on a real phone (the test machine had no GPU).
-2. Split the single index.html into modules (scene, galaxy, systems, ship, input, UI).
+2. **Split into modules (done, Dec 2026):** the script now lives in `js/` (see README for the map) and the styles in `css/style.css`, with no behavior change. Mutable world state shared across modules is on the `S` object in `js/state.js` (for example `S.mode`, `S.cur`, `S.lock`); a module's own `let` variables are only assigned inside that module. The service worker is `spx-v6`, precaches every module, and fetches the game's own files network-first.
 3. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 4. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 5. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
