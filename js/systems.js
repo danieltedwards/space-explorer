@@ -5,11 +5,9 @@ import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
 import {atmMat,cloudMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
 import {S} from './state.js';
-import {imgTex} from './credits.js';
 import {addSol,solAngle} from './solar.js';
-import {PR} from './renderer.js';
-import {isTouch} from './core.js';
 import {buildBH,buildPulsar,neutronStar} from './exotic.js';
+import {nebula3D} from './nebula3d.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
 // Classes only real stars use (generated systems pick from M to B).
@@ -120,39 +118,19 @@ function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);l
  else if(L.kind==='cluster'){['Alcyone','Atlas','Electra','Maia','Merope','Taygeta','Pleione'].forEach(nm=>{const rad=8+r()*8,m=star(rad,[.6,.75,1],gauss(r)*140,gauss(r)*60,gauss(r)*140);list.push({name:nm,type:'Blue-white star',fact:'One of the bright stars of the Pleiades.',obj:m,r:rad,sun:true})});
   for(let i=0;i<70;i++)glow(80+r()*220,.07+r()*.07,[.45,.6,1],gauss(r)*170,gauss(r)*70,gauss(r)*170,cloudTex);start=new V3(0,90,560)}
  else if(L.kind==='nebula'){const P={orion:{c:[[1,.4,.55],[1,.55,.4],[.5,.6,1]],n:150,sp:[260,180,220]},carina:{c:[[1,.6,.3],[.4,.6,1],[1,.4,.3]],n:170,sp:[340,160,260]},pillars:{c:[[.35,.85,.75],[1,.75,.4],[.4,.6,1]],n:120,sp:[300,220,220]},crab:{c:[[1,.45,.25],[1,.7,.3],[.4,.55,1]],n:150,sp:[220,160,170]}}[L.neb]||{c:[L.col,L.col.map(v=>Math.min(1,v*.6+.4)),[.5,.6,1]],n:120,sp:[260,200,220]};
-  const shell=L.neb==='crab'||L.neb==='shell',im=!!L.img,n=im?Math.round(P.n*.3):P.n;
+  const shell=L.neb==='crab'||L.neb==='shell',im=!!L.img,n=im?0:P.n;
   for(let i=0;i<n;i++){let x=gauss(r)*P.sp[0]*.5,y=gauss(r)*P.sp[1]*.5,z=gauss(r)*P.sp[2]*.5;
    if(shell){const a=r()*6.283,u=r()*2-1,rr=P.sp[0]*(.35+r()*.25),q=Math.sqrt(1-u*u);x=Math.cos(a)*q*rr;y=u*rr*.75;z=Math.sin(a)*q*rr}
    glow(40+r()*140,(.07+r()*.1)*(im?.5:1),P.c[i%3],x,y,z,cloudTex)}
-  for(let i=0;i<(im?20:40);i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
+  for(let i=0;i<(im?0:40);i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
   if(L.neb==='orion')[[0,0,0],[12,4,-6],[-8,-3,10],[5,-9,4]].forEach((p,i)=>{const m=star(5,[.75,.85,1],...p);list.push({name:['Theta1 Orionis C','Theta1 Orionis A','Theta1 Orionis B','Theta1 Orionis D'][i],type:'Trapezium star',fact:'One of the young, hot Trapezium stars that light up the nebula.',obj:m,r:5,sun:true})});
   if(L.neb==='pillars'&&!im)[[-90,-90,0,220],[10,-90,30,150],[90,-90,-10,110]].forEach(([x,y,z,h])=>{for(let k=0;k<h/10;k++){const t=k/(h/10);glow(44-t*18+r()*8,.85,[.2,.13,.1],x+gauss(r)*5+t*14,y+k*10,z+gauss(r)*5,dotTex,T.NormalBlending)}glow(46,.55,[1,.78,.5],x+14,y+h,z,cloudTex)});
   if(L.neb==='crab'){const ns=neutronStar(grp,{r:3,col:[.7,.85,1],alpha:.6,rev:.9,beam:130,lines:6});grp.userData.tick=(dt,t,cam)=>ns.tick(dt,t,cam);list.push({name:'Crab Pulsar',type:'Neutron star (pulsar)',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second. Shown slowed down.',obj:ns.star,r:3})}
   if(L.core){const m=star(4,[.85,.92,1]);list.push({name:L.core[0],type:L.core[1],fact:L.core[2],obj:m,r:4,sun:true})}
   edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6);
-  if(im){const H=L.big?1100:900;imageNebula(grp,L,H,r);start=new V3(0,0,H*.62);edge=Math.max(edge,H*.95)}}
+  if(im){const H=L.big?1100:900;nebula3D(grp,L,H,r);start=new V3(0,0,H*.86);edge=Math.max(edge,H*.95)}}
  else{const b=L.kind==='bh'?buildBH(L,grp,list):buildPulsar(L,grp,list);start=b.start;edge=b.edge;grp.userData.tick=b.tick}
  S.sysEdge=edge;return{grp,list,start,look}}
-// ----- Real nebula images -----
-// The photo sits on a plane facing the arrival point, so the first view matches the real picture. A cloud of soft points
-// sampled from the same photo gives it depth: both fade with viewing angle, so from the side you see a volume, not a card.
-const nebVS=`varying vec2 vU;varying float vF;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vF=dot(normalize(cameraPosition-w.xyz),normalize(mat3(modelMatrix)*vec3(0.,0.,1.)));gl_Position=projectionMatrix*viewMatrix*w;}`;
-const nebFS=`uniform sampler2D map;uniform float uB;varying vec2 vU;varying float vF;void main(){float f=pow(abs(vF),.9)*(vF<0.?.55:1.);gl_FragColor=vec4(texture2D(map,vU).rgb*uB*f,1.);}`;
-const ptVS=`attribute vec3 ac;attribute float sz;uniform float uScale,uMax;varying vec3 vC;varying float vA;void main(){vec4 w=modelMatrix*vec4(position,1.),mv=viewMatrix*w;float f=abs(dot(normalize(cameraPosition-w.xyz),normalize(mat3(modelMatrix)*vec3(0.,0.,1.))));
- vA=(1.-.8*f)*smoothstep(15.,90.,-mv.z);vC=ac;gl_PointSize=clamp(sz*uScale/-mv.z,1.,uMax);gl_Position=projectionMatrix*mv;}`;
-const ptFS=`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float a=exp(-dot(p,p)*3.)*vA;if(a<.01)discard;gl_FragColor=vec4(vC*a,1.);}`;
-function imageNebula(grp,L,H,r){const map=imgTex(L.img,img=>{
-  const W=H*img.width/img.height;plane.scale.set(W,H,1);
-  const cw=48,ch=Math.max(8,Math.round(cw*img.height/img.width)),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(img,0,0,cw,ch);const px=x.getImageData(0,0,cw,ch).data;
-  const N=isTouch?400:700,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),cell=W/cw;let k=0,tries=0;
-  while(k<N&&tries++<N*40){const i=(r()*cw)|0,j=(r()*ch)|0,o=(j*cw+i)*4,R=px[o]/255,G=px[o+1]/255,B=px[o+2]/255,lum=.3*R+.55*G+.15*B;if(r()>lum*1.4)continue;
-   pos.set([(i/cw-.5)*W+(r()-.5)*cell,(.5-j/ch)*H+(r()-.5)*cell,gauss(r)*H*.16*(.4+lum)],k*3);col.set([R*.14,G*.14,B*.14],k*3);sz[k]=cell*(1.6+r()*2);k++}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos.subarray(0,k*3),3));g.setAttribute('ac',new T.BufferAttribute(col.subarray(0,k*3),3));g.setAttribute('sz',new T.BufferAttribute(sz.subarray(0,k),1));
-  const u={uScale:{value:600},uMax:{value:(isTouch?120:200)*PR}},pts=new T.Points(g,new T.ShaderMaterial({uniforms:u,vertexShader:ptVS,fragmentShader:ptFS,transparent:true,depthWrite:false,blending:ADD}));
-  pts.onBeforeRender=(rr,sc,cam)=>{u.uScale.value=rr.getDrawingBufferSize(v2s).y/(2*Math.tan(cam.fov*Math.PI/360))};pts.frustumCulled=false;grp.add(pts)});
- const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{map:{value:map},uB:{value:.8}},vertexShader:nebVS,fragmentShader:nebFS,transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide}));
- plane.scale.set(H,H,1);grp.add(plane)}
-const v2s=new T.Vector2();
 function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),si=s.real?specInfo(s.real[3][0][1]):null,cl=CLS[s.cls],sunR=s.sol?40:cl.r*(si?si.k:1),list=[];
  S.sunMesh=new T.Mesh(new T.SphereGeometry(sunR,64,48),sunMat(cl.c));grp.add(S.sunMesh);S.suns.push(S.sunMesh);
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
