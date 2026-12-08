@@ -3,12 +3,13 @@ import {ADD,T,V3,gauss,rng} from './core.js';
 const earthMap=()=>earthMap.t||(earthMap.t=new T.TextureLoader().load('assets/earth-map.png',t=>{t.anisotropy=4}));
 import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
-import {atmMat,cloudMat,diskMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
+import {atmMat,cloudMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
 import {S} from './state.js';
 import {imgTex} from './credits.js';
 import {addSol,solAngle} from './solar.js';
 import {PR} from './renderer.js';
 import {isTouch} from './core.js';
+import {buildBH,buildPulsar,neutronStar} from './exotic.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
 // Classes only real stars use (generated systems pick from M to B).
@@ -23,7 +24,9 @@ function genName(r){let s='';const k=2+(r()<.35);for(let i=0;i<k;i++)s+=SY[(r()*
 
 // ----- Real Milky Way landmarks (galactic longitude/latitude in degrees, distance in ly; rounded) -----
 const LM=[
- {name:'Sagittarius A*',sub:'Supermassive black hole',kind:'bh',l:0,b:0,d:26000,col:[1,.6,.3],fact:'The black hole at the center of the Milky Way, about 4 million times the mass of the Sun. Its shadow was first imaged in 2022.'},
+ {name:'Sagittarius A*',center:1,sub:'Supermassive black hole',kind:'bh',l:0,b:0,d:26000,col:[1,.6,.3],bh:{rs:12,disk:[3,13],bright:1.6,tilt:[.12,.05],sstars:1},
+  sfact:'A star that loops around Sagittarius A* every 16 years. At its closest, in May 2018, it passed about 120 times the Earth-Sun distance from the black hole at nearly 3% of the speed of light. Its orbit shape is real; the size is squeezed here.',
+  fact:'The black hole at the center of the Milky Way, about 4 million times the mass of the Sun. Its shadow was first imaged in 2022. Its gas glows only faintly, so it is quiet next to many other black holes. The light bending you see is ray-traced.'},
  {name:'Betelgeuse',sub:'Red supergiant',kind:'star',l:199.8,b:-9,d:550,col:[1,.45,.25],r:130,fact:"Orion's shoulder. A red supergiant so big that, in place of the Sun, it would reach beyond the orbit of Mars. Roughly 550 light-years away."},
  {name:'Rigel',sub:'Blue supergiant',kind:'star',l:209.2,b:-25.2,d:860,col:[.6,.75,1],r:80,fact:"Orion's brightest star, a blue supergiant shining roughly 100,000 times brighter than the Sun."},
  {name:'Polaris',sub:'The North Star',kind:'star',l:123.3,b:26.5,d:430,col:[1,.95,.82],r:65,fact:"A yellow-white supergiant. Earth's axis points almost straight at it, so it barely moves in our sky."},
@@ -43,8 +46,25 @@ const LM=[
  {name:'Lagoon Nebula',img:'lagoon',sub:'Star-forming nebula',kind:'nebula',l:6,b:-1.2,d:4000,col:[1,.5,.55],fact:"A giant star nursery in Sagittarius, about 4,000 light-years away. Hubble's 28th birthday picture looks into its stormy heart."},
  {name:'Helix Nebula',img:'helix',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:36.2,b:-57.1,d:650,col:[.5,.8,1],core:['Helix white dwarf','White dwarf','The hot core of the star that shed the Helix.'],fact:'One of the closest planetary nebulae to Earth, about 650 light-years away. It is sometimes called the Eye of God.'},
  {name:"Cat's Eye Nebula",img:'catseye',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:96.5,b:30,d:3000,col:[.6,1,.7],core:["Cat's Eye central star",'Dying star','A dying star that has been shedding shells of gas at regular intervals.'],fact:'Layer upon layer of gas around a dying star in Draco, roughly 3,000 light-years away.'},
+ // Phase 4 (Dec 2026): black holes, pulsars and a magnetar. Milky Way entries stay before the other galaxies' ones.
+ {name:'Cygnus X-1',sub:'Black hole eating a blue supergiant',kind:'bh',l:71.3,b:3.1,d:7300,col:[.6,.75,1],bh:{rs:9,disk:[3,16],bright:3.2,tilt:[.3,-.1],stream:1,comp:['HDE 226868','Blue supergiant (O9.7 Iab)','The giant star that Cygnus X-1 feeds on. Gas blown off the star spirals into the disk around the black hole. The real star is far bigger and farther away than shown.',[.62,.75,1],5.5,52,60]},
+  fact:'One of the first black holes ever found, spotted by its X-rays in 1964. It is about 21 times the mass of the Sun and pulls gas from a blue supergiant that it orbits every 5.6 days. Stephen Hawking bet it was not a black hole, and conceded in 1990. About 7,300 light-years away.'},
+ {name:'Gaia BH1',sub:'Dormant black hole',kind:'bh',l:22.6,b:18,d:1560,col:[.9,.85,.75],bh:{rs:10,disk:null,tilt:[.2,0],view:14,comp:['Gaia BH1 star','Sun-like star (G type)','A star much like the Sun. It circles the black hole every 185 days, and its wobble gave the black hole away. Watch it bend into a ring as it passes behind.',[1,.9,.7],2.2,40,40]},
+  fact:'The closest known black hole to Earth, about 1,560 light-years away, found in 2022 with data from the Gaia spacecraft. It has no glowing disk: it is about 9.6 times the mass of the Sun and was found only from the motion of the star that orbits it.'},
+ {name:'Vela Pulsar',sub:'Pulsar',kind:'pulsar',l:263.6,b:-2.8,d:959,col:[.6,.8,1],psr:{stars:[{name:'Vela Pulsar',rev:.7,alpha:.6,fact:'A spinning neutron star, only about 20 km across yet heavier than the Sun. Its beams sweep past Earth about 11 times a second; shown slowed down here.'}]},
+  fact:'A neutron star about 959 light-years away, left by a supernova roughly 11,000 years ago. It spins about 11 times a second and is the brightest pulsar in the radio sky. Its spin is slowed down here.'},
+ {name:'PSR B1919+21',sub:'The first pulsar found',kind:'pulsar',l:55.8,b:3.5,d:1000,col:[.7,.85,1],psr:{stars:[{name:'PSR B1919+21',rev:1/1.337,alpha:.5,fact:'This neutron star turns once every 1.337 seconds, shown at its real speed. Each time a beam sweeps past Earth, radio telescopes see a pulse.'}]},
+  fact:'The first pulsar ever found, by Jocelyn Bell Burnell on 28 November 1967. Its pulses came so regularly, every 1.337 seconds, that it was nicknamed LGM-1, for "little green men". A plot of its pulses became the cover of Joy Division\'s album Unknown Pleasures.'},
+ {name:'Double Pulsar',sub:'Two pulsars orbiting each other',kind:'pulsar',l:245.2,b:-4.5,d:3750,col:[.6,.9,1],psr:{orbit:24,sep:70,stars:[
+   {name:'PSR J0737-3039A',rev:1.4,alpha:.7,fact:'The fast one: it spins about 44 times a second (every 22.7 thousandths of a second). Shown slowed down.'},
+   {name:'PSR J0737-3039B',rev:.36,alpha:.4,ph:Math.PI,col:[.8,.7,1],beam:110,fact:'The slow one: it turns once every 2.77 seconds, shown at its real speed.'}]},
+  fact:'The only known pair of pulsars, about 3,750 light-years away, found in 2003. They orbit each other every 2.45 hours and are slowly spiraling together as they give off gravitational waves. They will merge in about 85 million years. Their orbit is slowed down here.'},
+ {name:'SGR 1806-20',sub:'Magnetar',kind:'magnetar',l:10,b:-.2,d:42000,col:[1,.55,1],psr:{rev:1/7.56},
+  fact:'A magnetar: a neutron star with a magnetic field over a million billion times stronger than Earth\'s, about 42,000 light-years away. On 27 December 2004 it let off a flare that released more energy in a tenth of a second than the Sun gives off in 150,000 years. It turns once every 7.56 seconds, shown at its real speed; the flares here come far more often than real ones.'},
  {name:'Tarantula Nebula',img:'tarantula',gal:'lmc',at:[.38,0,-.22],big:1,sub:'Star-forming nebula',kind:'nebula',col:[.6,.7,1],fact:'The biggest and brightest star-forming region in our Local Group of galaxies, about 161,000 light-years away in the Large Magellanic Cloud.'},
- {name:'NGC 602',img:'ngc602',gal:'smc',at:[.42,0,.22],sub:'Young star cluster',kind:'nebula',col:[.7,.6,1],fact:'Young stars carving a cavity in their birth cloud, in the Small Magellanic Cloud about 200,000 light-years away. Its gas is poor in heavy elements, like the early universe.'}];
+ {name:'NGC 602',img:'ngc602',gal:'smc',at:[.42,0,.22],sub:'Young star cluster',kind:'nebula',col:[.7,.6,1],fact:'Young stars carving a cavity in their birth cloud, in the Small Magellanic Cloud about 200,000 light-years away. Its gas is poor in heavy elements, like the early universe.'},
+ {name:'M87*',gal:'m87',at:[0,0,0],sub:'Supermassive black hole',kind:'bh',col:[1,.7,.4],bh:{rs:14,disk:[3,12],bright:2.6,tilt:[.35,.2],jet:150,view:19},
+  fact:'The first black hole ever imaged. The Event Horizon Telescope took the data in April 2017, and the picture was released on 10 April 2019. About 6.5 billion times the mass of the Sun, at the heart of the galaxy M87, 53.5 million light-years away. Its jet of particles reaches about 5,000 light-years.'}];
 const sysType=s=>s.lm?s.lm.sub:s.real?specInfo(s.real[3][0][1]).n:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.real?realFact(s.real):s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
 
 // ----- Star system -----
@@ -107,15 +127,11 @@ function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);l
   for(let i=0;i<(im?20:40);i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
   if(L.neb==='orion')[[0,0,0],[12,4,-6],[-8,-3,10],[5,-9,4]].forEach((p,i)=>{const m=star(5,[.75,.85,1],...p);list.push({name:['Theta1 Orionis C','Theta1 Orionis A','Theta1 Orionis B','Theta1 Orionis D'][i],type:'Trapezium star',fact:'One of the young, hot Trapezium stars that light up the nebula.',obj:m,r:5,sun:true})});
   if(L.neb==='pillars'&&!im)[[-90,-90,0,220],[10,-90,30,150],[90,-90,-10,110]].forEach(([x,y,z,h])=>{for(let k=0;k<h/10;k++){const t=k/(h/10);glow(44-t*18+r()*8,.85,[.2,.13,.1],x+gauss(r)*5+t*14,y+k*10,z+gauss(r)*5,dotTex,T.NormalBlending)}glow(46,.55,[1,.78,.5],x+14,y+h,z,cloudTex)});
-  if(L.neb==='crab'){const m=new T.Mesh(new T.SphereGeometry(3,24,16),new T.MeshBasicMaterial({color:0xe8f4ff}));grp.add(m);grp.userData.pulse=glow(30,.8,[.7,.85,1]);list.push({name:'Crab Pulsar',type:'Neutron star',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second.',obj:m,r:3})}
+  if(L.neb==='crab'){const ns=neutronStar(grp,{r:3,col:[.7,.85,1],alpha:.6,rev:.9,beam:130,lines:6});grp.userData.tick=(dt,t,cam)=>ns.tick(dt,t,cam);list.push({name:'Crab Pulsar',type:'Neutron star (pulsar)',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second. Shown slowed down.',obj:ns.star,r:3})}
   if(L.core){const m=star(4,[.85,.92,1]);list.push({name:L.core[0],type:L.core[1],fact:L.core[2],obj:m,r:4,sun:true})}
   edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6);
   if(im){const H=L.big?1100:900;imageNebula(grp,L,H,r);start=new V3(0,0,H*.62);edge=Math.max(edge,H*.95)}}
- else{const bh=new T.Mesh(new T.SphereGeometry(30,48,32),new T.MeshBasicMaterial({color:0}));grp.add(bh);
-  const disk=new T.Mesh(new T.RingGeometry(40,170,192,1),diskMat());disk.rotation.x=-Math.PI/2+.25;grp.add(disk);grp.userData.disk=disk;
-  const ph=new T.Mesh(new T.TorusGeometry(33,1.1,12,96),new T.MeshBasicMaterial({color:0xffd9a0}));grp.add(ph);grp.userData.ph=ph;glow(420,.3,[1,.6,.3]);
-  grp.userData.orb=[];for(let i=0;i<8;i++)grp.userData.orb.push({s:glow(10+r()*6,.95,[.85,.9,1]),a:r()*6.28,rr:220+r()*260,v:.05+r()*.08,inc:(r()-.5)*1.2});
-  list.push({name:L.name,type:L.sub,fact:L.fact,obj:bh,r:30});edge=1200;start=new V3(160,70,420)}
+ else{const b=L.kind==='bh'?buildBH(L,grp,list):buildPulsar(L,grp,list);start=b.start;edge=b.edge;grp.userData.tick=b.tick}
  S.sysEdge=edge;return{grp,list,start,look}}
 // ----- Real nebula images -----
 // The photo sits on a plane facing the arrival point, so the first view matches the real picture. A cloud of soft points
