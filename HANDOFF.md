@@ -1,0 +1,40 @@
+# Space Explorer: handoff for Claude Code
+
+Paste this to Claude Code at the start, with the project files (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, README.md) in the working folder.
+
+## What it is
+A space-exploration web game in the spirit of No Man's Sky, with a "mini model" feel: a tiny, detailed ship flying through real galaxies at diorama scale. It ships as a single-page web app with no build step (Three.js r128 plus the postprocessing scripts from the CDN). It's installable as a PWA (manifest plus service worker) and meant to be hosted on GitHub Pages. On phones it runs landscape only.
+
+## Owner's priorities (Dan)
+- **The Milky Way comes first.** Make it look great and play well before improving the other galaxies.
+- **Clarity over glow.** Stars, systems and planets must be readable on a phone and on a 4K monitor. Earlier versions washed out into one bright blob; don't let that come back.
+- **Cartoon realism.** Shaded planets with atmosphere rims and outlines, and a detailed ship, not blocky shapes.
+- **Exploration-gamer progression later:** discovering stars and planets unlocks map reveals and upgrades, and Webb/Hubble-style landmarks are rewards. No kid "learning mode," planet builder or captain's log for now.
+- **Controls must stay easy.**
+  - Phone: left thumb steers anywhere, right thumb slides up and down anywhere for throttle, sliding past full throttle boosts.
+  - Desktop: click to grab mouse steering, W/S or the wheel for throttle, Shift to boost.
+  - Flight stays level (yaw and pitch only, no roll) because rolling got him stuck sideways.
+
+## Current features (v4)
+- **Universe map:** 8 real galaxies (Milky Way, Large and Small Magellanic Clouds, Andromeda, Triangulum, M81, Whirlpool, Sombrero) on a log-scale map, with a light-speed jump between them (hyperspace streaks and a flash).
+- **Galaxy view:**
+  - Procedural star field shaped by galaxy type.
+  - About 1,400 visitable star systems in the Milky Way (900 on mobile); other galaxies have 700 (450 on mobile).
+  - Systems are drawn with a custom point shader that clamps size in pixels; rings mark unvisited, visited and landmark systems.
+- **Milky Way landmarks**, placed by real galactic coordinates and rounded distances from Sol: Sagittarius A* (black hole with an accretion disk), Betelgeuse, Rigel, Polaris, Antares, Deneb, the Pleiades, and the Orion, Eagle (Pillars of Creation), Carina and Crab nebulae.
+- **Galaxy map overlay** (M): pan, pinch or wheel to zoom, tap a star, then "Set course."
+- **Lock-on and autopilot:** a target candidate ahead gets a "Lock on" prompt (L, or tap a label). The autopilot turns, speeds up, slows down and auto-enters the system. Steering cancels it.
+- **Star systems:**
+  - Sol is the real solar system: 8 planets plus the Moon, Jupiter's four big moons and Titan, with real facts.
+  - Other systems are generated (rocky, lava, ocean, frozen, gas giant, ice giant; rings and moons).
+  - Planets use GLSL shaders (noise surfaces, toon-ish lighting, atmosphere fresnel, inverted-hull outlines, clouds and rings).
+- **Ship:** lathe and extrude geometry, a canvas hull texture, a PMREM environment map, outlines, engine plume shader and nav lights.
+- **Bloom:** UnrealBloomPass with a multisample render target; the galaxy view uses low strength and a high threshold.
+- **Saved progress:** visited galaxies and systems are stored in localStorage.
+
+## Known gaps / next steps
+1. **Browser test (done, Dec 2026):** ran headless Chromium on desktop (1280x720) and a Pixel 7 in landscape. Start screen, Milky Way flight, entering and leaving Sol, galaxy map, universe map and the jump to Andromeda all work, with no JavaScript errors. Fixes from that pass: galaxy-map labels no longer overlap and are drawn on top of the dots, the galaxy-map core haze is dimmer so Sagittarius A* reads, the universe map is shifted so the info panel doesn't cover M81, and flight labels hide under the top buttons. **Still to do:** check frame rate on a real phone (the test machine had no GPU).
+2. Split the single index.html into modules (scene, galaxy, systems, ship, input, UI).
+3. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
+4. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
+5. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
