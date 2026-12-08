@@ -59,12 +59,13 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const cruise=S.mode==='galaxy'?45:24,sf=Math.min(1,st.speed/cruise),boost=st.boost&&!S.trans;
  // world animation
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
-  if(ud){if(ud.disk)ud.disk.material.uniforms.uTime.value=time;if(ud.ph)ud.ph.quaternion.copy(cam.quaternion);if(ud.pulse){const k=26+22*Math.abs(Math.sin(time*5));ud.pulse.scale.set(k,k,1)}if(ud.orb)for(const o of ud.orb){o.a+=o.v*dt;o.s.position.set(Math.cos(o.a)*o.rr,Math.sin(o.a)*o.rr*o.inc,Math.sin(o.a)*o.rr)}}
+  if(ud&&ud.tick)ud.tick(dt,time,cam)
   solTick(dt,cam);
   for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position;b.obj.position.set(pp.x+Math.cos(b.moon.a)*b.moon.d,pp.y+Math.sin(b.moon.a*.7)*b.moon.d*.08,pp.z+Math.sin(b.moon.a)*b.moon.d)}
    if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
 }
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
+ if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.tick)S.galRoot.userData.tick(dt,time,cam);
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.hz){const R=S.cur.R,dc=Math.hypot(ship.position.x,ship.position.z),h=Math.abs(ship.position.y);S.galRoot.userData.hz.opacity=.05+.25*Math.min(1,Math.max(0,(dc-R*.9)/(R*.8)))+.2*Math.min(1,Math.max(0,(h-R*.12)/(R*.5)))}
  // camera
  camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.34,1.6+sf*.25+(boost?.45:0)).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);

@@ -7,6 +7,7 @@ import {CLS,LM,genName,specInfo} from './systems.js';
 import {NEAR} from './near-stars.js';
 const NEAR_R=1600; // ly: no generated systems this close to the Sun
 import {thumbTex} from './credits.js';
+import {jet} from './exotic.js';
 
 // ----- Galaxy (miniature) -----
 function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0,0];
@@ -16,8 +17,10 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  const hz=new T.Mesh(new T.PlaneGeometry(R*2.4,R*2.4),new T.MeshBasicMaterial({map:haze(g),transparent:true,opacity:.1,blending:ADD,depthWrite:false,side:T.DoubleSide}));hz.rotation.x=-Math.PI/2;grp.add(hz);grp.userData.hz=hz.material;
  const NC=[[1,.42,.68],[.45,.62,1],[.4,1,.88],[1,.6,.45]];
  const spr=(col,sc,op,x,y,z,tex)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp)};
- for(let i=0;i<(g.kind==='irregular'?16:26);i++){let k=0;do starPos(g,r,o);while(o[3]<.25&&++k<20);spr(NC[(r()*4)|0],R*(.05+r()*.1),.05+r()*.06,o[0],o[1],o[2],cloudTex)}
+ if(g.kind!=='elliptical')for(let i=0;i<(g.kind==='irregular'?16:26);i++){let k=0;do starPos(g,r,o);while(o[3]<.25&&++k<20);spr(NC[(r()*4)|0],R*(.05+r()*.1),.05+r()*.06,o[0],o[1],o[2],cloudTex)}
  const csz=R*(g.kind==='sombrero'?.7:g.kind==='irregular'?.25:.32);spr(g.core,csz,.4,0,0,0,dotTex);
+ // M87's jet, about 5,000 ly long (the galaxy is about 132,000 ly across)
+ if(g.id==='m87'){const jg=new T.Group();jg.rotation.set(.9,0,-.6);grp.add(jg);const j=jet(jg,5000/(g.dia/(2*R)),6,[.5,.65,1],400,false);grp.userData.tick=(dt,t)=>j.tick(t)}
  if(g.kind==='sombrero'){const ring=new T.Mesh(new T.RingGeometry(R*.5,R*.8,96),new T.MeshBasicMaterial({color:0x0a0604,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;grp.add(ring)}
  // visitable star systems
  const rs=rng(hash(g.id)+11),S=g.id==='mw'?(isTouch?900:1400):(isTouch?450:700),sys=[];
@@ -29,7 +32,7 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
   // systems in the Sun's neighborhood. Saved-progress keys use 100000+row so other systems keep theirs.
   const RS=NEAR_R/u;for(let k=sys.length-1;k>0;k--)if(sys[k].pos.distanceTo(sol)<RS)sys.splice(k,1);
   NEAR.forEach((R,j)=>{const [x,y,z]=R[2],sp=specInfo(R[3][0][1]);sys.push({i:100000+j,name:R[0],cls:sp.c,real:R,pos:sol.clone().addScaledVector(ec,x/u).addScaledVector(e90,y/u).addScaledVector(up,z/u),seed:hash('real:'+R[0])})});
-  place=L=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;return L.kind==='bh'?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d)}}
+  place=L=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;return L.center?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d)}}
  // Real landmarks: Milky Way ones by galactic coordinates and distance from the Sun, others by a rough spot in their galaxy.
  // Milky Way landmarks come first in LM, so k (part of the saved-progress key) stays the same as before.
  LM.filter(L=>(L.gal||'mw')===g.id).forEach((L,k)=>{const pos=place(L);

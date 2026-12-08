@@ -34,4 +34,5 @@ function panoMesh(){if(pano)return pano;const t=tex(panoPath);t.generateMipmaps=
  pano.renderOrder=-1;pano.visible=false;sky.add(pano);return pano}
 // Inside a star system: the real panorama in the Milky Way, a generated star band elsewhere. In galaxy view, neither.
 function setSkyMode(sys,cur){const mw=sys&&cur.id==='mw';skyBand.visible=sys&&!mw;if(mw||pano)panoMesh().visible=mw}
-export {buildSky,galDir,rp,setSkyMode,sky,skyBand,skyGals};
+const panoTex=()=>panoMesh().material.uniforms.map.value;
+export {buildSky,galDir,panoTex,rp,setSkyMode,sky,skyBand,skyGals};
