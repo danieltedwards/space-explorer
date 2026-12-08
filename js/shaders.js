@@ -7,29 +7,49 @@ const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
-const VS=`varying vec3 vP,vWN,vWP;void main(){vP=normalize(position);vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const VS=`varying vec3 vP,vWN,vWP;varying vec2 vUv;void main(){vP=normalize(position);vUv=uv;vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const LIGHT=`vec3 N=normalize(vWN),L=normalize(uSun-vWP),V=normalize(cameraPosition-vWP);float ndl=dot(N,L);float dif=smoothstep(-.08,.55,ndl);dif=mix(dif,floor(dif*4.+.5)/4.,.18);float fr=pow(1.-max(dot(N,V),0.),3.);`;
 const sunU=()=>({value:new V3()});
-function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot?1:0}},vertexShader:VS,fragmentShader:`
-uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot;varying vec3 vP,vWN,vWP;${NOISE}
-void main(){vec3 col;float emis=0.;
- if(uType<.5){float h=fbm(vP*2.2+uSeed),d=fbm(vP*7.+uSeed*2.);col=mix(uC2,uC1,smoothstep(.3,.65,h));col=mix(col,uC3,smoothstep(.55,.75,d)*.6);float cr=smoothstep(.6,.66,n3(vP*9.+uSeed));col*=1.-cr*.28;}
- else if(uType<1.5){float h=fbm(vP*1.8+uSeed);col=h<.5?mix(uC1,uC2,smoothstep(.28,.5,h)):mix(uC3,uC3*.65+vec3(.2,.14,.06),smoothstep(.55,.75,h));col=mix(col,vec3(.95),smoothstep(.8,.88,abs(vP.y)+(h-.5)*.3));}
- else if(uType<2.5){float w=fbm(vP*vec3(2.,6.,2.)+uSeed)*1.6;float b=sin(vP.y*10.+w*2.5)*.5+.5;col=mix(uC2,uC1,b);col=mix(col,uC3,smoothstep(.55,.9,sin(vP.y*23.+w*3.)*.5+.5)*.5);col=mix((uC1+uC2+uC3)/3.,col,uBand);
-  if(uSpot>.5){vec2 sp=vec2(atan(vP.z,vP.x)-1.,(vP.y+.35)*2.6);col=mix(col,vec3(.78,.34,.2),smoothstep(.22,.12,length(sp*vec2(1.,1.6))));}}
- else if(uType<3.5){float h=fbm(vP*2.6+uSeed);col=mix(uC2,uC1,smoothstep(.35,.6,h));col=mix(col,uC3,smoothstep(.6,.72,fbm(vP*6.+uSeed))*.7);}
- else{float h=fbm(vP*3.+uSeed),rd=1.-abs(n3(vP*6.+uSeed)*2.-1.);col=mix(uC1,uC3,h*.6);emis=smoothstep(.86,.97,rd)+smoothstep(.75,.9,rd)*.25;}
+// Earth-like surface: oceans with shallow shelves, latitude biomes, deserts, ice. Used by Earth (from a baked map) and ocean worlds.
+const TERRA=`vec3 terra(vec3 deep,vec3 shal,vec3 green,float land,float dry,float ice,float shelf,float v){float lat=abs(vP.y);
+ vec3 sea=mix(deep,shal,shelf*shelf*shelf*(1.-land));
+ vec3 g=mix(green*.8,green*1.12+vec3(.03,.02,0.),v);g=mix(g*vec3(.75,.95,.8),g,smoothstep(.2,.45,lat));g=mix(g,vec3(.36,.34,.27),smoothstep(.84,.94,lat+(v-.5)*.12));
+ vec3 ds=mix(vec3(.74,.62,.45),vec3(.6,.46,.3),v);vec3 lc=mix(g,ds,smoothstep(.15,.75,dry+(v-.5)*.5));lc=mix(lc,vec3(.93,.95,1.),smoothstep(.3,.6,ice));
+ vec3 c=mix(sea,lc,land);return mix(c,vec3(.86,.9,.95),smoothstep(.955,.975,lat+(v-.5)*.03)*(1.-land));}`;
+// Shared lighting stays below the bloom threshold, so only suns and lava glow. d.map: baked RGBA climate map (R land, G dry, B ice, A shelf).
+function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.map?5:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot?1:0},uCap:{value:d.cap||0},uFreq:{value:d.bandFreq||1},uTurb:{value:d.turb??1},uMap:{value:d.map||null}},vertexShader:VS,fragmentShader:`
+uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot,uCap,uFreq,uTurb;uniform sampler2D uMap;varying vec3 vP,vWN,vWP;varying vec2 vUv;${NOISE}${TERRA}
+void main(){vec3 col;float emis=0.,wet=0.,city=0.;
+ if(uType<.5){float h=fbm(vP*2.2+uSeed),d=fbm(vP*7.+uSeed*2.);col=mix(uC2,uC1,smoothstep(.3,.65,h));col=mix(col,uC3,smoothstep(.55,.75,d)*.6);
+  float cn=n3(vP*9.+uSeed);col*=1.-.2*smoothstep(.6,.7,cn)+.12*smoothstep(.54,.6,cn)*(1.-smoothstep(.6,.66,cn));col=mix(col,vec3(.93,.92,.9),smoothstep(.88,.93,abs(vP.y)+(h-.5)*.12)*uCap);}
+ else if(uType<1.5){vec3 q=vP*1.4+uSeed;q+=vec3(fbm(q*1.7),fbm(q*1.7+4.1),fbm(q*1.7+8.3))*.7-.35;float h=fbm(q),v=fbm(vP*12.+uSeed);
+  float land=smoothstep(.535,.55,h),shelf=smoothstep(.49,.545,h),dry=smoothstep(.58,.74,fbm(vP*3.+uSeed*1.3))*(1.-smoothstep(.55,.75,abs(vP.y)));
+  col=terra(uC1*.7,uC2,uC3,land,dry,smoothstep(.86,.92,abs(vP.y)+(h-.5)*.2),shelf,v);wet=1.-land;}
+ else if(uType<2.5){float w=fbm(vP*vec3(2.,7.,2.)+uSeed),y=vP.y+(w-.5)*.1*uTurb;float b1=sin(y*11.*uFreq+uSeed)*.5+.5,b2=sin(y*29.*uFreq+uSeed*1.7+w*2.*uTurb)*.5+.5;
+  col=mix(uC2,uC1,smoothstep(.15,.85,b1));col=mix(col,uC3,smoothstep(.55,.95,b2)*.55);col*=.9+.2*fbm(vec3(vP.x*4.,y*70.*uFreq,vP.z*4.)+uSeed);col=mix((uC1+uC2+uC3)/3.,col,uBand);col*=1.-.22*smoothstep(.7,1.,abs(vP.y));
+  if(uSpot>.5){vec2 sp=vec2(atan(vP.z,vP.x)-1.,(vP.y+.35)*2.6);float e=length(sp*vec2(1.,1.6));col=mix(col,vec3(.98,.9,.82),smoothstep(.3,.22,e)*.6);col=mix(col,vec3(.72,.33,.2),smoothstep(.22,.13,e));}}
+ else if(uType<3.5){float h=fbm(vP*2.6+uSeed);col=mix(uC2,uC1,smoothstep(.35,.6,h));col=mix(col,uC3,smoothstep(.6,.72,fbm(vP*6.+uSeed))*.7);float ln=1.-abs(n3(vP*5.+uSeed)*2.-1.);col=mix(col,uC2*.85,smoothstep(.965,.995,ln)*.5);}
+ else if(uType<4.5){float h=fbm(vP*3.+uSeed),rd=1.-abs(n3(vP*6.+uSeed)*2.-1.);col=mix(uC1,uC3,h*.6);emis=smoothstep(.86,.97,rd)+smoothstep(.75,.9,rd)*.25;}
+ else{vec4 m=texture2D(uMap,vUv);float v=fbm(vP*14.),land=smoothstep(.4,.6,m.r+(fbm(vP*24.)-.5)*.5);
+  col=terra(vec3(.02,.07,.22),vec3(.05,.26,.4),vec3(.16,.32,.12),land,m.g,m.b,m.a,v);wet=1.-land;city=land*(1.-m.g)*(1.-m.b)*smoothstep(.7,.95,n3(vP*40.)*n3(vP*110.)*2.);}
  ${LIGHT}
- vec3 c=col*(.2+dif*1.15)+uAtm*fr*(.22+.95*smoothstep(-.2,.4,ndl))+col*fr*.18;c+=uC2*emis*1.7;
+ vec3 R=reflect(-L,N);float spec=pow(max(dot(R,V),0.),36.)*wet*.4*smoothstep(0.,.3,ndl);
+ vec3 c=col*(.05+dif*.92)+uAtm*fr*(.06+.4*smoothstep(-.2,.4,ndl))+vec3(1.,.95,.85)*spec;c+=uC2*emis*1.7;c+=vec3(1.,.72,.38)*city*.55*smoothstep(.02,-.2,ndl);
  gl_FragColor=vec4(c,1.);}`})}
 const cloudMat=seed=>new T.ShaderMaterial({uniforms:{uSun:sunU(),uSeed:{value:seed%53}},vertexShader:VS,transparent:true,depthWrite:false,fragmentShader:`uniform vec3 uSun;uniform float uSeed;varying vec3 vP,vWN,vWP;${NOISE}
-void main(){float a=smoothstep(.5,.72,fbm(vP*vec3(2.4,4.,2.4)+uSeed));${LIGHT}gl_FragColor=vec4(vec3(1.)*(.2+dif),a*.85);}`});
+void main(){vec3 q=vP*vec3(2.2,4.2,2.2)+uSeed;q.x+=fbm(q*1.3)*1.2;float a=smoothstep(.52,.74,fbm(q))*(.55+.45*smoothstep(.1,.5,abs(vP.y)));${LIGHT}gl_FragColor=vec4(vec3(.86,.88,.9)*(.03+dif*.97),a*.8);}`});
 const atmMat=(col,str)=>new T.ShaderMaterial({uniforms:{uSun:sunU(),uCol:{value:new T.Color(...col)},uS:{value:str}},vertexShader:VS,transparent:true,depthWrite:false,blending:ADD,fragmentShader:`uniform vec3 uSun,uCol;uniform float uS;varying vec3 vP,vWN,vWP;
-void main(){${LIGHT}float a=pow(1.-max(dot(N,V),0.),2.2)*smoothstep(-.35,.3,ndl)*uS;gl_FragColor=vec4(uCol*a,1.);}`});
-const ringMat=(col,ri,ro,seed)=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uIn:{value:ri},uOut:{value:ro},uSeed:{value:seed%31}},transparent:true,depthWrite:false,side:T.DoubleSide,
- vertexShader:`varying float vR;void main(){vR=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform vec3 uCol;uniform float uIn,uOut,uSeed;varying float vR;${NOISE}
-void main(){float t=(vR-uIn)/(uOut-uIn);float n=n3(vec3(t*70.,uSeed,0.))*.6+n3(vec3(t*14.,uSeed,3.))*.4;float a=(.25+.75*n)*smoothstep(0.,.06,t)*smoothstep(1.,.88,t);a*=1.-.85*smoothstep(.025,0.,abs(t-.62));gl_FragColor=vec4(uCol*(.75+.5*n),a*.9);}`});
+void main(){${LIGHT}float a=pow(1.-max(dot(N,V),0.),2.6)*smoothstep(-.3,.35,ndl)*uS*.5;gl_FragColor=vec4(uCol*a,1.);}`});
+// Rings. uPR: planet radius; uCen: planet centre (world); uSat 1 = Saturn's C/B/A rings with the Cassini division and Encke gap.
+const ringMat=(col,ri,ro,seed,pr,sat)=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uIn:{value:ri},uOut:{value:ro},uSeed:{value:seed%31},uPR:{value:pr},uSat:{value:sat?1:0},uCen:{value:new V3()}},transparent:true,depthWrite:false,side:T.DoubleSide,
+ vertexShader:`varying float vR;varying vec3 vWP;void main(){vR=length(position.xy);vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uCol,uCen;uniform float uIn,uOut,uSeed,uPR,uSat;varying float vR;varying vec3 vWP;${NOISE}
+void main(){float t=(vR-uIn)/(uOut-uIn);float n=n3(vec3(t*70.,uSeed,0.))*.6+n3(vec3(t*14.,uSeed,3.))*.4,g=n3(vec3(t*90.,uSeed,7.));float a;vec3 c=uCol*(.8+.4*n);
+ if(uSat>.5){float x=vR/uPR;a=x<1.53?.22*smoothstep(1.24,1.3,x):x<1.95?.85+.15*n:x<2.03?.05:.72*(1.-.95*smoothstep(.012,0.,abs(x-2.215)));a*=smoothstep(2.3,2.27,x)*(.8+.35*g);
+  c=x<1.53?uCol*vec3(.62,.56,.5):x<1.95?uCol*(.92+.16*g):uCol*vec3(.82,.8,.78)*(.9+.2*g);}
+ else{a=(.25+.75*n)*smoothstep(0.,.06,t)*smoothstep(1.,.88,t);a*=1.-.85*smoothstep(.025,0.,abs(t-.62));}
+ vec3 dir=normalize(-vWP),oc=uCen-vWP;float tc=dot(oc,dir),d2=dot(oc,oc)-tc*tc;float sh=tc>0.?smoothstep(uPR*uPR*.9,uPR*uPR*1.05,d2):1.;
+ gl_FragColor=vec4(c*(.12+.7*sh),min(1.,a)*.92);}`});
 const sunMat=col=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uTime:{value:0}},vertexShader:VS,fragmentShader:`uniform vec3 uCol;uniform float uTime;varying vec3 vP,vWN,vWP;${NOISE}
 void main(){vec3 N=normalize(vWN),V=normalize(cameraPosition-vWP);float n=fbm(vP*4.+vec3(uTime*.04));float g=fbm(vP*14.-vec3(uTime*.08));vec3 c=uCol*(1.15+.7*n)+vec3(1.,.95,.85)*g*.45;c*=.6+.55*max(dot(N,V),0.);gl_FragColor=vec4(c*1.35,1.);}`});
 const outlineMat=(t,col=0x04060c)=>new T.ShaderMaterial({uniforms:{uT:{value:t},uC:{value:new T.Color(col)}},side:T.BackSide,vertexShader:`uniform float uT;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*uT,1.);}`,fragmentShader:`uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}`});
