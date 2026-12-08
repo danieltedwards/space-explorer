@@ -39,6 +39,8 @@ It opens full screen in landscape, with no browser bars, and works offline after
   - `flight.js`, `input.js`, `labels.js`: flight and autopilot, controls and HUD buttons, flight labels
   - `keybinds.js`, `settings.js`: rebindable keyboard controls (saved in localStorage as `spx_keys`) and the "Change keys" screen
   - `galaxy-map.js`, `universe-map.js`: the two map overlays
+- `js/credits.js`: the real space photos (source, credit line, lazy loading); the Image credits screen is in `settings.js`
+- `assets/space/`: real photos from ESA/Webb, ESA/Hubble and ESO (CC BY 4.0, see `CREDITS.md`): the Milky Way panorama (`milkyway-2k.jpg` for phones, `-4k` for computers), nebula photos and 256 px thumbnails, baked by `tools/bake-space-images.py`
 - `assets/earth-map.png`: Earth's land, deserts, ice and shallow seas (512x256), baked from Natural Earth coastlines (public domain) by `tools/bake-earth-map.js`
 - `sw.js`: offline cache (service worker)
 - `manifest.webmanifest`, `icon-*.png`: app install info

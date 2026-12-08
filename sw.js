@@ -1,10 +1,11 @@
-const C='spx-v12';
+const C='spx-v13';
 const ASSETS=[
  './',
  './index.html',
  './css/style.css',
  './js/audio.js',
  './js/catalog.js',
+ './js/credits.js',
  './js/core.js',
  './js/flight.js',
  './js/galaxy-map.js',
@@ -26,6 +27,7 @@ const ASSETS=[
  './js/world.js',
  './manifest.webmanifest',
  './assets/earth-map.png',
+// Real space photos (assets/space/) aren't precached: each is cached the first time the game loads it.
  './icon-192.png',
  './icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});

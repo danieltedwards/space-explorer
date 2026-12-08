@@ -4,6 +4,7 @@ import {starCol,starPos,visSys} from './catalog.js';
 import {cloudTex,dotTex,haze} from './textures.js';
 import {pointsGeo,starMat} from './shaders.js';
 import {CLS,LM,genName} from './systems.js';
+import {thumbTex} from './credits.js';
 
 // ----- Galaxy (miniature) -----
 function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0,0];
@@ -19,10 +20,16 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  // visitable star systems
  const rs=rng(hash(g.id)+11),S=g.id==='mw'?(isTouch?900:1400):(isTouch?450:700),sys=[];
  for(let i=0;i<S;i++){starPos(g,rs,o);const q=rs(),cls=q<.35?'M':q<.6?'K':q<.8?'G':q<.92?'F':'B';sys.push({i,name:genName(rs),cls,pos:new V3(o[0],o[1],o[2]),seed:hash(g.id+':'+i)})}
+ let place=L=>new V3(L.at[0]*R,L.at[1]*R,L.at[2]*R);
  if(g.id==='mw'){sys[0]={i:0,name:'Sol',cls:'G',pos:new V3(R*.52,R*.004,R*.02),seed:1,sol:true};
   const sol=sys[0].pos,ec=new V3().sub(sol).setY(0).normalize(),up=new V3(0,1,0),e90=new V3().crossVectors(up,ec).normalize(),u=g.dia/(2*R);
-  LM.forEach((L,k)=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;const pos=L.kind==='bh'?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d);
-   sys.push({i:S+k,name:L.name,lm:L,pos,seed:hash('lm'+k)});if(L.kind==='nebula'||L.kind==='cluster')spr(L.col,L.kind==='cluster'?10:16,.45,pos.x,pos.y,pos.z,cloudTex)})}
+  place=L=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;return L.kind==='bh'?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d)}}
+ // Real landmarks: Milky Way ones by galactic coordinates and distance from the Sun, others by a rough spot in their galaxy.
+ // Milky Way landmarks come first in LM, so k (part of the saved-progress key) stays the same as before.
+ LM.filter(L=>(L.gal||'mw')===g.id).forEach((L,k)=>{const pos=place(L);
+  sys.push({i:S+k,name:L.name,lm:L,pos,seed:hash(L.gal?'lm'+L.name:'lm'+k)});
+  if(L.img&&L.kind!=='star'){const m=new T.SpriteMaterial({map:thumbTex(L.img),transparent:true,opacity:.85,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.position.copy(pos);const sc=L.kind==='cluster'?11:L.big?20:14;sp.scale.set(sc,sc,1);grp.add(sp)}
+  else if(L.kind==='nebula'||L.kind==='cluster')spr(L.col,L.kind==='cluster'?10:16,.45,pos.x,pos.y,pos.z,cloudTex)});
  const n=sys.length,sp=new Float32Array(n*3),sc=new Float32Array(n*3),ssz=new Float32Array(n),smk=new Float32Array(n);
  sys.forEach((s,i)=>{sp.set([s.pos.x,s.pos.y,s.pos.z],i*3);sc.set(s.lm?s.lm.col:CLS[s.cls].c,i*3);ssz[i]=s.lm?6:s.cls==='B'?5:s.cls==='M'?3:4;smk[i]=s.lm?3:visSys.has(g.id+':'+s.i)?2:1});
  const sg=pointsGeo(sp,sc,ssz,smk);grp.add(new T.Points(sg,starMat(4.2,52,1)));grp.userData.sysGeo=sg;

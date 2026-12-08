@@ -3,6 +3,7 @@ import {$,isTouch} from './core.js';
 import {S} from './state.js';
 import {ACTIONS,LABEL,RESERVED,binds,clearBind,isDefault,keyLabel,keyName,onBindsChange,resetBinds,setBind} from './keybinds.js';
 import {releaseKeys} from './input.js';
+import {CC,IMG,SRC} from './credits.js';
 
 // ===== Controls screen =====
 const panel=$('keys'),list=$('klist'),msg=$('kmsg');
@@ -39,3 +40,18 @@ function hints(){
  if(S.keysOpen)render()}
 onBindsChange(hints);hints();build();
 if(isTouch)$('bKeys').style.display='none';
+
+// ----- Credits screen -----
+// Other sources used by the game.
+const OTHER=[['Earth climate map','Made from Natural Earth coastlines (public domain)','https://www.naturalearthdata.com/'],['3D engine','three.js r128 (MIT licence)','https://threejs.org/'],['Positions and distances','Rounded published figures (galactic coordinates and distances)','']];
+function buildCred(){const l=$('clist');l.innerHTML='';
+ const row=(h,c,href,lic)=>{const d=document.createElement('div');d.className='crow';const b=document.createElement('b');b.textContent=h;const p=document.createElement('span');p.textContent=c;d.append(b,p);
+  if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent='Source';d.append(a)}
+  if(lic){const a=document.createElement('a');a.href=CC;a.target='_blank';a.rel='noopener';a.textContent='CC BY 4.0';d.append(a)}l.append(d)};
+ for(const k in IMG){const [s,id,what,cr]=IMG[k];row(what,'Credit: '+cr+' · via '+SRC[s][0],SRC[s][1]+id+'/',true)}
+ for(const [h,c,u] of OTHER)row(h,c,u,false)}
+function openCred(){S.credOpen=true;releaseKeys();if(!$('clist').firstChild)buildCred();$('credits').classList.add('open');$('cDone').focus({preventScroll:true})}
+function closeCred(){S.credOpen=false;releaseKeys();$('credits').classList.remove('open');$('bCred').focus()}
+$('bCred').addEventListener('click',openCred);$('cDone').addEventListener('click',closeCred);
+addEventListener('keydown',e=>{if(S.credOpen&&e.code==='Escape'){e.preventDefault();closeCred()}});
+
