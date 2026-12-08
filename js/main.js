@@ -38,6 +38,7 @@ import {drawMap} from './universe-map.js';
 import {drawG} from './galaxy-map.js';
 import {keyLabel} from './keybinds.js';
 import {credit} from './credits.js';
+import {solTick} from './solar.js';
 
 if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display='';$('hint').textContent='Left thumb steers, right thumb throttles'}
 // ===== Loop =====
@@ -59,6 +60,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // world animation
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
   if(ud){if(ud.disk)ud.disk.material.uniforms.uTime.value=time;if(ud.ph)ud.ph.quaternion.copy(cam.quaternion);if(ud.pulse){const k=26+22*Math.abs(Math.sin(time*5));ud.pulse.scale.set(k,k,1)}if(ud.orb)for(const o of ud.orb){o.a+=o.v*dt;o.s.position.set(Math.cos(o.a)*o.rr,Math.sin(o.a)*o.rr*o.inc,Math.sin(o.a)*o.rr)}}
+  solTick(dt,cam);
   for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position;b.obj.position.set(pp.x+Math.cos(b.moon.a)*b.moon.d,pp.y+Math.sin(b.moon.a*.7)*b.moon.d*.08,pp.z+Math.sin(b.moon.a)*b.moon.d)}
    if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
 }
