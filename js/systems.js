@@ -5,6 +5,9 @@ import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
 import {atmMat,cloudMat,diskMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
 import {S} from './state.js';
+import {imgTex} from './credits.js';
+import {PR} from './renderer.js';
+import {isTouch} from './core.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
 const SY=['ka','ru','vel','tor','an','mi','zen','or','la','qua','sid','ne','ix','pha','ro','dun','el','tha','cor','ys','bre','va','ter','ul','gan','os','ki','mar'];
@@ -18,11 +21,22 @@ const LM=[
  {name:'Polaris',sub:'The North Star',kind:'star',l:123.3,b:26.5,d:430,col:[1,.95,.82],r:65,fact:"A yellow-white supergiant. Earth's axis points almost straight at it, so it barely moves in our sky."},
  {name:'Antares',sub:'Red supergiant',kind:'star',l:352,b:15.1,d:550,col:[1,.4,.22],r:125,fact:"The red heart of Scorpius. Its name means 'rival of Mars' because of its color."},
  {name:'Deneb',sub:'White supergiant',kind:'star',l:84.3,b:2,d:2600,col:[.9,.94,1],r:95,fact:'One of the most luminous stars you can see without a telescope. Its distance is uncertain, roughly 2,600 light-years.'},
- {name:'Pleiades',sub:'Star cluster',kind:'cluster',l:166.6,b:-23.5,d:444,col:[.55,.7,1],fact:'The Seven Sisters: hot young blue stars about 444 light-years away, wrapped in dust that reflects their light.'},
- {name:'Orion Nebula',sub:'Star-forming nebula',kind:'nebula',neb:'orion',l:209,b:-19.4,d:1344,col:[1,.45,.6],fact:"The closest big star nursery to Earth, about 1,344 light-years away. You can see it without a telescope in Orion's sword."},
- {name:'Pillars of Creation',sub:'In the Eagle Nebula',kind:'nebula',neb:'pillars',l:17,b:.8,d:6500,col:[.4,.9,.8],fact:'Towers of gas and dust where new stars form. Made famous by Hubble, then imaged again by James Webb in 2022.'},
- {name:'Carina Nebula',sub:'Star-forming nebula',kind:'nebula',neb:'carina',l:287.6,b:-.6,d:8500,col:[1,.65,.35],fact:"A giant star-forming cloud about 8,500 light-years away. Webb's \"Cosmic Cliffs\" image shows the edge of one of its gas bubbles."},
- {name:'Crab Nebula',sub:'Supernova remnant',kind:'nebula',neb:'crab',l:184.6,b:-5.8,d:6500,col:[1,.5,.3],fact:'The wreck of a star whose explosion was recorded by astronomers in 1054. A neutron star at its center spins about 30 times a second.'}];
+ {name:'Pleiades',img:'pleiades',sub:'Star cluster',kind:'cluster',l:166.6,b:-23.5,d:444,col:[.55,.7,1],fact:'The Seven Sisters: hot young blue stars about 444 light-years away, wrapped in dust that reflects their light.'},
+ {name:'Orion Nebula',img:'orion',sub:'Star-forming nebula',kind:'nebula',neb:'orion',l:209,b:-19.4,d:1344,col:[1,.45,.6],fact:"The closest big star nursery to Earth, about 1,344 light-years away. You can see it without a telescope in Orion's sword."},
+ {name:'Pillars of Creation',img:'pillars',sub:'In the Eagle Nebula',kind:'nebula',neb:'pillars',l:17,b:.8,d:6500,col:[.4,.9,.8],fact:'Towers of gas and dust where new stars form. Made famous by Hubble, then imaged again by James Webb in 2022.'},
+ {name:'Carina Nebula',img:'carina',sub:'Star-forming nebula',kind:'nebula',neb:'carina',l:287.6,b:-.6,d:8500,col:[1,.65,.35],fact:"A giant star-forming cloud about 8,500 light-years away. Webb's \"Cosmic Cliffs\" image shows the edge of one of its gas bubbles."},
+ {name:'Crab Nebula',img:'crab',sub:'Supernova remnant',kind:'nebula',neb:'crab',l:184.6,b:-5.8,d:6500,col:[1,.5,.3],fact:'The wreck of a star whose explosion was recorded by astronomers in 1054. A neutron star at its center spins about 30 times a second.'},
+ // Added with the real images (Dec 2026). Keep new Milky Way entries before the ones in other galaxies (saved-progress keys).
+ {name:'Southern Ring Nebula',img:'sring',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:272.1,b:12.4,d:2500,col:[1,.62,.42],core:['NGC 3132 central star','Dying star','The fainter of the two stars at the center is the dying star that blew off these shells of gas.'],fact:'Shells of gas thrown off by a dying star, about 2,500 light-years away. One of the first Webb images, from July 2022.'},
+ {name:'Ring Nebula',img:'ring',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:63.2,b:14,d:2500,col:[1,.55,.45],core:['Ring Nebula white dwarf','White dwarf','The hot leftover core of the star that made the ring.'],fact:"A dying star's ring of glowing gas in Lyra, about 2,500 light-years away. Webb's image shows the ring is made of thousands of dense clumps."},
+ {name:'Cassiopeia A',img:'casa',sub:'Supernova remnant',kind:'nebula',neb:'shell',l:111.7,b:-2.1,d:11000,col:[1,.5,.35],core:['Cas A neutron star','Neutron star','The collapsed core left behind by the explosion.'],fact:'The youngest known supernova remnant in our galaxy, about 11,000 light-years away. Light from the explosion reached Earth about 340 years ago.'},
+ {name:'Rho Ophiuchi',img:'rhooph',sub:'Star-forming cloud',kind:'nebula',l:353.7,b:17.7,d:390,col:[1,.7,.5],fact:"The closest star-forming region to Earth, about 390 light-years away. Webb's first-anniversary image shows about 50 young stars."},
+ {name:'Horsehead Nebula',img:'horsehead',sub:'Dark nebula',kind:'nebula',l:206.9,b:-16.6,d:1300,col:[.75,.6,1],fact:'A cold cloud of gas and dust shaped like a horse head, in Orion, about 1,300 light-years away. In infrared light, Hubble sees into its dark dust.'},
+ {name:'Lagoon Nebula',img:'lagoon',sub:'Star-forming nebula',kind:'nebula',l:6,b:-1.2,d:4000,col:[1,.5,.55],fact:"A giant star nursery in Sagittarius, about 4,000 light-years away. Hubble's 28th birthday picture looks into its stormy heart."},
+ {name:'Helix Nebula',img:'helix',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:36.2,b:-57.1,d:650,col:[.5,.8,1],core:['Helix white dwarf','White dwarf','The hot core of the star that shed the Helix.'],fact:'One of the closest planetary nebulae to Earth, about 650 light-years away. It is sometimes called the Eye of God.'},
+ {name:"Cat's Eye Nebula",img:'catseye',sub:'Planetary nebula',kind:'nebula',neb:'shell',l:96.5,b:30,d:3000,col:[.6,1,.7],core:["Cat's Eye central star",'Dying star','A dying star that has been shedding shells of gas at regular intervals.'],fact:'Layer upon layer of gas around a dying star in Draco, roughly 3,000 light-years away.'},
+ {name:'Tarantula Nebula',img:'tarantula',gal:'lmc',at:[.38,0,-.22],big:1,sub:'Star-forming nebula',kind:'nebula',col:[.6,.7,1],fact:'The biggest and brightest star-forming region in our Local Group of galaxies, about 161,000 light-years away in the Large Magellanic Cloud.'},
+ {name:'NGC 602',img:'ngc602',gal:'smc',at:[.42,0,.22],sub:'Young star cluster',kind:'nebula',col:[.7,.6,1],fact:'Young stars carving a cavity in their birth cloud, in the Small Magellanic Cloud about 200,000 light-years away. Its gas is poor in heavy elements, like the early universe.'}];
 const sysType=s=>s.lm?s.lm.sub:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
 
 // ----- Star system -----
@@ -57,21 +71,44 @@ function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);l
  if(L.kind==='star'){const m=star(L.r,L.col);list.push({name:L.name,type:L.sub,fact:L.fact,obj:m,r:L.r,sun:true});edge=L.r*9;start=new V3(L.r*2.2,L.r*.5,L.r*3.6)}
  else if(L.kind==='cluster'){['Alcyone','Atlas','Electra','Maia','Merope','Taygeta','Pleione'].forEach(nm=>{const rad=8+r()*8,m=star(rad,[.6,.75,1],gauss(r)*140,gauss(r)*60,gauss(r)*140);list.push({name:nm,type:'Blue-white star',fact:'One of the bright stars of the Pleiades.',obj:m,r:rad,sun:true})});
   for(let i=0;i<70;i++)glow(80+r()*220,.07+r()*.07,[.45,.6,1],gauss(r)*170,gauss(r)*70,gauss(r)*170,cloudTex);start=new V3(0,90,560)}
- else if(L.kind==='nebula'){const P={orion:{c:[[1,.4,.55],[1,.55,.4],[.5,.6,1]],n:150,sp:[260,180,220]},carina:{c:[[1,.6,.3],[.4,.6,1],[1,.4,.3]],n:170,sp:[340,160,260]},pillars:{c:[[.35,.85,.75],[1,.75,.4],[.4,.6,1]],n:120,sp:[300,220,220]},crab:{c:[[1,.45,.25],[1,.7,.3],[.4,.55,1]],n:150,sp:[220,160,170]}}[L.neb];
-  for(let i=0;i<P.n;i++){let x=gauss(r)*P.sp[0]*.5,y=gauss(r)*P.sp[1]*.5,z=gauss(r)*P.sp[2]*.5;
-   if(L.neb==='crab'){const a=r()*6.283,u=r()*2-1,rr=P.sp[0]*(.35+r()*.25),q=Math.sqrt(1-u*u);x=Math.cos(a)*q*rr;y=u*rr*.75;z=Math.sin(a)*q*rr}
-   glow(40+r()*140,.07+r()*.1,P.c[i%3],x,y,z,cloudTex)}
-  for(let i=0;i<40;i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
+ else if(L.kind==='nebula'){const P={orion:{c:[[1,.4,.55],[1,.55,.4],[.5,.6,1]],n:150,sp:[260,180,220]},carina:{c:[[1,.6,.3],[.4,.6,1],[1,.4,.3]],n:170,sp:[340,160,260]},pillars:{c:[[.35,.85,.75],[1,.75,.4],[.4,.6,1]],n:120,sp:[300,220,220]},crab:{c:[[1,.45,.25],[1,.7,.3],[.4,.55,1]],n:150,sp:[220,160,170]}}[L.neb]||{c:[L.col,L.col.map(v=>Math.min(1,v*.6+.4)),[.5,.6,1]],n:120,sp:[260,200,220]};
+  const shell=L.neb==='crab'||L.neb==='shell',im=!!L.img,n=im?Math.round(P.n*.3):P.n;
+  for(let i=0;i<n;i++){let x=gauss(r)*P.sp[0]*.5,y=gauss(r)*P.sp[1]*.5,z=gauss(r)*P.sp[2]*.5;
+   if(shell){const a=r()*6.283,u=r()*2-1,rr=P.sp[0]*(.35+r()*.25),q=Math.sqrt(1-u*u);x=Math.cos(a)*q*rr;y=u*rr*.75;z=Math.sin(a)*q*rr}
+   glow(40+r()*140,(.07+r()*.1)*(im?.5:1),P.c[i%3],x,y,z,cloudTex)}
+  for(let i=0;i<(im?20:40);i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
   if(L.neb==='orion')[[0,0,0],[12,4,-6],[-8,-3,10],[5,-9,4]].forEach((p,i)=>{const m=star(5,[.75,.85,1],...p);list.push({name:['Theta1 Orionis C','Theta1 Orionis A','Theta1 Orionis B','Theta1 Orionis D'][i],type:'Trapezium star',fact:'One of the young, hot Trapezium stars that light up the nebula.',obj:m,r:5,sun:true})});
-  if(L.neb==='pillars')[[-90,-90,0,220],[10,-90,30,150],[90,-90,-10,110]].forEach(([x,y,z,h])=>{for(let k=0;k<h/10;k++){const t=k/(h/10);glow(44-t*18+r()*8,.85,[.2,.13,.1],x+gauss(r)*5+t*14,y+k*10,z+gauss(r)*5,dotTex,T.NormalBlending)}glow(46,.55,[1,.78,.5],x+14,y+h,z,cloudTex)});
+  if(L.neb==='pillars'&&!im)[[-90,-90,0,220],[10,-90,30,150],[90,-90,-10,110]].forEach(([x,y,z,h])=>{for(let k=0;k<h/10;k++){const t=k/(h/10);glow(44-t*18+r()*8,.85,[.2,.13,.1],x+gauss(r)*5+t*14,y+k*10,z+gauss(r)*5,dotTex,T.NormalBlending)}glow(46,.55,[1,.78,.5],x+14,y+h,z,cloudTex)});
   if(L.neb==='crab'){const m=new T.Mesh(new T.SphereGeometry(3,24,16),new T.MeshBasicMaterial({color:0xe8f4ff}));grp.add(m);grp.userData.pulse=glow(30,.8,[.7,.85,1]);list.push({name:'Crab Pulsar',type:'Neutron star',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second.',obj:m,r:3})}
-  edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6)}
+  if(L.core){const m=star(4,[.85,.92,1]);list.push({name:L.core[0],type:L.core[1],fact:L.core[2],obj:m,r:4,sun:true})}
+  edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6);
+  if(im){const H=L.big?1100:900;imageNebula(grp,L,H,r);start=new V3(0,0,H*.62);edge=Math.max(edge,H*.95)}}
  else{const bh=new T.Mesh(new T.SphereGeometry(30,48,32),new T.MeshBasicMaterial({color:0}));grp.add(bh);
   const disk=new T.Mesh(new T.RingGeometry(40,170,192,1),diskMat());disk.rotation.x=-Math.PI/2+.25;grp.add(disk);grp.userData.disk=disk;
   const ph=new T.Mesh(new T.TorusGeometry(33,1.1,12,96),new T.MeshBasicMaterial({color:0xffd9a0}));grp.add(ph);grp.userData.ph=ph;glow(420,.3,[1,.6,.3]);
   grp.userData.orb=[];for(let i=0;i<8;i++)grp.userData.orb.push({s:glow(10+r()*6,.95,[.85,.9,1]),a:r()*6.28,rr:220+r()*260,v:.05+r()*.08,inc:(r()-.5)*1.2});
   list.push({name:L.name,type:L.sub,fact:L.fact,obj:bh,r:30});edge=1200;start=new V3(160,70,420)}
  S.sysEdge=edge;return{grp,list,start,look}}
+// ----- Real nebula images -----
+// The photo sits on a plane facing the arrival point, so the first view matches the real picture. A cloud of soft points
+// sampled from the same photo gives it depth: both fade with viewing angle, so from the side you see a volume, not a card.
+const nebVS=`varying vec2 vU;varying float vF;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vF=dot(normalize(cameraPosition-w.xyz),normalize(mat3(modelMatrix)*vec3(0.,0.,1.)));gl_Position=projectionMatrix*viewMatrix*w;}`;
+const nebFS=`uniform sampler2D map;uniform float uB;varying vec2 vU;varying float vF;void main(){float f=pow(abs(vF),.9)*(vF<0.?.55:1.);gl_FragColor=vec4(texture2D(map,vU).rgb*uB*f,1.);}`;
+const ptVS=`attribute vec3 ac;attribute float sz;uniform float uScale,uMax;varying vec3 vC;varying float vA;void main(){vec4 w=modelMatrix*vec4(position,1.),mv=viewMatrix*w;float f=abs(dot(normalize(cameraPosition-w.xyz),normalize(mat3(modelMatrix)*vec3(0.,0.,1.))));
+ vA=(1.-.8*f)*smoothstep(15.,90.,-mv.z);vC=ac;gl_PointSize=clamp(sz*uScale/-mv.z,1.,uMax);gl_Position=projectionMatrix*mv;}`;
+const ptFS=`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float a=exp(-dot(p,p)*3.)*vA;if(a<.01)discard;gl_FragColor=vec4(vC*a,1.);}`;
+function imageNebula(grp,L,H,r){const map=imgTex(L.img,img=>{
+  const W=H*img.width/img.height;plane.scale.set(W,H,1);
+  const cw=48,ch=Math.max(8,Math.round(cw*img.height/img.width)),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(img,0,0,cw,ch);const px=x.getImageData(0,0,cw,ch).data;
+  const N=isTouch?400:700,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),cell=W/cw;let k=0,tries=0;
+  while(k<N&&tries++<N*40){const i=(r()*cw)|0,j=(r()*ch)|0,o=(j*cw+i)*4,R=px[o]/255,G=px[o+1]/255,B=px[o+2]/255,lum=.3*R+.55*G+.15*B;if(r()>lum*1.4)continue;
+   pos.set([(i/cw-.5)*W+(r()-.5)*cell,(.5-j/ch)*H+(r()-.5)*cell,gauss(r)*H*.16*(.4+lum)],k*3);col.set([R*.14,G*.14,B*.14],k*3);sz[k]=cell*(1.6+r()*2);k++}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos.subarray(0,k*3),3));g.setAttribute('ac',new T.BufferAttribute(col.subarray(0,k*3),3));g.setAttribute('sz',new T.BufferAttribute(sz.subarray(0,k),1));
+  const u={uScale:{value:600},uMax:{value:(isTouch?120:200)*PR}},pts=new T.Points(g,new T.ShaderMaterial({uniforms:u,vertexShader:ptVS,fragmentShader:ptFS,transparent:true,depthWrite:false,blending:ADD}));
+  pts.onBeforeRender=(rr,sc,cam)=>{u.uScale.value=rr.getDrawingBufferSize(v2s).y/(2*Math.tan(cam.fov*Math.PI/360))};pts.frustumCulled=false;grp.add(pts)});
+ const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{map:{value:map},uB:{value:.8}},vertexShader:nebVS,fragmentShader:nebFS,transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide}));
+ plane.scale.set(H,H,1);grp.add(plane)}
+const v2s=new T.Vector2();
 function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),cl=CLS[s.cls],sunR=s.sol?40:cl.r,list=[];
  S.sunMesh=new T.Mesh(new T.SphereGeometry(sunR,64,48),sunMat(cl.c));grp.add(S.sunMesh);S.suns.push(S.sunMesh);
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};

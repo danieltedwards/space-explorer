@@ -1,0 +1,30 @@
+# Image credits
+
+The real space photos in `assets/space/` are used under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/). They were resized, cropped and faded at the edges by `tools/bake-space-images.py`. The game shows the same credits on its **Image credits** screen and on the info card of each object.
+
+| In the game | Credit | Source |
+|---|---|---|
+| The Milky Way panorama (the sky backdrop inside our galaxy) | ESO/S. Brunier | [ESO eso0932a](https://www.eso.org/public/images/eso0932a/) |
+| Orion Nebula (Hubble) | NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team | [ESA/Hubble heic0601a](https://esahubble.org/images/heic0601a/) |
+| Pillars of Creation (Webb) | NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI). | [ESA/Webb weic2216a](https://esawebb.org/images/weic2216a/) |
+| Cosmic Cliffs in the Carina Nebula (Webb) | NASA, ESA, CSA, and STScI | [ESA/Webb weic2205a](https://esawebb.org/images/weic2205a/) |
+| Crab Nebula (Webb) | NASA, ESA, CSA, STScI, T. Temim (Princeton University) | [ESA/Webb weic2326a](https://esawebb.org/images/weic2326a/) |
+| The Pleiades | ESO/S. Brunier | [ESO b11](https://www.eso.org/public/images/b11/) |
+| Southern Ring Nebula (Webb) | NASA, ESA, CSA, STScI, and the Webb ERO Production Team | [ESA/Webb weic2207b](https://esawebb.org/images/weic2207b/) |
+| Ring Nebula (Webb) | ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson | [ESA/Webb weic2320b](https://esawebb.org/images/weic2320b/) |
+| Cassiopeia A (Webb) | NASA, ESA, CSA, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (UGent), J. DePasquale (STScI) | [ESA/Webb weic2311a](https://esawebb.org/images/weic2311a/) |
+| Rho Ophiuchi cloud complex (Webb) | NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI) | [ESA/Webb weic2316a](https://esawebb.org/images/weic2316a/) |
+| Horsehead Nebula in infrared (Hubble) | NASA, ESA, and the Hubble Heritage Team (AURA/STScI) | [ESA/Hubble heic1307a](https://esahubble.org/images/heic1307a/) |
+| Lagoon Nebula (Hubble) | NASA, ESA, STScI | [ESA/Hubble heic1808a](https://esahubble.org/images/heic1808a/) |
+| Helix Nebula (Hubble) | NASA, NOAO, ESA, the Hubble Helix Nebula Team, M. Meixner (STScI), and T.A. Rector (NRAO). | [ESA/Hubble heic0307a](https://esahubble.org/images/heic0307a/) |
+| Tarantula Nebula (Webb) | NASA, ESA, CSA, and STScI | [ESA/Webb weic2212a](https://esawebb.org/images/weic2212a/) |
+| NGC 602 (Webb) | ESA/Webb, NASA & CSA, P. Zeidler, E. Sabbi, A. Nota, M. Zamani (ESA/Webb) | [ESA/Webb weic2425a](https://esawebb.org/images/weic2425a/) |
+| Large and Small Magellanic Clouds | ESO/S. Brunier | [ESO b01](https://www.eso.org/public/images/b01/) |
+| Andromeda Galaxy | ESO/S. Brunier | [ESO b07](https://www.eso.org/public/images/b07/) |
+| Triangulum Galaxy, M33 (Hubble) | NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington) | [ESA/Hubble heic1901a](https://esahubble.org/images/heic1901a/) |
+| Whirlpool Galaxy, M51 (Hubble) | NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA) | [ESA/Hubble heic0506a](https://esahubble.org/images/heic0506a/) |
+| Sombrero Galaxy, M104 (Hubble) | NASA/ESA and The Hubble Heritage Team (STScI/AURA) | [ESA/Hubble opo0328a](https://esahubble.org/images/opo0328a/) |
+| Cat's Eye Nebula (Hubble) | ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA) | [ESA/Hubble heic0414a](https://esahubble.org/images/heic0414a/) |
+| Bode's Galaxy, M81 (Hubble) | NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics) | [ESA/Hubble heic0710a](https://esahubble.org/images/heic0710a/) |
+
+Other sources: Earth climate map from [Natural Earth](https://www.naturalearthdata.com/) (public domain); [three.js](https://threejs.org/) r128 (MIT). Positions and distances are rounded published figures.

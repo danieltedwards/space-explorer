@@ -20,6 +20,7 @@ import './universe-map.js';
 import './galaxy-map.js';
 import './keybinds.js';
 import './settings.js';
+import './credits.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
@@ -36,6 +37,7 @@ import {fly,move} from './flight.js';
 import {drawMap} from './universe-map.js';
 import {drawG} from './galaxy-map.js';
 import {keyLabel} from './keybinds.js';
+import {credit} from './credits.js';
 
 if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display='';$('hint').textContent='Left thumb steers, right thumb throttles'}
 // ===== Loop =====
@@ -83,9 +85,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+' · cancel'+K('lock')}
   else if(S.cand){S.actState='lock';act.textContent=(S.mode==='galaxy'?'Lock on ':'Fly to ')+S.cand.name+K('lock')}
   act.style.display=S.actState?'block':'none';
-  const pc=$('pcard'),card=(n,t,f)=>{pc.style.display='block';$('pn').textContent=n;$('pt').textContent=t;$('pf').textContent=f};
-  if(S.nearBody)card(S.nearBody.name,S.nearBody.type,S.nearBody.fact);else if(S.mode==='galaxy'&&S.nearSys)card(S.nearSys.name,sysType(S.nearSys)+(visSys.has(S.cur.id+':'+S.nearSys.i)?' · visited':''),sysFact(S.nearSys));
-  else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact);else pc.style.display='none';
+  const pc=$('pcard'),card=(n,t,f,im)=>{pc.style.display='block';$('pn').textContent=n;$('pt').textContent=t;$('pf').textContent=f;$('pcr').textContent=im?credit(im):''};
+  if(S.nearBody)card(S.nearBody.name,S.nearBody.type,S.nearBody.fact);else if(S.mode==='galaxy'&&S.nearSys)card(S.nearSys.name,sysType(S.nearSys)+(visSys.has(S.cur.id+':'+S.nearSys.i)?' · visited':''),sysFact(S.nearSys),S.nearSys.lm&&S.nearSys.lm.img);
+  else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact,S.curSys.lm.img);else pc.style.display='none';
   const w=$('warn');if(S.mode==='galaxy'&&ship.position.length()>S.cur.R*1.8){w.style.display='block';w.textContent='Leaving the galaxy. Open the map to jump to another one.'}else w.style.display='none';
   if(frame%15===0)assignLabels();if(S.gOpen&&frame%30===0)drawG()}
  const W=innerWidth,H=innerHeight,hudTop=$('hudTR').getBoundingClientRect().bottom+6;
