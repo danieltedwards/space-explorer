@@ -1,0 +1,31 @@
+// Builds the miniature galaxy and its visitable star systems.
+import {ADD,T,V3,hash,isTouch,rng} from './core.js';
+import {starCol,starPos,visSys} from './catalog.js';
+import {cloudTex,dotTex,haze} from './textures.js';
+import {pointsGeo,starMat} from './shaders.js';
+import {CLS,LM,genName} from './systems.js';
+
+// ----- Galaxy (miniature) -----
+function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0,0];
+ const N=isTouch?16000:28000,p=new Float32Array(N*3),c=new Float32Array(N*3),z=new Float32Array(N);
+ for(let i=0;i<N;i++){starPos(g,r,o);p.set([o[0],o[1],o[2]],i*3);const k=starCol(g,r,o[3]),f=o[3]<.05?.34:.6;c.set([k[0]*f,k[1]*f,k[2]*f],i*3);z[i]=.8+r()*1.1}
+ grp.add(new T.Points(pointsGeo(p,c,z),starMat(1,2.4,0)));
+ const hz=new T.Mesh(new T.PlaneGeometry(R*2.4,R*2.4),new T.MeshBasicMaterial({map:haze(g),transparent:true,opacity:.1,blending:ADD,depthWrite:false,side:T.DoubleSide}));hz.rotation.x=-Math.PI/2;grp.add(hz);grp.userData.hz=hz.material;
+ const NC=[[1,.42,.68],[.45,.62,1],[.4,1,.88],[1,.6,.45]];
+ const spr=(col,sc,op,x,y,z,tex)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp)};
+ for(let i=0;i<(g.kind==='irregular'?16:26);i++){let k=0;do starPos(g,r,o);while(o[3]<.25&&++k<20);spr(NC[(r()*4)|0],R*(.05+r()*.1),.05+r()*.06,o[0],o[1],o[2],cloudTex)}
+ const csz=R*(g.kind==='sombrero'?.7:g.kind==='irregular'?.25:.32);spr(g.core,csz,.4,0,0,0,dotTex);
+ if(g.kind==='sombrero'){const ring=new T.Mesh(new T.RingGeometry(R*.5,R*.8,96),new T.MeshBasicMaterial({color:0x0a0604,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;grp.add(ring)}
+ // visitable star systems
+ const rs=rng(hash(g.id)+11),S=g.id==='mw'?(isTouch?900:1400):(isTouch?450:700),sys=[];
+ for(let i=0;i<S;i++){starPos(g,rs,o);const q=rs(),cls=q<.35?'M':q<.6?'K':q<.8?'G':q<.92?'F':'B';sys.push({i,name:genName(rs),cls,pos:new V3(o[0],o[1],o[2]),seed:hash(g.id+':'+i)})}
+ if(g.id==='mw'){sys[0]={i:0,name:'Sol',cls:'G',pos:new V3(R*.52,R*.004,R*.02),seed:1,sol:true};
+  const sol=sys[0].pos,ec=new V3().sub(sol).setY(0).normalize(),up=new V3(0,1,0),e90=new V3().crossVectors(up,ec).normalize(),u=g.dia/(2*R);
+  LM.forEach((L,k)=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;const pos=L.kind==='bh'?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d);
+   sys.push({i:S+k,name:L.name,lm:L,pos,seed:hash('lm'+k)});if(L.kind==='nebula'||L.kind==='cluster')spr(L.col,L.kind==='cluster'?10:16,.45,pos.x,pos.y,pos.z,cloudTex)})}
+ const n=sys.length,sp=new Float32Array(n*3),sc=new Float32Array(n*3),ssz=new Float32Array(n),smk=new Float32Array(n);
+ sys.forEach((s,i)=>{sp.set([s.pos.x,s.pos.y,s.pos.z],i*3);sc.set(s.lm?s.lm.col:CLS[s.cls].c,i*3);ssz[i]=s.lm?6:s.cls==='B'?5:s.cls==='M'?3:4;smk[i]=s.lm?3:visSys.has(g.id+':'+s.i)?2:1});
+ const sg=pointsGeo(sp,sc,ssz,smk);grp.add(new T.Points(sg,starMat(4.2,52,1)));grp.userData.sysGeo=sg;
+ return{grp,sys}}
+
+export {buildGalaxy};

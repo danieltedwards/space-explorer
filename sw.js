@@ -1,9 +1,35 @@
-const C='spx-v5';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='spx-v6';
+const ASSETS=[
+ './',
+ './index.html',
+ './css/style.css',
+ './js/audio.js',
+ './js/catalog.js',
+ './js/core.js',
+ './js/flight.js',
+ './js/galaxy-map.js',
+ './js/galaxy.js',
+ './js/input.js',
+ './js/labels.js',
+ './js/main.js',
+ './js/renderer.js',
+ './js/shaders.js',
+ './js/ship.js',
+ './js/sky.js',
+ './js/state.js',
+ './js/streaks.js',
+ './js/systems.js',
+ './js/textures.js',
+ './js/universe-map.js',
+ './js/world.js',
+ './manifest.webmanifest',
+ './icon-192.png',
+ './icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
-// Network first for the page (so updates show up), cache first for libraries and fonts.
+// Network first for the game's own files (page, scripts, styles) so updates show up together;
+// cache first for libraries and fonts from CDNs.
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
- const page=r.mode==='navigate'||r.url.endsWith('index.html');
- if(page){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));return}
+ const page=r.mode==='navigate'||new URL(r.url).origin===location.origin;
+ if(page){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./'):m))));return}
  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})))});

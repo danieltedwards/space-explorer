@@ -1,0 +1,93 @@
+// Star systems: star classes, names, Milky Way landmarks, the real solar system and generated planets.
+import {ADD,T,V3,gauss,rng} from './core.js';
+import {cloudTex,dotTex} from './textures.js';
+import {sunLight} from './renderer.js';
+import {atmMat,cloudMat,diskMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
+import {S} from './state.js';
+
+const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
+const SY=['ka','ru','vel','tor','an','mi','zen','or','la','qua','sid','ne','ix','pha','ro','dun','el','tha','cor','ys','bre','va','ter','ul','gan','os','ki','mar'];
+function genName(r){let s='';const k=2+(r()<.35);for(let i=0;i<k;i++)s+=SY[(r()*SY.length)|0];s=s[0].toUpperCase()+s.slice(1);return r()<.12?s+' Prime':s}
+
+// ----- Real Milky Way landmarks (galactic longitude/latitude in degrees, distance in ly; rounded) -----
+const LM=[
+ {name:'Sagittarius A*',sub:'Supermassive black hole',kind:'bh',l:0,b:0,d:26000,col:[1,.6,.3],fact:'The black hole at the center of the Milky Way, about 4 million times the mass of the Sun. Its shadow was first imaged in 2022.'},
+ {name:'Betelgeuse',sub:'Red supergiant',kind:'star',l:199.8,b:-9,d:550,col:[1,.45,.25],r:130,fact:"Orion's shoulder. A red supergiant so big that, in place of the Sun, it would reach beyond the orbit of Mars. Roughly 550 light-years away."},
+ {name:'Rigel',sub:'Blue supergiant',kind:'star',l:209.2,b:-25.2,d:860,col:[.6,.75,1],r:80,fact:"Orion's brightest star, a blue supergiant shining roughly 100,000 times brighter than the Sun."},
+ {name:'Polaris',sub:'The North Star',kind:'star',l:123.3,b:26.5,d:430,col:[1,.95,.82],r:65,fact:"A yellow-white supergiant. Earth's axis points almost straight at it, so it barely moves in our sky."},
+ {name:'Antares',sub:'Red supergiant',kind:'star',l:352,b:15.1,d:550,col:[1,.4,.22],r:125,fact:"The red heart of Scorpius. Its name means 'rival of Mars' because of its color."},
+ {name:'Deneb',sub:'White supergiant',kind:'star',l:84.3,b:2,d:2600,col:[.9,.94,1],r:95,fact:'One of the most luminous stars you can see without a telescope. Its distance is uncertain, roughly 2,600 light-years.'},
+ {name:'Pleiades',sub:'Star cluster',kind:'cluster',l:166.6,b:-23.5,d:444,col:[.55,.7,1],fact:'The Seven Sisters: hot young blue stars about 444 light-years away, wrapped in dust that reflects their light.'},
+ {name:'Orion Nebula',sub:'Star-forming nebula',kind:'nebula',neb:'orion',l:209,b:-19.4,d:1344,col:[1,.45,.6],fact:"The closest big star nursery to Earth, about 1,344 light-years away. You can see it without a telescope in Orion's sword."},
+ {name:'Pillars of Creation',sub:'In the Eagle Nebula',kind:'nebula',neb:'pillars',l:17,b:.8,d:6500,col:[.4,.9,.8],fact:'Towers of gas and dust where new stars form. Made famous by Hubble, then imaged again by James Webb in 2022.'},
+ {name:'Carina Nebula',sub:'Star-forming nebula',kind:'nebula',neb:'carina',l:287.6,b:-.6,d:8500,col:[1,.65,.35],fact:"A giant star-forming cloud about 8,500 light-years away. Webb's \"Cosmic Cliffs\" image shows the edge of one of its gas bubbles."},
+ {name:'Crab Nebula',sub:'Supernova remnant',kind:'nebula',neb:'crab',l:184.6,b:-5.8,d:6500,col:[1,.5,.3],fact:'The wreck of a star whose explosion was recorded by astronomers in 1054. A neutron star at its center spins about 30 times a second.'}];
+const sysType=s=>s.lm?s.lm.sub:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
+
+// ----- Star system -----
+const SOL=[
+ {name:'Mercury',tn:'Rocky planet',type:0,r:3,orbit:150,ang:.4,pal:[[.62,.6,.57],[.38,.36,.35],[.78,.76,.72]],fact:'Smallest planet and closest to the Sun.'},
+ {name:'Venus',tn:'Rocky planet under thick clouds',type:2,r:5,orbit:215,ang:2.1,band:.25,pal:[[.95,.85,.6],[.82,.66,.42],[.98,.92,.76]],atm:[1,.85,.55],fact:'The hottest planet, wrapped in thick clouds of carbon dioxide and sulfuric acid.'},
+ {name:'Earth',tn:'Rocky planet',type:1,r:5.3,orbit:270,ang:-.6,pal:[[.04,.16,.45],[.1,.45,.75],[.28,.55,.25]],atm:[.35,.65,1],clouds:1,moons:[{name:'The Moon',r:1.4,d:12,fact:"Earth's only natural satellite."}],fact:'Home. The only world known to have life.'},
+ {name:'Mars',tn:'Rocky planet',type:0,r:4,orbit:350,ang:1.2,pal:[[.8,.38,.18],[.52,.22,.1],[.92,.62,.42]],atm:[1,.6,.4],fact:'A cold desert world with the tallest volcano in the solar system, Olympus Mons.'},
+ {name:'Jupiter',tn:'Gas giant',type:2,r:22,orbit:600,ang:-1.9,spot:1,pal:[[.88,.78,.62],[.66,.45,.3],[.97,.93,.86]],atm:[1,.9,.7],moons:[{name:'Io',r:1.5,d:34},{name:'Europa',r:1.3,d:42},{name:'Ganymede',r:2.1,d:52},{name:'Callisto',r:1.9,d:62}],fact:'The largest planet. The Great Red Spot is a storm bigger than Earth.'},
+ {name:'Saturn',tn:'Gas giant',type:2,r:18,orbit:850,ang:.9,band:.7,pal:[[.93,.85,.62],[.8,.68,.48],[.98,.94,.82]],atm:[1,.9,.65],ring:[1.25,2.3,[.92,.86,.7]],moons:[{name:'Titan',r:2,d:50}],fact:'Its rings are mostly ice, from specks of dust to chunks as big as houses.'},
+ {name:'Uranus',tn:'Ice giant',type:2,r:11,orbit:1080,ang:2.8,band:.25,tilt:1.7,pal:[[.62,.87,.92],[.52,.8,.87],[.75,.93,.96]],atm:[.6,.95,1],ring:[1.5,1.9,[.6,.7,.75]],fact:'It spins tipped on its side, at nearly 98 degrees.'},
+ {name:'Neptune',tn:'Ice giant',type:2,r:10.5,orbit:1300,ang:-2.6,band:.5,pal:[[.26,.42,.92],[.2,.3,.78],[.48,.62,1]],atm:[.4,.6,1],fact:'Home to the fastest winds in the solar system, over 2,000 km/h.'}];
+const PAL={rocky:[[[.58,.53,.48],[.36,.32,.3],[.76,.7,.62]],[[.85,.6,.35],[.6,.38,.2],[.95,.8,.55]],[[.72,.32,.2],[.45,.18,.12],[.86,.56,.4]]],
+ ice:[[[.85,.93,1],[.55,.7,.85],[1,1,1]],[[.75,.88,.9],[.5,.65,.72],[.95,1,1]]],lava:[[[.13,.09,.08],[1,.36,.05],[.32,.22,.19]]],
+ terran:[[[.04,.18,.45],[.1,.45,.7],[.3,.55,.25]],[[.05,.25,.35],[.15,.55,.55],[.55,.45,.3]]],
+ gas:[[[.86,.66,.46],[.6,.38,.22],[.96,.88,.76]],[[.56,.62,.86],[.36,.42,.72],[.86,.88,.98]],[[.42,.76,.7],[.26,.56,.56],[.76,.95,.9]],[[.66,.52,.8],[.46,.32,.6],[.9,.82,.96]]],
+ icegiant:[[[.45,.7,.95],[.3,.5,.85],[.7,.88,1]],[[.5,.85,.85],[.35,.65,.7],[.8,.97,.97]]]};
+const TYPEN={rocky:'Rocky world',ice:'Frozen world',lava:'Lava world',terran:'Ocean world',gas:'Gas giant',icegiant:'Ice giant'};
+function genPlanets(s){const r=rng(s.seed),n=3+((r()*5)|0),out=[];let orbit=CLS[s.cls].r*3+60;const L='bcdefghi';
+ for(let i=0;i<n;i++){orbit+=70+r()*120+(i>n*.45?120:0);const outer=i>n*.45,q=r();
+  const kind=outer?(q<.55?'gas':q<.85?'icegiant':'ice'):(q<.45?'rocky':q<.65?'lava':q<.82?'terran':'ice');const pals=PAL[kind];
+  const d={name:s.name+' '+L[i],kind,type:{rocky:0,terran:1,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0};
+  d.r=kind==='gas'?14+r()*10:kind==='icegiant'?9+r()*3:2.5+r()*3.5;d.band=kind==='icegiant'?.35:1;
+  if(kind==='terran'){d.atm=[.4,.7,1];d.clouds=1}else if(kind==='gas'||kind==='icegiant')d.atm=d.pal[2];else if(kind==='lava')d.atm=[1,.4,.15];
+  if((kind==='gas'&&r()<.45)||(kind==='icegiant'&&r()<.25))d.ring=[1.3+r()*.2,1.9+r()*.6,d.pal[2]];
+  if(kind==='gas'||kind==='icegiant'){d.moons=[];for(let m=0,k=(r()*4)|0;m<k;m++)d.moons.push({name:d.name+' '+['I','II','III','IV'][m],r:1+r()*1.2,d:d.r*(1.8+m*.7)})}
+  d.tilt=(r()-.5)*.5;d.fact='Generated world. Its details are made up by the game.';out.push(d)}return out}
+function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);let start,edge=900;const look=new V3();
+ const glow=(sc,op,col,x=0,y=0,z=0,tex=dotTex,blend=ADD)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:blend,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp);return sp};
+ const star=(rad,col,x=0,y=0,z=0)=>{const m=new T.Mesh(new T.SphereGeometry(rad,48,32),sunMat(col));m.position.set(x,y,z);grp.add(m);S.suns.push(m);glow(rad*6,.45,col,x,y,z);glow(rad*2.8,.5,[1,.97,.92],x,y,z);return m};
+ sunLight.color.setRGB(...L.col.map(v=>Math.min(1,v*1.1)));
+ if(L.kind==='star'){const m=star(L.r,L.col);list.push({name:L.name,type:L.sub,fact:L.fact,obj:m,r:L.r,sun:true});edge=L.r*9;start=new V3(L.r*2.2,L.r*.5,L.r*3.6)}
+ else if(L.kind==='cluster'){['Alcyone','Atlas','Electra','Maia','Merope','Taygeta','Pleione'].forEach(nm=>{const rad=8+r()*8,m=star(rad,[.6,.75,1],gauss(r)*140,gauss(r)*60,gauss(r)*140);list.push({name:nm,type:'Blue-white star',fact:'One of the bright stars of the Pleiades.',obj:m,r:rad,sun:true})});
+  for(let i=0;i<70;i++)glow(80+r()*220,.07+r()*.07,[.45,.6,1],gauss(r)*170,gauss(r)*70,gauss(r)*170,cloudTex);start=new V3(0,90,560)}
+ else if(L.kind==='nebula'){const P={orion:{c:[[1,.4,.55],[1,.55,.4],[.5,.6,1]],n:150,sp:[260,180,220]},carina:{c:[[1,.6,.3],[.4,.6,1],[1,.4,.3]],n:170,sp:[340,160,260]},pillars:{c:[[.35,.85,.75],[1,.75,.4],[.4,.6,1]],n:120,sp:[300,220,220]},crab:{c:[[1,.45,.25],[1,.7,.3],[.4,.55,1]],n:150,sp:[220,160,170]}}[L.neb];
+  for(let i=0;i<P.n;i++){let x=gauss(r)*P.sp[0]*.5,y=gauss(r)*P.sp[1]*.5,z=gauss(r)*P.sp[2]*.5;
+   if(L.neb==='crab'){const a=r()*6.283,u=r()*2-1,rr=P.sp[0]*(.35+r()*.25),q=Math.sqrt(1-u*u);x=Math.cos(a)*q*rr;y=u*rr*.75;z=Math.sin(a)*q*rr}
+   glow(40+r()*140,.07+r()*.1,P.c[i%3],x,y,z,cloudTex)}
+  for(let i=0;i<40;i++)glow(4+r()*6,.9,[1,.95,.9],gauss(r)*P.sp[0]*.5,gauss(r)*P.sp[1]*.5,gauss(r)*P.sp[2]*.5);
+  if(L.neb==='orion')[[0,0,0],[12,4,-6],[-8,-3,10],[5,-9,4]].forEach((p,i)=>{const m=star(5,[.75,.85,1],...p);list.push({name:['Theta1 Orionis C','Theta1 Orionis A','Theta1 Orionis B','Theta1 Orionis D'][i],type:'Trapezium star',fact:'One of the young, hot Trapezium stars that light up the nebula.',obj:m,r:5,sun:true})});
+  if(L.neb==='pillars')[[-90,-90,0,220],[10,-90,30,150],[90,-90,-10,110]].forEach(([x,y,z,h])=>{for(let k=0;k<h/10;k++){const t=k/(h/10);glow(44-t*18+r()*8,.85,[.2,.13,.1],x+gauss(r)*5+t*14,y+k*10,z+gauss(r)*5,dotTex,T.NormalBlending)}glow(46,.55,[1,.78,.5],x+14,y+h,z,cloudTex)});
+  if(L.neb==='crab'){const m=new T.Mesh(new T.SphereGeometry(3,24,16),new T.MeshBasicMaterial({color:0xe8f4ff}));grp.add(m);grp.userData.pulse=glow(30,.8,[.7,.85,1]);list.push({name:'Crab Pulsar',type:'Neutron star',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second.',obj:m,r:3})}
+  edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6)}
+ else{const bh=new T.Mesh(new T.SphereGeometry(30,48,32),new T.MeshBasicMaterial({color:0}));grp.add(bh);
+  const disk=new T.Mesh(new T.RingGeometry(40,170,192,1),diskMat());disk.rotation.x=-Math.PI/2+.25;grp.add(disk);grp.userData.disk=disk;
+  const ph=new T.Mesh(new T.TorusGeometry(33,1.1,12,96),new T.MeshBasicMaterial({color:0xffd9a0}));grp.add(ph);grp.userData.ph=ph;glow(420,.3,[1,.6,.3]);
+  grp.userData.orb=[];for(let i=0;i<8;i++)grp.userData.orb.push({s:glow(10+r()*6,.95,[.85,.9,1]),a:r()*6.28,rr:220+r()*260,v:.05+r()*.08,inc:(r()-.5)*1.2});
+  list.push({name:L.name,type:L.sub,fact:L.fact,obj:bh,r:30});edge=1200;start=new V3(160,70,420)}
+ S.sysEdge=edge;return{grp,list,start,look}}
+function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),cl=CLS[s.cls],sunR=s.sol?40:cl.r,list=[];
+ S.sunMesh=new T.Mesh(new T.SphereGeometry(sunR,64,48),sunMat(cl.c));grp.add(S.sunMesh);S.suns.push(S.sunMesh);
+ const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
+ glow(sunR*7,.5,cl.c);glow(sunR*3.2,.55,[1,.97,.9]);sunLight.color.setRGB(...cl.c.map(v=>Math.min(1,v*1.1)));
+ list.push({name:s.name,type:cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
+ const defs=s.sol?SOL.map((d,i)=>({...d,seed:i*131+7,tname:d.tn})):genPlanets(s);
+ for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
+  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d));tg.add(body);
+  body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
+  if(d.clouds){const cm=new T.Mesh(new T.SphereGeometry(d.r*1.02,64,48),cloudMat(d.seed));tg.add(cm);body.userData.clouds=cm}
+  if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.07,48,32),atmMat(d.atm,d.type===2?.7:1.1)))}
+  if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed));rg.rotation.x=-Math.PI/2+.12;tg.add(rg)}
+  const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:160},(_,i)=>new V3(Math.cos(i/160*6.283)*d.orbit,0,Math.sin(i/160*6.283)*d.orbit))),new T.LineBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.08}));grp.add(ol);
+  const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
+  for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);
+   list.push({name:m.name,type:'Moon',fact:m.fact||(s.sol?'A moon of '+d.name+'.':'Generated moon.'),obj:mg,body:mb,r:m.r,moon:{p:pg,d:m.d+d.r,a:mi*2.1+d.seed%5,s:.08/(1+mi*.5)},spin:.03})}}
+ const first=s.sol?defs[2]:(defs.find(d=>d.orbit>200)||defs[0]),fp=new V3(Math.cos(first.ang)*first.orbit,0,Math.sin(first.ang)*first.orbit),out=fp.clone().normalize();
+ const start=fp.clone().add(out.multiplyScalar(first.r*3+14)).add(new V3(first.r*1.5+6,first.r*.6+3,0));
+ S.sysEdge=defs[defs.length-1].orbit*1.25;return{grp,list,start,look:fp}}
+export {CLS,LM,buildSystem,genName,sysFact,sysType};
