@@ -52,6 +52,13 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Landmarks: Sagittarius A* (faint disk, S2 on its real e=0.885 orbit shape plus other S-stars), Cygnus X-1 (supergiant companion feeding a gas stream into the disk), Gaia BH1 (dormant, no disk, Sun-like companion), Vela Pulsar, PSR B1919+21 (real 1.337 s spin), the Double Pulsar, the magnetar SGR 1806-20 (twisted field, flares every 14 s) and the Crab Pulsar. Pulsars show beams that flash when they sweep past you; fast spins are slowed and the facts say so.
    - New galaxy M87 (supergiant elliptical, Virgo, 53.5 million ly) with a 5,000 ly jet in galaxy view, and M87* with its jet inside. No real photo of M87 yet (image hosts are blocked from the sandbox); it uses a generated haze.
    - Landmark kinds `bh`, `pulsar`, `magnetar`; `center:1` puts a landmark at the galactic center. Landmarks can set `grp.userData.tick(dt,time,cam)`, and galaxies too. Service worker `spx-v16`.
-10. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
-11. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
-12. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
+10. **Fly-through nebulae (Dec 2026):** every nebula landmark with a photo is now a volume you can fly around and into, built by one shared system in `js/nebula3d.js`.
+   - From the arrival point you see the real photo. As you get closer than about 0.8 of the photo's height, or move off to the side, it crossfades into a cloud of soft gas sprites and stars built from the same photo.
+   - Each gas sprite shows the patch of the photo under it, and the sprites are placed along the lines of sight from the arrival point, so the cloud looks just like the photo from there and opens up into depth as you move.
+   - Depth comes from structure: bright connected features (pillars, cliffs, filaments) get a rounded thickness from their width (a distance transform), and fainter glow sits further back. Planetary nebulae and Cassiopeia A wrap onto a 3D shell; the Crab fills a blob.
+   - Stars are found in the photo, removed from the gas texture and drawn as real points at their own depth, so they don't ghost.
+   - Gas uses emission plus absorption blending, so thick gas settles to its color instead of blowing out to white, and clouds hide the stars behind them.
+   - Budgets: 13,000 gas sprites and 500 stars on computers, 4,500 and 220 on phones, with a pixel size cap; nothing extra is drawn while the photo alone covers the view. Service worker `spx-v17`.
+11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
+12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
+13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

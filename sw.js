@@ -1,4 +1,4 @@
-const C='spx-v16';
+const C='spx-v17';
 const ASSETS=[
  './',
  './index.html',
@@ -15,6 +15,7 @@ const ASSETS=[
  './js/labels.js',
  './js/main.js',
  './js/near-stars.js',
+ './js/nebula3d.js',
  './js/renderer.js',
  './js/settings.js',
  './js/shaders.js',
