@@ -59,6 +59,12 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Stars are found in the photo, removed from the gas texture and drawn as real points at their own depth, so they don't ghost.
    - Gas uses emission plus absorption blending, so thick gas settles to its color instead of blowing out to white, and clouds hide the stars behind them.
    - Budgets: 13,000 gas sprites and 500 stars on computers, 4,500 and 220 on phones, with a pixel size cap; nothing extra is drawn while the photo alone covers the view. Service worker `spx-v17`.
-11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
-12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
-13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
+11. **Holographic star map (Dec 2026):** the galaxy map (M, rebindable) is now a 3D hologram on a projector base, in `js/galaxy-map.js`, drawn by the main renderer in place of the flight view while open.
+   - Drag to turn it, pinch or scroll to zoom (toward the cursor), two fingers or right-drag to pan. Whole galaxy and You buttons; You follows the ship while it flies.
+   - Clarity: filters (All, Landmarks, Real stars, Known planets, Visited) with counts, search by name or type ("black hole", "red dwarf"), labels picked by priority with overlap removed, hover highlight on desktop, and a "Which one?" list when a tap lands on several stars.
+   - Stalks drop to the plane under you, the selected and hovered system; scale rings around the look point show round light-year steps.
+   - Info card: type, distance, stars, known planets, fact. Fast travel (F, rebindable) warps straight into the system with hyperspace streaks (transition kind `warp`); Set course still uses the autopilot.
+   - Service worker `spx-v18`.
+12. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
+13. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
+14. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
