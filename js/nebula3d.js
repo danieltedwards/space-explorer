@@ -116,4 +116,4 @@ function nebula3D(grp,L,H,r){
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('ac',new T.BufferAttribute(sc,3));sg.setAttribute('sz',new T.BufferAttribute(ss,1));
   const stars=new T.Points(sg,new T.ShaderMaterial({uniforms:starU,vertexShader:starVS,fragmentShader:starFS,transparent:true,depthWrite:false,blending:ADD}));stars.frustumCulled=false;stars.renderOrder=1;vol.add(stars)});
  return plane}
-export {nebula3D};
+export {nebula3D,pixels,blur,distT,starVS,starFS};

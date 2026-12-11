@@ -8,6 +8,7 @@ import {S} from './state.js';
 import {addSol,solAngle} from './solar.js';
 import {buildBH,buildPulsar,neutronStar} from './exotic.js';
 import {nebula3D} from './nebula3d.js';
+import {nebulaVolume} from './nebula-vol.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
 // Classes only real stars use (generated systems pick from M to B).
@@ -128,7 +129,7 @@ function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);l
   if(L.neb==='crab'){const ns=neutronStar(grp,{r:3,col:[.7,.85,1],alpha:.6,rev:.9,beam:130,lines:6});grp.userData.tick=(dt,t,cam)=>ns.tick(dt,t,cam);list.push({name:'Crab Pulsar',type:'Neutron star (pulsar)',fact:'A city-sized neutron star left over from the explosion, spinning about 30 times a second. Shown slowed down.',obj:ns.star,r:3})}
   if(L.core){const m=star(4,[.85,.92,1]);list.push({name:L.core[0],type:L.core[1],fact:L.core[2],obj:m,r:4,sun:true})}
   edge=700;start=new V3(0,P.sp[1]*.3,Math.max(...P.sp)*1.6);
-  if(im){const H=L.big?1100:900;nebula3D(grp,L,H,r);start=new V3(0,0,H*.86);edge=Math.max(edge,H*.95)}}
+  if(im){const H=L.big?1100:900;const ad=nebulaVolume(grp,L,H,r);if(!ad)nebula3D(grp,L,H,r);start=new V3(0,0,ad||H*.86);edge=Math.max(edge,H*.95,(ad||0)*1.25)}}
  else{const b=L.kind==='bh'?buildBH(L,grp,list):buildPulsar(L,grp,list);start=b.start;edge=b.edge;grp.userData.tick=b.tick}
  S.sysEdge=edge;return{grp,list,start,look}}
 function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),si=s.real?specInfo(s.real[3][0][1]):null,cl=CLS[s.cls],sunR=s.sol?40:cl.r*(si?si.k:1),list=[];
