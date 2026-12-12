@@ -70,6 +70,11 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Stalks drop to the plane under you, the selected and hovered system; scale rings around the look point show round light-year steps.
    - Info card: type, distance, stars, known planets, fact. Fast travel (F, rebindable) warps straight into the system with hyperspace streaks (transition kind `warp`); Set course still uses the autopilot.
    - Service worker `spx-v21`.
+10d. **Solid 3D nebulae (Dec 2026):** Dan felt the sprite nebulae still read as photos laid over the sky, so every photo nebula is now a ray-marched gas volume (`js/nebula-vol.js`, one shared system). The sprite version in `js/nebula3d.js` stays as the fallback for devices without WebGL2.
+   - The photo gives color, brightness (how much gas) and outlines. Depth is inferred: bright connected shapes get a rounded thickness from their width, faint glow sits further back, planetary nebulae and Cassiopeia A are hollow shells, the Crab is a filled blob. Depth and thickness are smoothed so neighboring gas joins up.
+   - The volume is built in the perspective of the arrival point, so from there it matches the photo. Detail level depends on distance: far away the gas follows the photo exactly; up close, two or three scales of tileable 3D noise (a 64³ texture) fold, displace and self-shade it, and the photo's fine pixels are blurred out (explicit mip level) so you see billowy gas, not stretched pixels.
+   - Emission plus absorption: the gas hides the Milky Way and stars behind it. Stars found in the photo are drawn as real points at their depth, and the gas is colored from a starless copy of the photo.
+   - Performance: 80 steps on computers, 40 on phones, and the step count drops (down to 20 or 14) when frames get slow. Layers are never thinner than a step, so fewer steps make the gas a little softer instead of full of holes. Shells and the Crab arrive from further out (1.25 photo heights). Service worker `spx-v22`.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
