@@ -59,6 +59,11 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Stars are found in the photo, removed from the gas texture and drawn as real points at their own depth, so they don't ghost.
    - Gas uses emission plus absorption blending, so thick gas settles to its color instead of blowing out to white, and clouds hide the stars behind them.
    - Budgets: 13,000 gas sprites and 500 stars on computers, 4,500 and 220 on phones, with a pixel size cap; nothing extra is drawn while the photo alone covers the view. Service worker `spx-v17`.
+10b. **Readable star clusters (Dec 2026):** the real stars around the Sun no longer blow out to white in flight.
+   - Local scale: real neighborhoods are packed far tighter than generated ones (stars a few light-years apart were a tenth of the ship's length). `densityK()` in `js/galaxy.js` sets a scale `S.gk` from the distance to the 6th-nearest system (1 at generated spacing, down to 0.03 near the Sun). The ship, camera distance, near plane, speeds, autopilot distances, the Enter range, label range and system-star sizes all scale by it, eased in log space, so the neighborhood opens up and the ship reads as small. Speeds in ly/s drop accordingly near the Sun and rise as you leave.
+   - System stars use premultiplied "over" blending (`starMat(...,over)` in `js/shaders.js`), so a clump can't add up past its brightest star, and are capped at 24 px.
+   - Rings only show on systems whose label is on screen (attribute `hl`) and on landmarks. Labels that would overlap a higher-priority one are hidden, and the label diamond sits on its star.
+   - Service worker `spx-v20` (PR 11 used v18, PR 12 v19).
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
