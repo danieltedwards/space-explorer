@@ -7,7 +7,7 @@ import {startTrans} from './world.js';
 import {setLock} from './labels.js';
 import {toggleMap} from './universe-map.js';
 import {holoKey,toggleG,warp} from './galaxy-map.js';
-import {actionOf,binds} from './keybinds.js';
+import {actionOf,binds,thumbs} from './keybinds.js';
 
 // ===== Input =====
 const keys={},clamp=v=>Math.max(-1,Math.min(1,v)),dz=v=>Math.abs(v)<.05?0:Math.sign(v)*Math.min(1,(Math.abs(v)-.05)/.75);
@@ -28,13 +28,14 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',releas
 cv.addEventListener('click',()=>{if(S.started&&!isTouch)setSteer(!steer)});
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(steer)$('ret').style.transform=`translate(${mx}px,${my}px)`});
 addEventListener('wheel',e=>{if(S.started&&!S.mapOpen&&!S.gOpen)st.thr=Math.max(0,Math.min(1,st.thr-e.deltaY*.0008))},{passive:true});
+// Phone: one half of the screen is a floating steering stick, the other half a vertical throttle slide (thumbs.steer picks the side).
 {const z=$('touch'),kn=$('knob'),ps={};
- z.addEventListener('pointerdown',e=>{z.setPointerCapture(e.pointerId);const left=e.clientX<innerWidth/2;ps[e.pointerId]={left,x:e.clientX,y:e.clientY,thr:st.thr};
-  if(left){kn.style.display='block';kn.style.left=e.clientX+'px';kn.style.top=e.clientY+'px';kn.firstChild.style.transform=''}});
+ z.addEventListener('pointerdown',e=>{z.setPointerCapture(e.pointerId);const steering=(e.clientX<innerWidth/2)===(thumbs.steer==='left');ps[e.pointerId]={steering,x:e.clientX,y:e.clientY,thr:st.thr};
+  if(steering){kn.style.display='block';kn.style.left=e.clientX+'px';kn.style.top=e.clientY+'px';kn.firstChild.style.transform=''}});
  z.addEventListener('pointermove',e=>{const p=ps[e.pointerId];if(!p)return;
-  if(p.left){const dx=e.clientX-p.x,dy=e.clientY-p.y,l=Math.min(1,Math.hypot(dx,dy)/60),a=Math.atan2(dy,dx);tStick.x=Math.cos(a)*l;tStick.y=Math.sin(a)*l;kn.firstChild.style.transform=`translate(${tStick.x*42}px,${tStick.y*42}px)`}
+  if(p.steering){const dx=e.clientX-p.x,dy=e.clientY-p.y,l=Math.min(1,Math.hypot(dx,dy)/60),a=Math.atan2(dy,dx);tStick.x=Math.cos(a)*l;tStick.y=Math.sin(a)*l;kn.firstChild.style.transform=`translate(${tStick.x*42}px,${tStick.y*42}px)`}
   else{const v=Math.max(0,Math.min(1.25,p.thr+(p.y-e.clientY)/(innerHeight*.45)));tBoost=v>1.06;st.thr=Math.min(1,v)}});
- const up=e=>{const p=ps[e.pointerId];if(!p)return;delete ps[e.pointerId];if(p.left){tStick.x=tStick.y=0;kn.style.display='none'}else tBoost=false};
+ const up=e=>{const p=ps[e.pointerId];if(!p)return;delete ps[e.pointerId];if(p.steering){tStick.x=tStick.y=0;kn.style.display='none'}else tBoost=false};
  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
 $('bLeave').addEventListener('click',()=>S.mode==='system'&&startTrans('leave'));
 $('bUni').addEventListener('click',()=>{if(S.started){if(S.gOpen)toggleG();toggleMap()}});

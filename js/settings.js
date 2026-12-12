@@ -1,7 +1,7 @@
 // Keyboard controls screen: view and rebind keys, reset to defaults. Opened from the start / help screen.
 import {$,isTouch} from './core.js';
 import {S} from './state.js';
-import {ACTIONS,LABEL,RESERVED,binds,clearBind,isDefault,keyLabel,keyName,onBindsChange,resetBinds,setBind} from './keybinds.js';
+import {ACTIONS,LABEL,RESERVED,binds,clearBind,isDefault,keyLabel,keyName,onBindsChange,resetBinds,setBind,swapThumbs,throttleSide,thumbs} from './keybinds.js';
 import {releaseKeys} from './input.js';
 import {CC,IMG,SRC} from './credits.js';
 
@@ -31,15 +31,23 @@ addEventListener('keydown',e=>{if(!S.keysOpen)return;
 $('bKeys').addEventListener('click',open);$('kDone').addEventListener('click',close);
 $('kReset').addEventListener('click',()=>{resetBinds();endCap('Keys reset to the defaults.')});
 
-// ===== Key hints everywhere else (start screen list, HUD buttons) =====
+// ===== Control hints everywhere else (start screen lists, HUD buttons, phone thumb labels) =====
 function hints(){
  const k=a=>keyLabel(a),rows=[['Steer','Mouse (click to grab)'],['Throttle',k('throttleUp')+' / '+k('throttleDown')+' or wheel'],['Turn',k('turnLeft')+' / '+k('turnRight')],['Nose up / down',k('pitchUp')+' / '+k('pitchDown')],
   ['Boost',k('boost')+' (hold)'],['Full stop',k('stop')],['Lock on / autopilot',k('lock')],['Enter system',k('enter')],['Leave system',k('leave')],['Star map (hologram)',k('gmap')],['Fast travel (in star map)',k('warp')],['Universe map',k('umap')],['Let go / close','Esc']];
- const d=$('ctlD');d.innerHTML='';for(const [t,v] of rows){const r=document.createElement('div'),b=document.createElement('b');r.textContent=t;b.textContent=v;r.append(b);d.append(r)}
+ const fill=(d,rows)=>{d.innerHTML='';for(const [t,v] of rows){const r=document.createElement('div'),b=document.createElement('b');r.textContent=t;b.textContent=v;r.append(b);d.append(r)}};fill($('ctlD'),rows);
+ // Phone: labels follow the thumb layout, and the throttle gauge sits on the throttle thumb's side.
+ const Up=s=>s[0].toUpperCase()+s.slice(1),sT=Up(thumbs.steer)+' thumb',tT=Up(throttleSide())+' thumb';
+ fill($('ctlT'),[['Steer',sT+', drag anywhere'],['Throttle',tT+', slide up or down anywhere'],['Boost','Slide past full throttle and hold'],['Lock on',"Tap a star's name, or the prompt"],
+  ['Travel','Star map, tap a star, Fast travel'],['Steer to cancel autopilot',sT]]);
+ document.body.classList.toggle('thr-left',throttleSide()==='left');
+ $('bThumbs').textContent='Steer with '+(thumbs.steer==='left'?'right':'left')+' thumb';$('bThumbs').setAttribute('aria-label','Swap thumbs: steer with your '+(thumbs.steer==='left'?'right':'left')+' thumb instead');
+ if(isTouch)$('hint').textContent=sT+' steers, '+tT.toLowerCase()+' throttles';
  for(const el of document.querySelectorAll('kbd[data-k]'))el.textContent=keyLabel(el.dataset.k);
  if(S.keysOpen)render()}
 onBindsChange(hints);hints();build();
 if(isTouch)$('bKeys').style.display='none';
+$('bThumbs').addEventListener('click',swapThumbs);
 
 // ----- Credits screen -----
 // Other sources used by the game.
