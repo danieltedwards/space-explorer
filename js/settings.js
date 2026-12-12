@@ -34,7 +34,7 @@ $('kReset').addEventListener('click',()=>{resetBinds();endCap('Keys reset to the
 // ===== Key hints everywhere else (start screen list, HUD buttons) =====
 function hints(){
  const k=a=>keyLabel(a),rows=[['Steer','Mouse (click to grab)'],['Throttle',k('throttleUp')+' / '+k('throttleDown')+' or wheel'],['Turn',k('turnLeft')+' / '+k('turnRight')],['Nose up / down',k('pitchUp')+' / '+k('pitchDown')],
-  ['Boost',k('boost')+' (hold)'],['Full stop',k('stop')],['Lock on / autopilot',k('lock')],['Enter system',k('enter')],['Leave system',k('leave')],['Galaxy map',k('gmap')],['Universe map',k('umap')],['Let go / close','Esc']];
+  ['Boost',k('boost')+' (hold)'],['Full stop',k('stop')],['Lock on / autopilot',k('lock')],['Enter system',k('enter')],['Leave system',k('leave')],['Star map (hologram)',k('gmap')],['Fast travel (in star map)',k('warp')],['Universe map',k('umap')],['Let go / close','Esc']];
  const d=$('ctlD');d.innerHTML='';for(const [t,v] of rows){const r=document.createElement('div'),b=document.createElement('b');r.textContent=t;b.textContent=v;r.append(b);d.append(r)}
  for(const el of document.querySelectorAll('kbd[data-k]'))el.textContent=keyLabel(el.dataset.k);
  if(S.keysOpen)render()}

@@ -37,5 +37,6 @@ function leaveSystem(){const s=S.curSys;scene.remove(S.sysRoot);dispose(S.sysRoo
  const k=densityK(S.systems,s.pos);S.gk=S.gkT=k;const pos=s.pos.clone().add(tmp.copy(s.pos).setY(0).normalize().multiplyScalar(8*k)).add(new V3(0,2*k,0));ship.position.copy(pos);camQ.copy(ship.quaternion);st.speed=Math.min(st.speed,8*k);if(S.pendLock){S.lock={sys:S.pendLock};S.pendLock=null}setHUD();clearLabels()}
 function startTrans(kind,payload){if(S.trans)return;if(S.mapOpen)toggleMap();if(S.gOpen)toggleG();
  if(kind==='jump'){if(payload===S.cur.id)return;S.trans={kind,t:0,dur:3.1,swap:1.5,payload,from:S.cur.id};whoosh(3.3,.35)}
+ else if(kind==='warp'){S.trans={kind,t:0,dur:2,swap:1.05,payload};whoosh(2.2,.3)}
  else{S.trans={kind,t:0,dur:1.5,swap:.75,payload};whoosh(1.6,.22)}}
 export {enterGalaxy,enterSystem,leaveSystem,startTrans};

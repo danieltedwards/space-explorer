@@ -14,7 +14,7 @@
 <div id="touch"><div id="knob"><i></i></div></div>
 <div id="labels"></div><div id="ret"></div>
 <div class="hud tl"><div id="gname">Milky Way</div><div id="gsub">Loading…</div></div>
-<div class="hud tr" id="hudTR"><button id="bLeave">Exit<span class="w"> system</span><kbd data-k="leave">X</kbd></button><button id="bMap">Galaxy<span class="w"> map</span><kbd data-k="gmap">M</kbd></button><button id="bUni">Universe<span class="w"> map</span><kbd data-k="umap">U</kbd></button><button id="bStop">Stop<kbd data-k="stop">Space</kbd></button><button id="bSnd" aria-pressed="true">Sound on</button><button id="bHelp" aria-label="Controls">?</button></div>
+<div class="hud tr" id="hudTR"><button id="bLeave">Exit<span class="w"> system</span><kbd data-k="leave">X</kbd></button><button id="bMap">Star<span class="w"> map</span><kbd data-k="gmap">M</kbd></button><button id="bUni">Universe<span class="w"> map</span><kbd data-k="umap">U</kbd></button><button id="bStop">Stop<kbd data-k="stop">Space</kbd></button><button id="bSnd" aria-pressed="true">Sound on</button><button id="bHelp" aria-label="Controls">?</button></div>
 <div class="hud bc"><div class="spd"><span id="spdv">0</span> <small id="spdu">ly/s</small></div><div class="bar"><i id="thrbar"></i></div><div id="hint">Click the screen to take the stick</div></div>
 <button id="act"></button>
 <div id="pcard"><b id="pn"></b><i id="pt"></i><p id="pf"></p><small id="pcr"></small></div>
@@ -31,10 +31,16 @@
   <div class="foot">Galaxy distances on a log scale; directions are schematic. Galaxy pictures are real telescope images (see Image credits). Figures are rounded published estimates. Star systems inside galaxies, other than Sol, are generated.</div>
 </section>
 
-<section id="gmap" aria-label="Galaxy map"><canvas id="gc"></canvas>
-  <div class="mhead"><div><h2 id="gmt">Galaxy map</h2><p>Tap a star, then set a course. The autopilot flies you there.</p></div>
-  <div class="gbtns"><button class="z" id="gzIn" aria-label="Zoom in">+</button><button class="z" id="gzOut" aria-label="Zoom out">&minus;</button><button id="gFit">Whole galaxy</button><button id="gUni">Universe<kbd data-k="umap">U</kbd></button><button id="gClose">Close<kbd data-k="gmap">M</kbd></button></div></div>
-  <div id="ginfo"><h3 id="gn"></h3><div id="gty"></div><p id="gd"></p><p id="gf"></p><button id="gGo">Set course</button></div>
+<section id="gmap" aria-label="Star map"><canvas id="gc"></canvas>
+  <div class="mhead"><div><h2><span class="holo">Star map</span> <span id="gmt">Milky Way</span></h2><p>Drag to turn the hologram, pinch or scroll to zoom. Tap a star to inspect it.</p></div>
+  <div class="gbtns"><button id="gFit">Whole galaxy</button><button id="gYou">You</button><button id="gUni">Universe<kbd data-k="umap">U</kbd></button><button id="gClose">Close<kbd data-k="gmap">M</kbd></button></div></div>
+  <div id="gbar"><div id="gsearch"><input id="gq" type="search" placeholder="Find a star" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find a star by name"><div id="gres"></div></div>
+   <div id="gchips"><button class="chip on" data-f="all">All <i></i></button><button class="chip" data-f="lm">Landmarks <i></i></button><button class="chip" data-f="real">Real stars <i></i></button><button class="chip" data-f="planets">Known planets <i></i></button><button class="chip" data-f="visited">Visited <i></i></button></div></div>
+  <div id="gpick"></div>
+  <div id="ginfo"><h3 id="gn"></h3><div id="gty"></div><dl id="gdl"></dl><p id="gf"></p>
+   <div class="grow"><button id="gWarp">Fast travel<kbd data-k="warp">F</kbd></button><button id="gGo">Set course</button><button id="gFocus">Focus</button></div></div>
+  <div id="gside"><div id="glegend"><span><i class="lg dot"></i>System</span><span><i class="lg dia"></i>Landmark</span><span><i class="lg vis"></i>Visited</span><span><i class="lg you"></i>You</span></div>
+   <div class="gz"><button class="z" id="gzIn" aria-label="Zoom in">+</button><button class="z" id="gzOut" aria-label="Zoom out">&minus;</button></div></div>
 </section>
 
 <section id="start"><div class="card">
@@ -43,7 +49,7 @@
   <div class="ctl" id="ctlT" style="display:none">
     <div>Steer<b>Left thumb, drag anywhere</b></div><div>Throttle<b>Right thumb, slide up or down anywhere</b></div>
     <div>Boost<b>Slide past full throttle and hold</b></div><div>Lock on<b>Tap a star's name, or the prompt</b></div>
-    <div>Set a course<b>Map, tap a star, Set course</b></div><div>Steer to cancel autopilot<b>Left thumb</b></div>
+    <div>Travel<b>Star map, tap a star, Fast travel</b></div><div>Steer to cancel autopilot<b>Left thumb</b></div>
   </div>
   <div class="sbtns"><button id="go">Launch</button><button id="bKeys">Change keys</button><button id="bCred">Image credits</button></div>
 </div></section>
