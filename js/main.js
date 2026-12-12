@@ -39,12 +39,13 @@ import {holoRender} from './galaxy-map.js';
 import {keyLabel} from './keybinds.js';
 import {credit} from './credits.js';
 import {solTick} from './solar.js';
+import {densityK} from './galaxy.js';
 
 if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display='';$('hint').textContent='Left thumb steers, right thumb throttles'}
 // ===== Loop =====
 function resize(){const W=innerWidth,H=innerHeight;ren.setSize(W,H,false);if(composer){composer.setSize(W,H);bloom.resolution.set(W*PR*.5,H*PR*.5)}cam.aspect=W/H;cam.updateProjectionMatrix();if(S.mapOpen)drawMap()}
 addEventListener('resize',resize);resize();enterGalaxy('mw');
-let last=performance.now(),frame=0,flashed=false,time=0;
+let last=performance.now(),frame=0,flashed=false,time=0,lastHl='';
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frame++;time+=dt;
  let I=0;
  if(S.trans){const t=S.trans;t.t+=dt;const p=t.t;
@@ -52,11 +53,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(p>t.swap&&!t.done){t.done=true;flashed=false;if(t.kind==='jump')enterGalaxy(t.payload,t.from);else if(t.kind==='warp'){if(S.mode==='system')leaveSystem();enterSystem(t.payload)}else if(t.kind==='enter')enterSystem(t.payload);else leaveSystem()}
   const hide=(t.kind==='jump'&&p>1&&p<2.35)||(t.kind==='warp'&&p>.7&&p<1.4);if(S.galRoot)S.galRoot.visible=S.mode==='galaxy'&&!hide;skyGals.visible=!hide;
   if(p>(t.kind==='jump'?2.35:t.swap)&&!flashed){flashed=true;const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')))}
-  move(dt,(S.mode==='galaxy'?20:8)*(1-I));if(p>=t.dur){S.trans=null;skyGals.visible=true;if(t.kind==='jump'){st.speed=10;st.thr=.4}}
+  move(dt,(S.mode==='galaxy'?20*S.gk:8)*(1-I));if(p>=t.dur){S.trans=null;skyGals.visible=true;if(t.kind==='jump'){st.speed=10;st.thr=.4}}
  }else{if(S.started&&!S.mapOpen&&!S.gOpen)fly(dt);else st.boost=false;move(dt,st.speed)}
  if(I>0||sMat.opacity>0)updStreaks(dt,I);
  scene.background.setRGB(.02+.03*I,.032+.06*I,.07+.14*I);
- const cruise=S.mode==='galaxy'?45:24,sf=Math.min(1,st.speed/cruise),boost=st.boost&&!S.trans;
+ const gk=S.mode==='galaxy'?S.gk:1,cruise=(S.mode==='galaxy'?45:24)*gk,sf=Math.min(1,st.speed/cruise),boost=st.boost&&!S.trans;
  // world animation
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
   if(ud&&ud.tick)ud.tick(dt,time,cam)
@@ -67,9 +68,12 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.tick)S.galRoot.userData.tick(dt,time,cam);
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.hz){const R=S.cur.R,dc=Math.hypot(ship.position.x,ship.position.z),h=Math.abs(ship.position.y);S.galRoot.userData.hz.opacity=.05+.25*Math.min(1,Math.max(0,(dc-R*.9)/(R*.8)))+.2*Math.min(1,Math.max(0,(h-R*.12)/(R*.5)))}
+ // local scale: ship, camera distance, near plane and system-star sizes follow S.gk (densityK in galaxy.js), eased in log space
+ if(S.mode==='galaxy'){S.gk=Math.exp(Math.log(S.gk)+(Math.log(S.gkT)-Math.log(S.gk))*(1-Math.exp(-dt*1.5)));const sm=S.galRoot&&S.galRoot.userData.sysMat;if(sm)sm.uniforms.uK.value=S.gk}
+ ship.scale.setScalar(gk);const nr=.04*gk;if(Math.abs(cam.near-nr)>nr*.02){cam.near=nr;cam.updateProjectionMatrix()}
  // camera
- camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.34,1.6+sf*.25+(boost?.45:0)).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
- const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh,(Math.random()-.5)*sh,0));
+ camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.34,1.6+sf*.25+(boost?.45:0)).multiplyScalar(gk).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
+ const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh*gk,(Math.random()-.5)*sh*gk,0));
  const fov=62+(boost?12:0)+40*I;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));cam.updateProjectionMatrix()}
  const sScale=ren.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360));for(const m of starMats)m.uniforms.uScale.value=sScale;
  hull.rotation.z+=(st.y*.5-hull.rotation.z)*(1-Math.exp(-dt*5));
@@ -79,9 +83,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(ac&&engG){engG.gain.value=sound&&S.started?.022+sf*.035+(boost?.04:0):0;eng.frequency.value=40+sf*45+(boost?35:0)}
  // proximity & HUD
  if(frame%5===0&&!S.trans){S.nearSys=null;S.nearBody=null;fwd.set(0,0,-1).applyQuaternion(ship.quaternion);
-  if(S.mode==='galaxy'){let bd=12;for(const s of S.systems){const d=s.pos.distanceTo(ship.position);if(d<bd){bd=d;S.nearSys=s}}}
+  if(S.mode==='galaxy'){S.gkT=densityK(S.systems,ship.position);let bd=12*S.gk;for(const s of S.systems){const d=s.pos.distanceTo(ship.position);if(d<bd){bd=d;S.nearSys=s}}}
   else{let bd=1e9;for(const b of S.bodies){const d=b.obj.getWorldPosition(tmp).distanceTo(ship.position)-b.r;if(d<b.r*4+20&&d<bd){bd=d;S.nearBody=b}}}
-  S.cand=null;if(!S.lock){let bs=1e9;const gal=S.mode==='galaxy';for(const s of gal?S.systems:S.bodies){const p=gal?s.pos:s.obj.getWorldPosition(tmp3);tmp.copy(p).sub(ship.position);const d=tmp.length();if(d>(gal?1100:2200)||d<(s.r||0)+2)continue;const c=tmp.dot(fwd)/d;if(c<.94)continue;const sc=d*(1+(1-c)*30)*(s.lm?.5:1);if(sc<bs){bs=sc;S.cand=s}}if(S.cand===S.nearSys||S.cand===S.nearBody)S.cand=null}
+  S.cand=null;if(!S.lock){let bs=1e9;const gal=S.mode==='galaxy';for(const s of gal?S.systems:S.bodies){const p=gal?s.pos:s.obj.getWorldPosition(tmp3);tmp.copy(p).sub(ship.position);const d=tmp.length();if(d>(gal?1100:2200)||d<(s.r||0)+(gal?2*S.gk:2))continue;const c=tmp.dot(fwd)/d;if(c<.94)continue;const sc=d*(1+(1-c)*30)*(s.lm?.5:1);if(sc<bs){bs=sc;S.cand=s}}if(S.cand===S.nearSys||S.cand===S.nearBody)S.cand=null}
   const act=$('act'),out=S.mode==='system'&&ship.position.length()>S.sysEdge,K=a=>isTouch?'':'  ('+keyLabel(a)+')';S.actState=null;
   if(S.mode==='galaxy'&&S.nearSys&&!S.lock){S.actState='enter';act.textContent=(S.nearSys.lm?'Explore ':'Enter the ')+S.nearSys.name+(S.nearSys.lm?'':' system')+K('enter')}
   else if(out&&!S.lock){S.actState='leave';act.textContent='Leave this '+(S.curSys.lm?'area':'system')+K('leave')}
@@ -94,7 +98,14 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const w=$('warn');if(S.mode==='galaxy'&&ship.position.length()>S.cur.R*1.8){w.style.display='block';w.textContent='Leaving the galaxy. Open the map to jump to another one.'}else w.style.display='none';
   if(frame%15===0)assignLabels();}
  const W=innerWidth,H=innerHeight,hudTop=$('hudTR').getBoundingClientRect().bottom+6;
- for(const l of LP){if(!l.item)continue;const p=l.item.obj?l.item.obj.getWorldPosition(pv):pv.copy(l.item.p);p.project(cam);const vis=p.z<1&&!S.trans&&!S.mapOpen&&!S.gOpen&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05&&(-p.y*.5+.5)*H>hudTop;l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W}px,${(-p.y*.5+.5)*H}px)`}
+ // Labels in priority order (target first, then nearest); one that would overlap a label already placed is hidden.
+ // The systems whose labels show get a ring (hl); no other system does, so rings never pile up.
+ const placed=[],hl=[];
+ for(const l of LP){if(!l.item)continue;const p=l.item.obj?l.item.obj.getWorldPosition(pv):pv.copy(l.item.p);p.project(cam);let vis=p.z<1&&!S.trans&&!S.mapOpen&&!S.gOpen&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05&&(-p.y*.5+.5)*H>hudTop;
+  if(vis){l.d.style.display='block';if(!l.w){l.w=l.d.offsetWidth-20;l.h=l.d.offsetHeight-16}const x=(p.x*.5+.5)*W-5,y=(-p.y*.5+.5)*H-9,x2=x+l.w,y2=y+l.h;
+   if(!l.item.tg&&placed.some(r=>x<r[2]+6&&x2>r[0]-6&&y<r[3]+3&&y2>r[1]-3))vis=false;else{placed.push([x,y,x2,y2]);if(l.item.sys)hl.push(l.item.sys.gi)}}
+  l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W-5}px,${(-p.y*.5+.5)*H-9}px)`}
+ const sg=S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.sysGeo,hk=hl.join();if(sg&&hk!==lastHl){const a=sg.attributes.hl.array;a.fill(0);for(const i of hl)a[i]=1;sg.attributes.hl.needsUpdate=true;lastHl=hk}
  if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;$('spdv').textContent=S.mode==='galaxy'?Math.round(v*S.lyU).toLocaleString():Math.round(v/AU*499).toLocaleString();
   const tb=$('thrbar');tb.style.width=(boost?100:st.thr*100)+'%';tb.classList.toggle('boost',boost);$('gfill').style.height=(boost?100:st.thr*82)+'%';$('gfill').style.background=boost?'var(--amber)':''}
  if(S.gOpen)holoRender(dt);else if(composer)composer.render();else ren.render(scene,cam)}

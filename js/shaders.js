@@ -58,11 +58,17 @@ const diskMat=()=>new T.ShaderMaterial({uniforms:{uTime:{value:0}},transparent:t
  fragmentShader:`uniform float uTime;varying vec2 vXY;${NOISE}
 void main(){float rr=length(vXY);float t=clamp((rr-40.)/130.,0.,1.);float an=atan(vXY.y,vXY.x);float sw=an+uTime*(.6/(t+.25));vec2 q=vec2(cos(sw),sin(sw))*rr;float n=fbm(vec3(q*.045,t*3.));vec3 c=mix(vec3(1.,.95,.85),vec3(1.,.42,.12),pow(t,.6));float a=pow(1.-t,1.4)*(.35+.9*n)*smoothstep(0.,.04,t);gl_FragColor=vec4(c*a*1.7,1.);}`});
 const starMats=[];
-function starMat(minPx,maxPx,spike,fixedScale){const m=new T.ShaderMaterial({uniforms:{uScale:{value:fixedScale||1000},uMin:{value:minPx*PR},uMax:{value:maxPx*PR},uSpike:{value:spike}},transparent:true,depthWrite:false,blending:ADD,
- vertexShader:`attribute float sz,mk;attribute vec3 ac;varying vec3 vC;varying float vS,vM,vPx;uniform float uScale,uMin,uMax;void main(){vC=ac;vM=mk;vec4 mv=modelViewMatrix*vec4(position,1.);float s=sz*uScale/-mv.z;vS=clamp((s-uMin)/(uMax-uMin+.001),0.,1.);gl_PointSize=clamp(s,uMin,uMax);vPx=gl_PointSize;gl_Position=projectionMatrix*mv;}`,
- fragmentShader:`varying vec3 vC;varying float vS,vM,vPx;uniform float uSpike;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float core=exp(-r*r*16.);float halo=exp(-r*r*3.)*.3;float sp=uSpike*vS*(exp(-abs(p.x)*26.)+exp(-abs(p.y)*26.))*max(0.,1.-r)*.7;float a=core+halo+sp;vec3 col=vC*a+core*.5;
- if(vM>.5&&vPx>14.){float w=2./vPx;float ring=smoothstep(w*1.6,0.,abs(r-.86));vec3 rc=vM<1.5?vec3(.45,.88,1.):vM<2.5?vec3(1.,.7,.3):vec3(1.,.55,.95);col+=rc*ring*.8;a=max(a,ring*.8);}
- if(a<.01)discard;gl_FragColor=vec4(col,a);}`});
+// over: premultiplied "over" blending instead of additive, so overlapping stars can't stack to white. uK: local scale
+// (see densityK in galaxy.js), so star sizes shrink with the ship. hl: labelled right now; rings only show on those and landmarks.
+function starMat(minPx,maxPx,spike,fixedScale,over){const m=new T.ShaderMaterial({uniforms:{uScale:{value:fixedScale||1000},uMin:{value:minPx*PR},uMax:{value:maxPx*PR},uSpike:{value:spike},uK:{value:1},uPR:{value:PR},uOv:{value:over?1:0}},transparent:true,depthWrite:false,blending:over?T.CustomBlending:ADD,
+ vertexShader:`attribute float sz,mk,hl;attribute vec3 ac;varying vec3 vC;varying float vS,vM,vPx,vR;uniform float uScale,uMin,uMax,uK,uPR;void main(){vC=ac;vM=mk;vec4 mv=modelViewMatrix*vec4(position,1.);float s=sz*uK*uScale/-mv.z;vS=clamp((s-uMin)/(uMax-uMin+.001),0.,1.);float ps=clamp(s,uMin,uMax);
+  vR=0.;if(mk>.5&&(hl>.5||mk>2.5)&&s>uMin*1.5){float rp=max(ps*1.15,(hl>.5?22.:16.)*uPR);vR=rp;ps=rp;}vPx=ps;gl_PointSize=ps;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying vec3 vC;varying float vS,vM,vPx,vR;uniform float uSpike,uMin,uMax,uOv;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);
+  float sc=vR>0.?clamp(mix(uMin,uMax,vS)/vR,0.,1.):1.;vec2 q=p/max(sc,.05);float rq=r/max(sc,.05);
+  float core=exp(-rq*rq*16.);float halo=exp(-rq*rq*3.)*.3;float sp=uSpike*vS*(exp(-abs(q.x)*26.)+exp(-abs(q.y)*26.))*max(0.,1.-rq)*.7;float a=min(1.,core+halo+sp);vec3 col=vC*a+core*.5;
+  if(vR>0.){float w=2./vPx;float ring=smoothstep(w*1.6,0.,abs(r-.86));vec3 rc=vM<1.5?vec3(.45,.88,1.):vM<2.5?vec3(1.,.7,.3):vec3(1.,.55,.95);col+=rc*ring*.8;a=max(a,ring*.8);}
+  if(a<.01)discard;gl_FragColor=uOv>.5?vec4(col*a,a):vec4(col,a);}`});
+ if(over){m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.OneMinusSrcAlphaFactor}
  if(!fixedScale)starMats.push(m);return m}
 function pointsGeo(pos,col,sz,mk){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('ac',new T.BufferAttribute(col,3));g.setAttribute('sz',new T.BufferAttribute(sz,1));g.setAttribute('mk',new T.BufferAttribute(mk||new Float32Array(sz.length),1));return g}
 export {atmMat,cloudMat,diskMat,outlineMat,planetMat,pointsGeo,ringMat,starMat,starMats,sunMat};
