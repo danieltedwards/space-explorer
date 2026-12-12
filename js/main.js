@@ -41,7 +41,7 @@ import {credit} from './credits.js';
 import {solTick} from './solar.js';
 import {densityK} from './galaxy.js';
 
-if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display='';$('hint').textContent='Left thumb steers, right thumb throttles'}
+if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display=''}
 // ===== Loop =====
 function resize(){const W=innerWidth,H=innerHeight;ren.setSize(W,H,false);if(composer){composer.setSize(W,H);bloom.resolution.set(W*PR*.5,H*PR*.5)}cam.aspect=W/H;cam.updateProjectionMatrix();if(S.mapOpen)drawMap()}
 addEventListener('resize',resize);resize();enterGalaxy('mw');

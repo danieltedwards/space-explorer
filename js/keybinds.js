@@ -1,4 +1,5 @@
-// Rebindable keyboard controls: the actions, their default keys, saved bindings and key names.
+// Rebindable controls: keyboard actions, their default keys, saved bindings and key names,
+// plus the phone thumb layout (which thumb steers). Both are saved in localStorage and share onBindsChange.
 // Bindings are physical key codes (KeyboardEvent.code), two slots per action, saved in localStorage.
 import {load,save} from './core.js';
 
@@ -47,4 +48,11 @@ function keyName(c){if(!c)return'';const l=layout&&/^(Key|Digit)/.test(c)&&layou
  if(NAMES[c])return NAMES[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'Num '+c.slice(6);return c}
 // The main key for an action, for hints on buttons and prompts.
 const keyLabel=a=>binds[a][0]?keyName(binds[a][0]):'unset';
-export {ACTIONS,LABEL,RESERVED,actionOf,binds,clearBind,isDefault,keyLabel,keyName,onBindsChange,resetBinds,setBind};
+
+// ===== Phone thumbs =====
+// Which half of the screen steers; the other half is the throttle. Right-thumb steering is the default.
+const thumbs={steer:load('spx_thumbs',null)==='left'?'left':'right'};
+const other=s=>s==='left'?'right':'left',throttleSide=()=>other(thumbs.steer);
+function setSteerThumb(side){thumbs.steer=side==='left'?'left':'right';save('spx_thumbs',thumbs.steer);changed(false)}
+const swapThumbs=()=>setSteerThumb(throttleSide());
+export {ACTIONS,LABEL,RESERVED,actionOf,binds,clearBind,isDefault,keyLabel,keyName,onBindsChange,resetBinds,setBind,setSteerThumb,swapThumbs,throttleSide,thumbs};

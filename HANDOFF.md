@@ -11,7 +11,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 - **Cartoon realism.** Shaded planets with atmosphere rims and outlines, and a detailed ship, not blocky shapes.
 - **Exploration-gamer progression later:** discovering stars and planets unlocks map reveals and upgrades, and Webb/Hubble-style landmarks are rewards. No kid "learning mode," planet builder or captain's log for now.
 - **Controls must stay easy.**
-  - Phone: left thumb steers anywhere, right thumb slides up and down anywhere for throttle, sliding past full throttle boosts.
+  - Phone: right thumb steers anywhere, left thumb slides up and down anywhere for throttle, sliding past full throttle boosts. "Steer with left thumb" on the start screen swaps them (saved as spx_thumbs; layout in js/keybinds.js `thumbs`).
   - Desktop: click to grab mouse steering, W/S or the wheel for throttle, Shift to boost.
   - Flight stays level (yaw and pitch only, no roll) because rolling got him stuck sideways.
 
