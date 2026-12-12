@@ -59,11 +59,22 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Stars are found in the photo, removed from the gas texture and drawn as real points at their own depth, so they don't ghost.
    - Gas uses emission plus absorption blending, so thick gas settles to its color instead of blowing out to white, and clouds hide the stars behind them.
    - Budgets: 13,000 gas sprites and 500 stars on computers, 4,500 and 220 on phones, with a pixel size cap; nothing extra is drawn while the photo alone covers the view. Service worker `spx-v17`.
-11. **Solid 3D nebulae (Dec 2026):** Dan felt the sprite nebulae still read as photos laid over the sky, so every photo nebula is now a ray-marched gas volume (`js/nebula-vol.js`, one shared system). The sprite version in `js/nebula3d.js` stays as the fallback for devices without WebGL2.
+10b. **Readable star clusters (Dec 2026):** the real stars around the Sun no longer blow out to white in flight.
+   - Local scale: real neighborhoods are packed far tighter than generated ones (stars a few light-years apart were a tenth of the ship's length). `densityK()` in `js/galaxy.js` sets a scale `S.gk` from the distance to the 6th-nearest system (1 at generated spacing, down to 0.03 near the Sun). The ship, camera distance, near plane, speeds, autopilot distances, the Enter range, label range and system-star sizes all scale by it, eased in log space, so the neighborhood opens up and the ship reads as small. Speeds in ly/s drop accordingly near the Sun and rise as you leave.
+   - System stars use premultiplied "over" blending (`starMat(...,over)` in `js/shaders.js`), so a clump can't add up past its brightest star, and are capped at 24 px.
+   - Rings only show on systems whose label is on screen (attribute `hl`) and on landmarks. Labels that would overlap a higher-priority one are hidden, and the label diamond sits on its star.
+   - Service worker `spx-v20` (PR 11 used v18, PR 12 v19).
+10c. **Holographic star map (Dec 2026):** the galaxy map (M, rebindable) is now a 3D hologram on a projector base, in `js/galaxy-map.js`, drawn by the main renderer in place of the flight view while open.
+   - Drag to turn it, pinch or scroll to zoom (toward the cursor), two fingers or right-drag to pan. Whole galaxy and You buttons; You follows the ship while it flies.
+   - Clarity: filters (All, Landmarks, Real stars, Known planets, Visited) with counts, search by name or type ("black hole", "red dwarf"), labels picked by priority with overlap removed, hover highlight on desktop, and a "Which one?" list when a tap lands on several stars.
+   - Stalks drop to the plane under you, the selected and hovered system; scale rings around the look point show round light-year steps.
+   - Info card: type, distance, stars, known planets, fact. Fast travel (F, rebindable) warps straight into the system with hyperspace streaks (transition kind `warp`); Set course still uses the autopilot.
+   - Service worker `spx-v21`.
+10d. **Solid 3D nebulae (Dec 2026):** Dan felt the sprite nebulae still read as photos laid over the sky, so every photo nebula is now a ray-marched gas volume (`js/nebula-vol.js`, one shared system). The sprite version in `js/nebula3d.js` stays as the fallback for devices without WebGL2.
    - The photo gives color, brightness (how much gas) and outlines. Depth is inferred: bright connected shapes get a rounded thickness from their width, faint glow sits further back, planetary nebulae and Cassiopeia A are hollow shells, the Crab is a filled blob. Depth and thickness are smoothed so neighboring gas joins up.
    - The volume is built in the perspective of the arrival point, so from there it matches the photo. Detail level depends on distance: far away the gas follows the photo exactly; up close, two or three scales of tileable 3D noise (a 64³ texture) fold, displace and self-shade it, and the photo's fine pixels are blurred out (explicit mip level) so you see billowy gas, not stretched pixels.
    - Emission plus absorption: the gas hides the Milky Way and stars behind it. Stars found in the photo are drawn as real points at their depth, and the gas is colored from a starless copy of the photo.
-   - Performance: 80 steps on computers, 40 on phones, and the step count drops (down to 20 or 14) when frames get slow. Layers are never thinner than a step, so fewer steps make the gas a little softer instead of full of holes. Shells and the Crab arrive from further out (1.25 photo heights). Service worker `spx-v19` (`spx-v18` is the star map PR).
-12. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
-13. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
-14. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
+   - Performance: 80 steps on computers, 40 on phones, and the step count drops (down to 20 or 14) when frames get slow. Layers are never thinner than a step, so fewer steps make the gas a little softer instead of full of holes. Shells and the Crab arrive from further out (1.25 photo heights). Service worker `spx-v22`.
+11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
+12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
+13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

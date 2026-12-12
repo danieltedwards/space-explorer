@@ -41,7 +41,19 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
   else if(L.kind==='nebula'||L.kind==='cluster')spr(L.col,L.kind==='cluster'?10:16,.45,pos.x,pos.y,pos.z,cloudTex)});
  const n=sys.length,sp=new Float32Array(n*3),sc=new Float32Array(n*3),ssz=new Float32Array(n),smk=new Float32Array(n);
  sys.forEach((s,i)=>{sp.set([s.pos.x,s.pos.y,s.pos.z],i*3);sc.set(s.lm?s.lm.col:CLS[s.cls].c,i*3);ssz[i]=s.lm?6:s.real&&!s.real[4].length?3:s.cls==='B'||s.cls==='O'?5:s.cls==='M'||s.cls==='D'?3:4;smk[i]=s.lm?3:visSys.has(g.id+':'+s.i)?2:s.real&&!s.real[4].length?0:1});
- const sg=pointsGeo(sp,sc,ssz,smk);grp.add(new T.Points(sg,starMat(4.2,52,1)));grp.userData.sysGeo=sg;
+ // System stars use "over" blending (premultiplied), so a dense clump can never add up past its brightest star.
+ // hl marks the few systems that carry a label right now; only those (and landmarks) draw a ring.
+ const sg=pointsGeo(sp,sc,ssz,smk);sg.setAttribute('hl',new T.BufferAttribute(new Float32Array(n),1));sys.forEach((s,i)=>s.gi=i);
+ const sm=starMat(3,24,1,0,true);grp.add(new T.Points(sg,sm));grp.userData.sysGeo=sg;grp.userData.sysMat=sm;
  return{grp,sys}}
 
-export {buildGalaxy};
+// Local scale. Real star neighborhoods (the Sun's) are packed far tighter than the generated ones: stars a few
+// light-years apart are a tenth of the ship's length at the galaxy's normal scale. So the ship, camera, speeds and
+// ranges shrink by k where systems are dense, set from the distance to the 6th-nearest system: about 15 units
+// (1 at generated spacing), down to 0.03 inside the Sun's neighborhood. Stars then sit many ship lengths apart.
+const K_MIN=.03;
+function densityK(systems,pos){const b=[1e9,1e9,1e9,1e9,1e9,1e9];
+ for(const s of systems){const d=s.pos.distanceToSquared(pos);if(d<b[5]){let i=5;while(i>0&&b[i-1]>d){b[i]=b[i-1];i--}b[i]=d}}
+ return Math.min(1,Math.max(K_MIN,Math.sqrt(b[5])/15))}
+
+export {buildGalaxy,densityK};

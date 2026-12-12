@@ -15,7 +15,8 @@ const ACTIONS=[
  ['lock','Lock on / autopilot',['KeyL',null]],
  ['enter','Enter system',['KeyE',null]],
  ['leave','Leave system',['KeyX',null]],
- ['gmap','Galaxy map',['KeyM',null]],
+ ['gmap','Star map',['KeyM',null]],
+ ['warp','Fast travel (star map)',['KeyF',null]],
  ['umap','Universe map',['KeyU',null]],
  ['jump','Jump (universe map)',['KeyJ',null]]];
 const LABEL=Object.fromEntries(ACTIONS.map(a=>[a[0],a[1]]));
