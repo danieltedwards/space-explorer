@@ -29,7 +29,7 @@ import {sky,skyGals} from './sky.js';
 import {hull,ship} from './ship.js';
 import {sMat,updStreaks} from './streaks.js';
 import {ac,eng,engG,sound} from './audio.js';
-import {AU,S,camQ,fwd,off,pv,st,tmp,tmp3,v2} from './state.js';
+import {CAM_BACK,SHIP_G,SHIP_S,AU,S,camQ,fwd,off,pv,st,tmp,tmp3,v2} from './state.js';
 import {sysFact,sysType} from './systems.js';
 import {enterGalaxy,enterSystem,leaveSystem} from './world.js';
 import {LP,assignLabels} from './labels.js';
@@ -45,6 +45,8 @@ if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';
 // ===== Loop =====
 function resize(){const W=innerWidth,H=innerHeight;ren.setSize(W,H,false);if(composer){composer.setSize(W,H);bloom.resolution.set(W*PR*.5,H*PR*.5)}cam.aspect=W/H;cam.updateProjectionMatrix();if(S.mapOpen)drawMap()}
 addEventListener('resize',resize);resize();enterGalaxy('mw');
+// Info card: on phones the description shows for 6 s when a new card appears, then folds to its title; tap to open or fold it.
+let cardName='',cardT=0,cardPinned=false;$('pcard').addEventListener('pointerdown',e=>{e.stopPropagation();const pc=$('pcard');cardPinned=!pc.classList.contains('open');pc.classList.toggle('open',cardPinned);cardT=time});
 let last=performance.now(),frame=0,flashed=false,time=0,lastHl='';
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frame++;time+=dt;
  let I=0;
@@ -67,13 +69,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 }
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.tick)S.galRoot.userData.tick(dt,time,cam);
+ // the core glow is a camera-facing sprite; fade it as you fly into it so the center doesn't turn into a flat haze
+ if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.core){const c=S.galRoot.userData.core,dc=cam.position.length();c.sp.material.opacity=c.op*Math.min(1,Math.max(0,(dc/(c.sz*.5)-.5)/.8))}
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.hz){const R=S.cur.R,dc=Math.hypot(ship.position.x,ship.position.z),h=Math.abs(ship.position.y);S.galRoot.userData.hz.opacity=.05+.25*Math.min(1,Math.max(0,(dc-R*.9)/(R*.8)))+.2*Math.min(1,Math.max(0,(h-R*.12)/(R*.5)))}
  // local scale: ship, camera distance, near plane and system-star sizes follow S.gk (densityK in galaxy.js), eased in log space
  if(S.mode==='galaxy'){S.gk=Math.exp(Math.log(S.gk)+(Math.log(S.gkT)-Math.log(S.gk))*(1-Math.exp(-dt*1.5)));const sm=S.galRoot&&S.galRoot.userData.sysMat;if(sm)sm.uniforms.uK.value=S.gk}
- ship.scale.setScalar(gk);const nr=.04*gk;if(Math.abs(cam.near-nr)>nr*.02){cam.near=nr;cam.updateProjectionMatrix()}
+ const vk=S.mode==='galaxy'?S.gk*SHIP_G:SHIP_S;ship.scale.setScalar(vk);const nr=.04*vk;if(Math.abs(cam.near-nr)>nr*.02){cam.near=nr;cam.updateProjectionMatrix()}
  // camera
- camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.34,1.6+sf*.25+(boost?.45:0)).multiplyScalar(gk).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
- const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh*gk,(Math.random()-.5)*sh*gk,0));
+ camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.27,1.6+sf*.25+(boost?.45:0)).multiplyScalar(vk*CAM_BACK).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
+ const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh*vk,(Math.random()-.5)*sh*vk,0));
  const fov=62+(boost?12:0)+40*I;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));cam.updateProjectionMatrix()}
  const sScale=ren.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360));for(const m of starMats)m.uniforms.uScale.value=sScale;
  hull.rotation.z+=(st.y*.5-hull.rotation.z)*(1-Math.exp(-dt*5));
@@ -92,7 +96,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+' · cancel'+K('lock')}
   else if(S.cand){S.actState='lock';act.textContent=(S.mode==='galaxy'?'Lock on ':'Fly to ')+S.cand.name+K('lock')}
   act.style.display=S.actState?'block':'none';
-  const pc=$('pcard'),card=(n,t,f,im)=>{pc.style.display='block';$('pn').textContent=n;$('pt').textContent=t;$('pf').textContent=f;$('pcr').textContent=im?credit(im):''};
+  const pc=$('pcard'),card=(n,t,f,im)=>{pc.style.display='block';if(n!==cardName){cardName=n;cardT=time;pc.classList.add('open')}else if(isTouch&&time-cardT>6&&!cardPinned)pc.classList.remove('open');$('pn').textContent=n;$('pt').textContent=t;$('pf').textContent=f;$('pcr').textContent=im?credit(im):''};
   if(S.nearBody)card(S.nearBody.name,S.nearBody.type,S.nearBody.fact);else if(S.mode==='galaxy'&&S.nearSys)card(S.nearSys.name,sysType(S.nearSys)+(visSys.has(S.cur.id+':'+S.nearSys.i)?' · visited':''),sysFact(S.nearSys),S.nearSys.lm&&S.nearSys.lm.img);
   else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact,S.curSys.lm.img);else pc.style.display='none';
   const w=$('warn');if(S.mode==='galaxy'&&ship.position.length()>S.cur.R*1.8){w.style.display='block';w.textContent='Leaving the galaxy. Open the map to jump to another one.'}else w.style.display='none';

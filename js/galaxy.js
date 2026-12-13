@@ -16,9 +16,9 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  grp.add(new T.Points(pointsGeo(p,c,z),starMat(1,2.4,0)));
  const hz=new T.Mesh(new T.PlaneGeometry(R*2.4,R*2.4),new T.MeshBasicMaterial({map:haze(g),transparent:true,opacity:.1,blending:ADD,depthWrite:false,side:T.DoubleSide}));hz.rotation.x=-Math.PI/2;grp.add(hz);grp.userData.hz=hz.material;
  const NC=[[1,.42,.68],[.45,.62,1],[.4,1,.88],[1,.6,.45]];
- const spr=(col,sc,op,x,y,z,tex)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp)};
+ const spr=(col,sc,op,x,y,z,tex)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp);return sp};
  if(g.kind!=='elliptical')for(let i=0;i<(g.kind==='irregular'?16:26);i++){let k=0;do starPos(g,r,o);while(o[3]<.25&&++k<20);spr(NC[(r()*4)|0],R*(.05+r()*.1),.05+r()*.06,o[0],o[1],o[2],cloudTex)}
- const csz=R*(g.kind==='sombrero'?.7:g.kind==='irregular'?.25:.32);spr(g.core,csz,.4,0,0,0,dotTex);
+ const csz=R*(g.kind==='sombrero'?.7:g.kind==='irregular'?.25:.32);grp.userData.core={sp:spr(g.core,csz,.4,0,0,0,dotTex),op:.4,sz:csz};
  // M87's jet, about 5,000 ly long (the galaxy is about 132,000 ly across)
  if(g.id==='m87'){const jg=new T.Group();jg.rotation.set(.9,0,-.6);grp.add(jg);const j=jet(jg,5000/(g.dia/(2*R)),6,[.5,.65,1],400,false);grp.userData.tick=(dt,t)=>j.tick(t)}
  if(g.kind==='sombrero'){const ring=new T.Mesh(new T.RingGeometry(R*.5,R*.8,96),new T.MeshBasicMaterial({color:0x0a0604,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;grp.add(ring)}

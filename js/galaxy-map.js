@@ -4,7 +4,8 @@
 import {$,ADD,T,V3,hash,isTouch,rng} from './core.js';
 import {starCol,starPos,visSys} from './catalog.js';
 import {PR,ren} from './renderer.js';
-import {dotTex} from './textures.js';
+import {cloudTex,dotTex} from './textures.js';
+import {thumbTex} from './credits.js';
 import {ship} from './ship.js';
 import {S} from './state.js';
 import {CLS,sysFact,sysType} from './systems.js';
@@ -52,7 +53,7 @@ const course=new T.Line(new T.BufferGeometry().setFromPoints([new V3(),new V3(0,
 const local=new T.Group();hs.add(local);const localMat=lineMat(CYAN,.22);for(let i=1;i<=3;i++)local.add(ringLine(i,96,0,localMat));
 
 // ===== Build the hologram for the current galaxy =====
-let built=null,sysGeo=null,proj=null,base=null,spin=null;
+let built=null,sysGeo=null,proj=null,base=null,spin=null,core=null;
 function build(){if(built===S.systems)return;built=S.systems;
  for(const c of [...root.children]){root.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  const g=S.cur,R=g.R,r=rng(hash(g.id)+21),o=[0,0,0,0];
@@ -60,7 +61,7 @@ function build(){if(built===S.systems)return;built=S.systems;
  const N=isTouch?7000:12000,p=new Float32Array(N*3),c=new Float32Array(N*3),z=new Float32Array(N);
  for(let i=0;i<N;i++){starPos(g,r,o);p.set([o[0],o[1],o[2]],i*3);const k=starCol(g,r,o[3]);c.set([k[0]*.6,k[1]*.6,k[2]*.6],i*3);z[i]=2.5+r()*2.5}
  root.add(new T.Points(geo(p,c,z,new Float32Array(N),new Float32Array(N).fill(1)),dustMat));
- const core=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...g.core).lerp(new T.Color(CYAN),.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));core.scale.set(R*.45,R*.45,1);root.add(core);
+ core=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...g.core).lerp(new T.Color(CYAN),.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));core.scale.set(R*.45,R*.45,1);root.add(core);
  // galactic plane grid: rings every fifth of the radius, spokes every 30 degrees
  const gm=lineMat(CYAN,.1);for(let i=1;i<=5;i++)root.add(ringLine(R*i*.2,128,0,gm));
  const sp=[];for(let i=0;i<12;i++){const a=i*Math.PI/6;sp.push(new V3(Math.cos(a)*R*.2,0,Math.sin(a)*R*.2),new V3(Math.cos(a)*R,0,Math.sin(a)*R))}root.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(sp),gm));
@@ -78,7 +79,29 @@ function build(){if(built===S.systems)return;built=S.systems;
  S.systems.forEach((s,i)=>{P.set([s.pos.x,s.pos.y,s.pos.z],i*3);const col=s.lm?s.lm.col:CLS[s.cls].c,dim=s.real&&!s.real[4].length?.6:1;C.set([col[0]*dim,col[1]*dim,col[2]*dim],i*3);
   Z[i]=s.lm?6:s.sol?6:s.real?(s.real[4].length?4.5:3):s.cls==='B'?5:4});
  sysGeo=geo(P,C,Z,M,O);const pts=new T.Points(sysGeo,sysMat);pts.renderOrder=2;root.add(pts);
+ // landmark icons: the photo for nebulae and clusters, a small holo drawing for black holes, pulsars and stars.
+ // They fade in once they'd be bigger than a dot on screen, so zooming in shows what each landmark is.
+ icons.length=0;S.systems.forEach(s=>{if(!s.lm)return;const L=s.lm,k=L.kind,img=L.img&&k!=='star';
+  const t=img?thumbTex(L.img):k==='bh'?bhTex:k==='pulsar'||k==='magnetar'?psrTex:k==='star'?dotTex:cloudTex;
+  const m=new T.SpriteMaterial({map:t,color:img||k==='bh'||k==='pulsar'||k==='magnetar'?0xffffff:new T.Color(...L.col),transparent:true,opacity:0,blending:ADD,depthWrite:false,depthTest:false});
+  const sp=new T.Sprite(m),w=img?(k==='cluster'?11:L.big?20:14):k==='bh'?(L.center?14:9):k==='star'?5:8;sp.position.copy(s.pos);sp.scale.set(w,w,1);sp.renderOrder=3;root.add(sp);icons.push({sp,s,w})});
  scr=new Float32Array(n*3);marks();filt();chipCounts()}
+const icons=[];
+// Holo drawings for landmarks that have no photo.
+const bhTex=ringTex(x=>{const g=x.createRadialGradient(64,64,10,64,64,62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.32,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(255,190,110,.95)');g.addColorStop(.55,'rgba(255,140,60,.35)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ x.save();x.translate(64,64);x.scale(1,.28);const d=x.createRadialGradient(0,0,20,0,0,62);d.addColorStop(0,'rgba(255,220,160,0)');d.addColorStop(.35,'rgba(255,220,160,1)');d.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=d;x.beginPath();x.arc(0,0,62,0,6.283);x.fill();x.restore();
+ x.fillStyle='#000';x.beginPath();x.arc(64,64,19,0,6.283);x.fill()});
+const psrTex=ringTex(x=>{const g=x.createRadialGradient(64,64,0,64,64,18);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(150,200,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ for(const s of [-1,1]){const b=x.createLinearGradient(64,64,64+s*20,64-s*62);b.addColorStop(0,'rgba(170,215,255,.9)');b.addColorStop(1,'rgba(170,215,255,0)');x.fillStyle=b;x.beginPath();x.moveTo(64,64);x.lineTo(64+s*30,64-s*62);x.lineTo(64+s*8,64-s*62);x.closePath();x.fill()}});
+// Planet preview around the selected real system when zoomed in: one ring per known planet (spacing by the square root
+// of the orbit, not to scale), the planet as a dot sized by its radius. Kept a fixed size on screen.
+const prev=new T.Group();prev.visible=false;hs.add(prev);let prevFor=null;
+const SOLP=[['Mercury',.39,0,.38,0,440],['Venus',.72,0,.95,0,737],['Earth',1,0,1,0,288],['Mars',1.52,0,.53,0,210],['Jupiter',5.2,0,11.2,0,165],['Saturn',9.58,0,9.4,0,134],['Uranus',19.2,0,4,0,76],['Neptune',30.1,0,3.9,0,72]];
+function buildPrev(s){prevFor=s;for(const c of [...prev.children]){prev.remove(c);if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose()}
+ const pl=s.sol?SOLP:s.real?s.real[4]:[];if(!pl.length)return;const am=Math.max(...pl.map((p,i)=>p[1]||(i+1)*.1)),rm=lineMat(CYAN,.35);
+ pl.forEach((p,i)=>{const a=p[1]||(i+1)*.1,r=.22+.78*Math.sqrt(a/am),ring=ringLine(r,64,0,rm);ring.renderOrder=4;prev.add(ring);
+  const T0=p[5]||300,col=T0>1000?[1,.55,.3]:T0>400?[1,.8,.5]:T0>200?[.55,.8,1]:[.7,.85,1],sz=.05+Math.min(.09,Math.sqrt(p[3]||1)*.02);
+  const d=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,blending:ADD,depthWrite:false,depthTest:false}));const an=hash(s.name+i)%628/100;d.position.set(Math.cos(an)*r,0,Math.sin(an)*r);d.scale.setScalar(sz);d.renderOrder=5;prev.add(d)})}
 function geo(p,c,z,m,on){const b=new T.BufferGeometry();b.setAttribute('position',new T.BufferAttribute(p,3));b.setAttribute('ac',new T.BufferAttribute(c,3));b.setAttribute('sz',new T.BufferAttribute(z,1));b.setAttribute('mk',new T.BufferAttribute(m,1));b.setAttribute('on',new T.BufferAttribute(on,1));return b}
 const vis=s=>visSys.has(S.cur.id+':'+s.i),hasPlanets=s=>s.sol||(s.real&&s.real[4].length>0);
 function marks(){const m=sysGeo.attributes.mk.array;S.systems.forEach((s,i)=>{m[i]=s.lm?3:vis(s)?2:hasPlanets(s)||!s.real?1:0});sysGeo.attributes.mk.needsUpdate=true}
@@ -114,7 +137,8 @@ function fitAll(){follow=false;goal.t.set(0,0,0);goal.d=S.cur.R*2.2;goal.on=true
 const wpp=()=>2*cv.d*Math.tan(hc.fov*Math.PI/360)/innerHeight; // world units per CSS pixel at the target
 function pan(dx,dy){const k=wpp();goal.on=false;follow=false;cv.t.x+=-Math.cos(cv.yaw)*dx*k-Math.sin(cv.yaw)*dy*k/Math.max(.35,Math.sin(cv.pitch));cv.t.z+=Math.sin(cv.yaw)*dx*k-Math.cos(cv.yaw)*dy*k/Math.max(.35,Math.sin(cv.pitch))}
 const ray=new T.Raycaster(),plane=new T.Plane(),hit=new V3();
-function zoomAt(f,sx,sy){if(follow||(goal.on&&sx==null)){goal.d=Math.max(minD(),Math.min(maxD(),goal.d*f));return}goal.on=false;const d0=cv.d;setD(cv.d*f);const k=cv.d/d0;if(sx==null){return}
+function zoomAt(f,sx,sy){if(sel&&!follow){goal.t.copy(sel.pos);goal.d=Math.max(minD(),Math.min(maxD(),(goal.on?goal.d:cv.d)*f));goal.on=true;return} // with a star selected, zoom in and out on it
+ if(follow||(goal.on&&sx==null)){goal.d=Math.max(minD(),Math.min(maxD(),goal.d*f));return}goal.on=false;const d0=cv.d;setD(cv.d*f);const k=cv.d/d0;if(sx==null){return}
  placeCam();ray.setFromCamera({x:sx/innerWidth*2-1,y:-sy/innerHeight*2+1},hc);plane.set(new V3(0,1,0),-cv.t.y);// zoom toward the point under the cursor on the look plane
  
  if(ray.ray.intersectPlane(plane,hit)&&hit.distanceTo(cv.t)<cv.d/k*4)cv.t.sub(hit).multiplyScalar(k).add(hit)}
@@ -168,8 +192,14 @@ function holoRender(dt){if(!built)return;time+=dt;openT=Math.min(1,openT+dt*2.2)
  const sc=ren.getDrawingBufferSize(new T.Vector2()).y/(2*Math.tan(hc.fov*Math.PI/360));for(const m of [dustMat,sysMat]){m.uniforms.uScale.value=sc;m.uniforms.uTime.value=time}
  if(proj)proj.material.uniforms.uTime.value=time;if(base)base.visible=cv.d>R*.6;if(spin)spin.rotation.y=time*.15;
  // markers
- const you=shipG();youM.position.copy(you);youM.quaternion.copy(ship.quaternion);youM.scale.setScalar(screenScale(youM,14));youGlow.visible=true;youGlow.position.copy(you);youGlow.scale.setScalar(screenScale(youGlow,30));
+ const you=shipG();youM.position.copy(you);youM.quaternion.copy(ship.quaternion);youM.scale.setScalar(screenScale(youM,14));youGlow.visible=true;youGlow.position.copy(you);youGlow.scale.setScalar(screenScale(youGlow,16));youGlow.material.opacity=.6;
  for(const [sp,s,px] of [[selS,sel,30],[hovS,hov!==sel?hov:null,24]]){sp.visible=!!s;if(s){sp.position.copy(s.pos);sp.scale.setScalar(screenScale(sp,px));sp.material.rotation=sp===selS?time*.6:0}}
+ const pxW=sc/PR;for(const ic of icons){const px=ic.w*pxW/Math.max(.001,ic.sp.position.distanceTo(hc.position)),on=passes(ic.s);ic.sp.visible=on&&px>9;ic.sp.material.opacity=on?Math.min(1,(px-9)/30,Math.max(0,(1100-px)/600))*.95*e:0}
+ // stars grow a little as you zoom in, so a neighborhood isn't all pinpricks
+ sysMat.uniforms.uMax.value=PR*(7.5+10*Math.min(1,Math.max(0,1-Math.log10(cv.d/(R*.0005))/2.5)));
+ // the core glow fades as you get into it, so the center doesn't wash out to grey
+ if(core){const dc=hc.position.length();core.material.opacity=.55*Math.min(1,Math.max(0,(dc/(R*.25)-.35)/.65))}
+ const showPrev=!!sel&&(sel.sol||(sel.real&&sel.real[4].length))&&cv.d<R*.012;if(showPrev&&prevFor!==sel)buildPrev(sel);prev.visible=showPrev;if(showPrev){prev.position.copy(sel.pos);prev.scale.setScalar(screenScale(prev,90))}
  const step=nice(cv.d*.22*S.lyU)/S.lyU;local.visible=cv.d<R*.7;planeY=local.visible?cv.t.y:0;local.position.set(cv.t.x,planeY,cv.t.z);local.scale.setScalar(step);
  setStalk(0,you);setStalk(1,sel&&sel.pos);setStalk(2,hov&&hov.pos);stalkGeo.attributes.position.needsUpdate=true;
  const tgt=sel||(S.lock&&S.lock.sys);course.visible=!!tgt&&!(S.mode==='system'&&S.curSys===tgt);
@@ -203,9 +233,9 @@ function overlay(step){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelR
  gc.addEventListener('pointermove',e=>{const p=ps.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse'){const c=near(e.clientX,e.clientY,14);hov=c.length?c[0][1]:null;gc.style.cursor=hov?'pointer':'grab'}return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(ps.size===1){if(panMode)pan(dx,dy);else{cv.yaw-=dx*.006;cv.pitch=Math.max(.06,Math.min(1.52,cv.pitch+dy*.005))}}
+  if(ps.size===1){if(panMode)pan(dx,dy);else{cv.yaw-=dx*.006;cv.pitch=Math.max(.22,Math.min(1.45,cv.pitch+dy*.005))}}
   else if(ps.size===2){const[a,b]=[...ps.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-   if(mid)pan(m.x-mid.x,m.y-mid.y);if(pinch&&d>0)zoomAt(pinch/d,m.x,m.y);pinch=d;mid=m;moved=99}});
+   if(mid&&!sel)pan(m.x-mid.x,m.y-mid.y);if(pinch&&d>0)zoomAt(pinch/d,m.x,m.y);pinch=d;mid=m;moved=99}});
  const up=e=>{if(!ps.has(e.pointerId))return;ps.delete(e.pointerId);if(ps.size<2){pinch=0;mid=null}
   if(e.type==='pointerup'&&moved<8&&ps.size===0){const now=performance.now(),dbl=now-lastTap<320;lastTap=dbl?0:now;tap(e.clientX,e.clientY,dbl)}};
  gc.addEventListener('pointerup',up);gc.addEventListener('pointercancel',up);gc.addEventListener('pointerleave',()=>{if(!ps.size)hov=null});
