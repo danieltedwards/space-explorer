@@ -75,6 +75,12 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - The volume is built in the perspective of the arrival point, so from there it matches the photo. Detail level depends on distance: far away the gas follows the photo exactly; up close, two or three scales of tileable 3D noise (a 64³ texture) fold, displace and self-shade it, and the photo's fine pixels are blurred out (explicit mip level) so you see billowy gas, not stretched pixels.
    - Emission plus absorption: the gas hides the Milky Way and stars behind it. Stars found in the photo are drawn as real points at their depth, and the gas is colored from a starless copy of the photo.
    - Performance: 80 steps on computers, 40 on phones, and the step count drops (down to 20 or 14) when frames get slow. Layers are never thinner than a step, so fewer steps make the gas a little softer instead of full of holes. Shells and the Crab arrive from further out (1.25 photo heights). Service worker `spx-v22`.
+10c. **Ship scale and star map clarity (Dec 2026, from Dan's phone videos):**
+   - The ship is smaller than the world: `SHIP_S` (0.35) in star systems and `SHIP_G` (0.5) times the local scale in the galaxy (`js/state.js`). The chase camera sits `CAM_BACK` (1.45x) further back and a little lower, so the ship takes less of the screen but stays visible. Autopilot stops a bit closer to planets and suns so they loom.
+   - The galaxy core glow sprite fades as you fly into it (it washed the view to flat beige); the star map's core glow does the same.
+   - Star map: landmarks show their photo or a small holo drawing (black hole, pulsar, star) once zoomed in; system dots grow a little when zoomed; a selected real system shows its planets as rings when close; zoom centers on the selected star; the view can't tip edge-on; the You glow is smaller.
+   - Phones: the info card folds to its title after 6 s (tap to open); the action button sits lower.
+   - Service worker `spx-v24`.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
