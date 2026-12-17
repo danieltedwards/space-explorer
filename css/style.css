@@ -149,3 +149,10 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .gopen #scanB,.gopen #scanT{visibility:hidden}
 .touch #pdata{font-size:11px;gap:0 8px;margin-top:4px}.touch #pcard{max-height:calc(100vh - 96px);overflow:auto}
 .touch #pdata dt:nth-of-type(n+5):not(.sc),.touch #pdata dd:nth-of-type(n+5):not(.sc){display:none}
+/* Guided tour (js/tour.js): a button under the top bar, or a progress bar with Next / End while the tour runs */
+#tourUI{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(66px,calc(env(safe-area-inset-top) + 58px));z-index:4;display:none}
+#tourB{border-color:var(--hud);color:var(--hud);min-height:36px;padding:0 14px}
+#tourBar{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--hud);border-radius:10px;padding:4px 4px 4px 12px;font-size:13px;color:var(--hud)}
+#tourBar button{min-height:32px;padding:0 12px;font-size:13px}
+.touch #tourUI{top:max(52px,calc(env(safe-area-inset-top) + 46px))}.touch #tourB,.touch #tourBar button{min-height:32px;font-size:12px}
+.gopen #tourUI{visibility:hidden}
