@@ -40,6 +40,7 @@ import {keyLabel} from './keybinds.js';
 import {credit} from './credits.js';
 import {solTick} from './solar.js';
 import {densityK} from './galaxy.js';
+import {kpcUnits,region} from './milkyway.js';
 
 if(isTouch){document.body.classList.add('touch');$('ctlD').style.display='none';$('ctlT').style.display=''}
 // ===== Loop =====
@@ -72,6 +73,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // the core glow is a camera-facing sprite; fade it as you fly into it so the center doesn't turn into a flat haze
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.core){const c=S.galRoot.userData.core,dc=cam.position.length();c.sp.material.opacity=c.op*Math.min(1,Math.max(0,(dc/(c.sz*.5)-.5)/.8))}
  if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.hz){const R=S.cur.R,dc=Math.hypot(ship.position.x,ship.position.z),h=Math.abs(ship.position.y);S.galRoot.userData.hz.opacity=.05+.25*Math.min(1,Math.max(0,(dc-R*.9)/(R*.8)))+.2*Math.min(1,Math.max(0,(h-R*.12)/(R*.5)))}
+ // Milky Way light and dust: seen from inside the disk the whole edge-on column of light adds up, so it is dimmed there
+ if(S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.mwc){const m=S.galRoot.userData.mwc,c=cam.position,out=Math.min(1,Math.max(Math.abs(c.y)/(m.kpc*2.5),(Math.hypot(c.x,c.z)/m.kpc-14)/6,0));
+  m.glow.uniforms.uGain.value=.42+.58*out;m.dust.uniforms.uGain.value=.26+.06*out}
  // local scale: ship, camera distance, near plane and system-star sizes follow S.gk (densityK in galaxy.js), eased in log space
  if(S.mode==='galaxy'){S.gk=Math.exp(Math.log(S.gk)+(Math.log(S.gkT)-Math.log(S.gk))*(1-Math.exp(-dt*1.5)));const sm=S.galRoot&&S.galRoot.userData.sysMat;if(sm)sm.uniforms.uK.value=S.gk}
  const vk=S.mode==='galaxy'?S.gk*SHIP_G:SHIP_S;ship.scale.setScalar(vk);const nr=.04*vk;if(Math.abs(cam.near-nr)>nr*.02){cam.near=nr;cam.updateProjectionMatrix()}
@@ -100,7 +104,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(S.nearBody)card(S.nearBody.name,S.nearBody.type,S.nearBody.fact);else if(S.mode==='galaxy'&&S.nearSys)card(S.nearSys.name,sysType(S.nearSys)+(visSys.has(S.cur.id+':'+S.nearSys.i)?' · visited':''),sysFact(S.nearSys),S.nearSys.lm&&S.nearSys.lm.img);
   else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact,S.curSys.lm.img);else pc.style.display='none';
   const w=$('warn');if(S.mode==='galaxy'&&ship.position.length()>S.cur.R*1.8){w.style.display='block';w.textContent='Leaving the galaxy. Open the map to jump to another one.'}else w.style.display='none';
-  if(frame%15===0)assignLabels();}
+  if(frame%15===0){assignLabels();
+   // where you are in the Milky Way: arm, bar or bulge, and the distance from the center
+   if(S.mode==='galaxy'&&S.cur.id==='mw'&&!S.trans){const t=region(ship.position,kpcUnits(S.cur))+' · '+(Math.round(Math.hypot(ship.position.x,ship.position.z)*S.lyU/100)*100).toLocaleString()+' ly from the center';if($('gsub').textContent!==t)$('gsub').textContent=t}}}
  const W=innerWidth,H=innerHeight,hudTop=$('hudTR').getBoundingClientRect().bottom+6;
  // Labels in priority order (target first, then nearest); one that would overlap a label already placed is hidden.
  // The systems whose labels show get a ring (hl); no other system does, so rings never pile up.
