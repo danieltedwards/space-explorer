@@ -32,3 +32,7 @@ Star and planet data: real stars near the Sun come from the [HYG database](https
 Sol's small bodies: positions of 18,172 asteroids, Trojans, centaurs and Kuiper belt objects, the dwarf planets and comets Halley and Swift-Tuttle on about 1 January 2000 come from NASA JPL's Small-Body Database and HORIZONS system (public domain), as gathered for Eleanor Lutz's [Atlas of Space](https://github.com/eleanorlutz/asteroids_atlas_of_space). Orbits for the Leonids' and Geminids' parents (55P/Tempel-Tuttle, 3200 Phaethon) are JPL Small-Body Database elements.
 
 Other sources: Earth climate map from [Natural Earth](https://www.naturalearthdata.com/) (public domain); [three.js](https://threejs.org/) r128 (MIT). Positions and distances are rounded published figures.
+
+## Earth
+
+Earth's surface (`assets/earth-day.jpg`) is NASA's Blue Marble, and its city lights and water mask (`assets/earth-mask.png`) come from NASA's Black Marble; both are public domain ([NASA Earth Observatory](https://earthobservatory.nasa.gov/features/BlueMarble)). The equirectangular copies used come from the `three-globe` npm package (MIT) and were resized by `tools/bake-earth-textures.py`.

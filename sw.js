@@ -1,4 +1,4 @@
-const C='spx-v24';
+const C='spx-v26';
 const ASSETS=[
  './',
  './index.html',
@@ -32,7 +32,8 @@ const ASSETS=[
  './js/universe-map.js',
  './js/world.js',
  './manifest.webmanifest',
- './assets/earth-map.png',
+ './assets/earth-day.jpg',
+ './assets/earth-mask.png',
 // Real space photos (assets/space/) and Sol's asteroid data (assets/data/) aren't precached: each is cached the first time the game loads it.
  './icon-192.png',
  './icon-512.png'];

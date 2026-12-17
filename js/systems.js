@@ -1,10 +1,13 @@
 // Star systems: star classes, names, Milky Way landmarks, the real solar system and generated planets.
 import {ADD,T,V3,gauss,rng} from './core.js';
-const earthMap=()=>earthMap.t||(earthMap.t=new T.TextureLoader().load('assets/earth-map.png',t=>{t.anisotropy=4}));
 import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
 import {atmMat,cloudMat,outlineMat,planetMat,ringMat,sunMat} from './shaders.js';
 import {S} from './state.js';
+// Earth's real surface: NASA Blue Marble colors plus a water / city-lights mask (tools/bake-earth-textures.py).
+// Loaded at startup so they're ready long before you reach Earth.
+const texL=new T.TextureLoader(),earthTex=f=>texL.load(f,t=>{t.anisotropy=4},undefined,()=>console.warn('Earth texture failed to load: '+f));
+const EARTH={map:earthTex('assets/earth-day.jpg'),mask:earthTex('assets/earth-mask.png')};
 import {addSol,solAngle} from './solar.js';
 import {buildBH,buildPulsar,neutronStar} from './exotic.js';
 import {nebula3D} from './nebula3d.js';
@@ -139,7 +142,8 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
  const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):s.real?realPlanets(s,sunR):genPlanets(s);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
-  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,map:earthMap()}:d));tg.add(body);
+  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,...EARTH}:d));tg.add(body);
+  if(d.earth)body.rotation.y=Math.PI-d.ang; // noon over Greenwich on 1 Jan 2000: Africa and Europe face the Sun
   body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
   if(d.clouds){const cm=new T.Mesh(new T.SphereGeometry(d.r*1.02,64,48),cloudMat(d.seed));tg.add(cm);body.userData.clouds=cm}
   if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.045,48,32),atmMat(d.atm,d.type===2?.5:1.1)))}
@@ -156,6 +160,8 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
   list.push({name:nm,type:ci.n+(sp?' ('+sp+')':''),fact:'A companion star in the '+s.name+' system.',obj:m,r:rr,sun:true})});
  if(!defs.length){const st=new V3(sunR*2.4,sunR*.6,sunR*4.2);S.sysEdge=Math.max(sunR*10,list.length>1?list[list.length-1].obj.position.length()*1.3:0);return{grp,list,start:st,look:new V3()}}
  const first=s.sol?defs[2]:(defs.find(d=>d.orbit>200)||defs[0]),fp=new V3(Math.cos(first.ang)*first.orbit,0,Math.sin(first.ang)*first.orbit),out=fp.clone().normalize();
- const start=fp.clone().add(out.multiplyScalar(first.r*3+14)).add(new V3(first.r*1.5+6,first.r*.6+3,0));
+ // Start on the planet's sunlit side, at a three-quarter angle, so you see its day face (Earth's night side is the Pacific).
+ const side=new V3(-out.z,0,out.x),view=out.clone().multiplyScalar(-.75).addScaledVector(side,.66).normalize();
+ const start=fp.clone().addScaledVector(view,first.r*3.4+14).add(new V3(0,first.r*.6+3,0));
  S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol)S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);return{grp,list,start,look:fp}}
 export {CLS,LM,buildSystem,genName,specInfo,sysFact,sysType};
