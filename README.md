@@ -48,7 +48,7 @@ It opens full screen in landscape, with no browser bars, and works offline after
 - `js/nebula3d.js`: the older sprite version of fly-through nebulae (fallback). Each nebula photo shows as the real picture from far away and turns into a 3D cloud of gas and stars built from that photo as you get close, so you can fly around and through it (one shared system for every nebula)
 - `js/exotic.js`: black holes (ray-traced light bending, accretion disks, jets, companion stars), pulsars and magnetars
 - `assets/space/`: real photos from ESA/Webb, ESA/Hubble and ESO (CC BY 4.0, see `CREDITS.md`): the Milky Way panorama (`milkyway-2k.jpg` for phones, `-4k` for computers), nebula photos and 256 px thumbnails, baked by `tools/bake-space-images.py`
-- `assets/earth-map.png`: Earth's land, deserts, ice and shallow seas (512x256), baked from Natural Earth coastlines (public domain) by `tools/bake-earth-map.js`
+- `assets/earth-day.jpg`, `assets/earth-mask.png`: Earth's real surface from NASA's Blue Marble, plus a water and city-lights mask from Black Marble (public domain), baked by `tools/bake-earth-textures.py`
 - `sw.js`: offline cache (service worker)
 - `manifest.webmanifest`, `icon-*.png`: app install info
 - `HANDOFF.md`: design notes, priorities and next steps

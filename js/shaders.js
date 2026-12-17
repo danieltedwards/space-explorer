@@ -16,9 +16,10 @@ const TERRA=`vec3 terra(vec3 deep,vec3 shal,vec3 green,float land,float dry,floa
  vec3 g=mix(green*.8,green*1.12+vec3(.03,.02,0.),v);g=mix(g*vec3(.75,.95,.8),g,smoothstep(.2,.45,lat));g=mix(g,vec3(.36,.34,.27),smoothstep(.84,.94,lat+(v-.5)*.12));
  vec3 ds=mix(vec3(.74,.62,.45),vec3(.6,.46,.3),v);vec3 lc=mix(g,ds,smoothstep(.15,.75,dry+(v-.5)*.5));lc=mix(lc,vec3(.93,.95,1.),smoothstep(.3,.6,ice));
  vec3 c=mix(sea,lc,land);return mix(c,vec3(.86,.9,.95),smoothstep(.955,.975,lat+(v-.5)*.03)*(1.-land));}`;
-// Shared lighting stays below the bloom threshold, so only suns and lava glow. d.map: baked RGBA climate map (R land, G dry, B ice, A shelf).
-function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.map?5:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot?1:0},uCap:{value:d.cap||0},uFreq:{value:d.bandFreq||1},uTurb:{value:d.turb??1},uMap:{value:d.map||null}},vertexShader:VS,fragmentShader:`
-uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot,uCap,uFreq,uTurb;uniform sampler2D uMap;varying vec3 vP,vWN,vWP;varying vec2 vUv;${NOISE}${TERRA}
+// Shared lighting stays below the bloom threshold, so only suns and lava glow. d.map: Earth's real day photo (NASA Blue Marble);
+// d.mask: R water (ocean glint), G city lights (NASA Black Marble).
+function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.map?5:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot?1:0},uCap:{value:d.cap||0},uFreq:{value:d.bandFreq||1},uTurb:{value:d.turb??1},uMap:{value:d.map||null},uMask:{value:d.mask||null}},vertexShader:VS,fragmentShader:`
+uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot,uCap,uFreq,uTurb;uniform sampler2D uMap,uMask;varying vec3 vP,vWN,vWP;varying vec2 vUv;${NOISE}${TERRA}
 void main(){vec3 col;float emis=0.,wet=0.,city=0.;
  if(uType<.5){float h=fbm(vP*2.2+uSeed),d=fbm(vP*7.+uSeed*2.);col=mix(uC2,uC1,smoothstep(.3,.65,h));col=mix(col,uC3,smoothstep(.55,.75,d)*.6);
   float cn=n3(vP*9.+uSeed);col*=1.-.2*smoothstep(.6,.7,cn)+.12*smoothstep(.54,.6,cn)*(1.-smoothstep(.6,.66,cn));col=mix(col,vec3(.93,.92,.9),smoothstep(.88,.93,abs(vP.y)+(h-.5)*.12)*uCap);}
@@ -30,11 +31,11 @@ void main(){vec3 col;float emis=0.,wet=0.,city=0.;
   if(uSpot>.5){vec2 sp=vec2(atan(vP.z,vP.x)-1.,(vP.y+.35)*2.6);float e=length(sp*vec2(1.,1.6));col=mix(col,vec3(.98,.9,.82),smoothstep(.3,.22,e)*.6);col=mix(col,vec3(.72,.33,.2),smoothstep(.22,.13,e));}}
  else if(uType<3.5){float h=fbm(vP*2.6+uSeed);col=mix(uC2,uC1,smoothstep(.35,.6,h));col=mix(col,uC3,smoothstep(.6,.72,fbm(vP*6.+uSeed))*.7);float ln=1.-abs(n3(vP*5.+uSeed)*2.-1.);col=mix(col,uC2*.85,smoothstep(.965,.995,ln)*.5);}
  else if(uType<4.5){float h=fbm(vP*3.+uSeed),rd=1.-abs(n3(vP*6.+uSeed)*2.-1.);col=mix(uC1,uC3,h*.6);emis=smoothstep(.86,.97,rd)+smoothstep(.75,.9,rd)*.25;}
- else{vec4 m=texture2D(uMap,vUv);float v=fbm(vP*14.),land=smoothstep(.4,.6,m.r+(fbm(vP*24.)-.5)*.5);
-  col=terra(vec3(.02,.07,.22),vec3(.05,.26,.4),vec3(.16,.32,.12),land,m.g,m.b,m.a,v);wet=1.-land;city=land*(1.-m.g)*(1.-m.b)*smoothstep(.7,.95,n3(vP*40.)*n3(vP*110.)*2.);}
+ else{vec3 m=texture2D(uMask,vUv).rgb;col=texture2D(uMap,vUv).rgb;col=pow(col,vec3(.9))*1.12;wet=m.r;city=m.g;}
  ${LIGHT}
  vec3 R=reflect(-L,N);float spec=pow(max(dot(R,V),0.),36.)*wet*.4*smoothstep(0.,.3,ndl);
- vec3 c=col*(.05+dif*.92)+uAtm*fr*(.06+.4*smoothstep(-.2,.4,ndl))+vec3(1.,.95,.85)*spec;c+=uC2*emis*1.7;c+=vec3(1.,.72,.38)*city*.55*smoothstep(.02,-.2,ndl);
+ vec3 c=col*(.05+dif*.92)+uAtm*fr*(.06+.4*smoothstep(-.2,.4,ndl))+vec3(1.,.95,.85)*spec;c+=uC2*emis*1.7;c+=vec3(1.,.72,.38)*city*.6*smoothstep(.02,-.2,ndl);
+ if(uType>4.5){float nt=smoothstep(.05,-.25,ndl);c+=col*vec3(.55,.65,1.)*.16*nt+vec3(1.,.78,.45)*city*.55*nt;} // Earth's night side: moonlit land and city lights stay readable
  gl_FragColor=vec4(c,1.);}`})}
 const cloudMat=seed=>new T.ShaderMaterial({uniforms:{uSun:sunU(),uSeed:{value:seed%53}},vertexShader:VS,transparent:true,depthWrite:false,fragmentShader:`uniform vec3 uSun;uniform float uSeed;varying vec3 vP,vWN,vWP;${NOISE}
 void main(){vec3 q=vP*vec3(2.2,4.2,2.2)+uSeed;q.x+=fbm(q*1.3)*1.2;float a=smoothstep(.52,.74,fbm(q))*(.55+.45*smoothstep(.1,.5,abs(vP.y)));${LIGHT}gl_FragColor=vec4(vec3(.86,.88,.9)*(.03+dif*.97),a*.8);}`});

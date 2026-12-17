@@ -88,6 +88,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - HUD subtitle in the Milky Way: which arm or region you're in and the distance from the center (`region()`). Star map: the same glow and dust, a faint trace and name along each arm, "You are in: ..." in the header, Whole galaxy opens more face-on.
    - Generated systems moved with the new shape, so the visited marks of generated systems (keys `mw:i`) now point at different stars; real stars and landmarks keep theirs.
    - Service worker `spx-v25`.
+10f. **Real Earth (Dec 2026):** Earth is NASA's Blue Marble photo (`assets/earth-day.jpg`, 2048x1024) with a mask (`assets/earth-mask.png`: R water for ocean glint, G city lights from Black Marble), both public domain, baked by `tools/bake-earth-textures.py`; the old Natural Earth climate map is gone. Earth starts turned to noon over Greenwich (1 Jan 2000, like the rest of Sol). Its night side shows faint moonlit land and city lights. Entering any system now puts you on the first planet's sunlit side at a three-quarter angle; before, you arrived facing Earth's night side, which is the Pacific, so it looked like a dark ball of water. Service worker `spx-v26` (v25 went to the Milky Way shape work).
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
