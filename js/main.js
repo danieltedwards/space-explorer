@@ -22,6 +22,7 @@ import './keybinds.js';
 import './settings.js';
 import './credits.js';
 import './scan.js';
+import './tour.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';

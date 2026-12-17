@@ -1,4 +1,4 @@
-const C='spx-v28';
+const C='spx-v30';
 const ASSETS=[
  './',
  './index.html',
@@ -21,6 +21,7 @@ const ASSETS=[
  './js/renderer.js',
  './js/scan.js',
  './js/scan-data.js',
+ './js/tour.js',
  './js/settings.js',
  './js/shaders.js',
  './js/sol-data.js',

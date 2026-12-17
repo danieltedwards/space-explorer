@@ -15,6 +15,7 @@ const ACTIONS=[
  ['stop','Full stop',['Space',null]],
  ['lock','Lock on / autopilot',['KeyL',null]],
  ['scan','Scan nearby body',['KeyC',null]],
+ ['tour','Guided tour / next stop',['KeyT',null]],
  ['enter','Enter system',['KeyE',null]],
  ['leave','Leave system',['KeyX',null]],
  ['gmap','Star map',['KeyM',null]],
