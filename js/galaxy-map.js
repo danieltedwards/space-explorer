@@ -14,6 +14,7 @@ import {setLock} from './labels.js';
 import {setSteer} from './input.js';
 import {toggleMap} from './universe-map.js';
 import {face} from './flight.js';
+import {armLines,kpcUnits,mwClouds,region} from './milkyway.js';
 
 // ===== Scene =====
 const hs=new T.Scene();hs.background=new T.Color(0x01040a);
@@ -53,7 +54,7 @@ const course=new T.Line(new T.BufferGeometry().setFromPoints([new V3(),new V3(0,
 const local=new T.Group();hs.add(local);const localMat=lineMat(CYAN,.22);for(let i=1;i<=3;i++)local.add(ringLine(i,96,0,localMat));
 
 // ===== Build the hologram for the current galaxy =====
-let built=null,sysGeo=null,proj=null,base=null,spin=null,core=null;
+let built=null,sysGeo=null,proj=null,base=null,spin=null,core=null,clouds=null,arms=[];
 function build(){if(built===S.systems)return;built=S.systems;
  for(const c of [...root.children]){root.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  const g=S.cur,R=g.R,r=rng(hash(g.id)+21),o=[0,0,0,0];
@@ -61,7 +62,12 @@ function build(){if(built===S.systems)return;built=S.systems;
  const N=isTouch?7000:12000,p=new Float32Array(N*3),c=new Float32Array(N*3),z=new Float32Array(N);
  for(let i=0;i<N;i++){starPos(g,r,o);p.set([o[0],o[1],o[2]],i*3);const k=starCol(g,r,o[3]);c.set([k[0]*.6,k[1]*.6,k[2]*.6],i*3);z[i]=2.5+r()*2.5}
  root.add(new T.Points(geo(p,c,z,new Float32Array(N),new Float32Array(N).fill(1)),dustMat));
- core=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...g.core).lerp(new T.Color(CYAN),.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));core.scale.set(R*.45,R*.45,1);root.add(core);
+ core=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...g.core).lerp(new T.Color(CYAN),.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));const cs=g.id==='mw'?R*.14:R*.45;core.scale.set(cs,cs,1);root.add(core);
+ // Milky Way: the same glow and dust as the flight view (its real arms, bar and lanes), plus a faint trace and a name
+ // along each arm's center line (Reid et al. 2019 fits; see milkyway.js).
+ clouds=null;arms=[];if(g.id==='mw'){const kpc=kpcUnits(g),c=mwClouds(rng(hash('mwc')),kpc,isTouch?2200:4500,isTouch?1200:2600,innerHeight*PR*.3);c.glow.renderOrder=c.dust.renderOrder=0;root.add(c.glow,c.dust);clouds=[c.glow.material,c.dust.material];
+  c.glow.material.uniforms.uGain.value=.8;c.dust.material.uniforms.uGain.value=.3;
+  const am=lineMat(CYAN,.13);for(const L of armLines(kpc)){root.add(new T.Line(new T.BufferGeometry().setFromPoints(L.pts),am));for(const p of L.labs)arms.push({p,name:L.a.name})}}
  // galactic plane grid: rings every fifth of the radius, spokes every 30 degrees
  const gm=lineMat(CYAN,.1);for(let i=1;i<=5;i++)root.add(ringLine(R*i*.2,128,0,gm));
  const sp=[];for(let i=0;i<12;i++){const a=i*Math.PI/6;sp.push(new V3(Math.cos(a)*R*.2,0,Math.sin(a)*R*.2),new V3(Math.cos(a)*R,0,Math.sin(a)*R))}root.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(sp),gm));
@@ -133,7 +139,7 @@ function setD(d){cv.d=Math.max(minD(),Math.min(maxD(),d))}
 function placeCam(){const cp=Math.cos(cv.pitch);hc.position.set(cv.t.x+cp*Math.sin(cv.yaw)*cv.d,cv.t.y+Math.sin(cv.pitch)*cv.d,cv.t.z+cp*Math.cos(cv.yaw)*cv.d);hc.lookAt(cv.t);
  hc.near=cv.d*.01;hc.far=cv.d*12+S.cur.R*8;hc.updateProjectionMatrix()}
 function focus(s,d){follow=false;goal.t.copy(s?s.pos:shipG());goal.d=d||Math.min(cv.d,s&&(s.real||s.sol)?Math.max(minD()*8,6):S.cur.R*.08);goal.on=true}
-function fitAll(){follow=false;goal.t.set(0,0,0);goal.d=S.cur.R*2.2;goal.on=true;cv.pitch=Math.max(cv.pitch,.7)}
+function fitAll(){follow=false;goal.t.set(0,0,0);goal.d=S.cur.R*2.2;goal.on=true;cv.pitch=Math.max(cv.pitch,S.cur.id==='mw'?1.05:.7)} // the Milky Way opens more face-on, so its arms read
 const wpp=()=>2*cv.d*Math.tan(hc.fov*Math.PI/360)/innerHeight; // world units per CSS pixel at the target
 function pan(dx,dy){const k=wpp();goal.on=false;follow=false;cv.t.x+=-Math.cos(cv.yaw)*dx*k-Math.sin(cv.yaw)*dy*k/Math.max(.35,Math.sin(cv.pitch));cv.t.z+=Math.sin(cv.yaw)*dx*k-Math.cos(cv.yaw)*dy*k/Math.max(.35,Math.sin(cv.pitch))}
 const ray=new T.Raycaster(),plane=new T.Plane(),hit=new V3();
@@ -173,7 +179,7 @@ $('gWarp').addEventListener('click',warp);$('gGo').addEventListener('click',setC
 let openT=1;
 function toggleG(){if(S.trans)return;S.gOpen=!S.gOpen;$('gmap').classList.toggle('open',S.gOpen);document.body.classList.toggle('gopen',S.gOpen);hidePick();
  if(!S.gOpen){q.blur();return}
- setSteer(false);build();marks();chipCounts();$('gmt').textContent=S.cur.name;openT=0;
+ setSteer(false);build();marks();chipCounts();$('gmt').textContent=S.cur.name;$('gwhere').textContent=S.cur.id==='mw'?'You are in: '+region(shipG(),kpcUnits(S.cur)):'';openT=0;
  const first=!cv.inited;if(first||cv.gal!==S.cur.id){cv.inited=true;cv.gal=S.cur.id;cv.t.copy(shipG());cv.d=S.cur.R*(S.cur.id==='mw'?.22:.5);cv.yaw=.6;cv.pitch=.75;goal.on=false;follow=false}
  if(!sel&&!(S.lock&&S.lock.sys))followYou(cv.d);
  hov=null;select(S.lock&&S.lock.sys||(sel&&S.systems.includes(sel)?sel:null))}
@@ -189,7 +195,7 @@ function holoRender(dt){if(!built)return;time+=dt;openT=Math.min(1,openT+dt*2.2)
  if(goal.on){const k=1-Math.exp(-dt*5);cv.t.lerp(goal.t,k);cv.d=Math.exp(Math.log(cv.d)+(Math.log(goal.d)-Math.log(cv.d))*k);if(cv.t.distanceTo(goal.t)<cv.d*.002&&Math.abs(cv.d/goal.d-1)<.01)goal.on=false}
  hc.aspect=innerWidth/innerHeight;placeCam();const R=S.cur.R;
  const e=1-Math.pow(1-openT,3);root.scale.set(1,.02+.98*e,1);dustMat.uniforms.uFade.value=sysMat.uniforms.uFade.value=e*(openT<1?.75+.25*Math.random():1);
- const sc=ren.getDrawingBufferSize(new T.Vector2()).y/(2*Math.tan(hc.fov*Math.PI/360));for(const m of [dustMat,sysMat]){m.uniforms.uScale.value=sc;m.uniforms.uTime.value=time}
+ const sc=ren.getDrawingBufferSize(new T.Vector2()).y/(2*Math.tan(hc.fov*Math.PI/360));for(const m of [dustMat,sysMat]){m.uniforms.uScale.value=sc;m.uniforms.uTime.value=time}if(clouds)for(const m of clouds)m.uniforms.uScale.value=sc;
  if(proj)proj.material.uniforms.uTime.value=time;if(base)base.visible=cv.d>R*.6;if(spin)spin.rotation.y=time*.15;
  // markers
  const you=shipG();youM.position.copy(you);youM.quaternion.copy(ship.quaternion);youM.scale.setScalar(screenScale(youM,14));youGlow.visible=true;youGlow.position.copy(you);youGlow.scale.setScalar(screenScale(youGlow,16));youGlow.material.opacity=.6;
@@ -219,7 +225,11 @@ function overlay(step){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelR
  if(sel)put(sel,'700 13px "Exo 2",sans-serif','#ffb347',1);if(hov&&hov!==sel)put(hov,'500 12px "Exo 2",sans-serif','#d8f7ff',1);
  const ord=[];S.systems.forEach((s,i)=>{if(!passes(s)||scr[i*3+2]>1)return;const pri=s.sol?0:s.lm?1:2;if(pri===2&&!zoomed)return;ord.push([pri,pri<2?0:s.pos.distanceToSquared(cv.t)/(hasPlanets(s)||!s.real?1:4),s])});
  ord.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let n=0;
- for(const [pri,,s] of ord){if(pri===2&&++n>45)break;if(s.sol)put(s,'500 12px "Exo 2",sans-serif','#fff2b0',1);else if(s.lm){const c=s.lm.col;put(s,'500 12px "Exo 2",sans-serif',`rgb(${200+55*c[0]|0},${190+65*c[1]|0},${200+55*c[2]|0})`,1)}else put(s,'11px "Exo 2",sans-serif','rgba(200,240,255,.7)',0)}
+ // arm names go in after Sol and the landmarks, ahead of plain star names
+ const armNames=()=>{if(cv.d<R*.12)return;x.font='italic 500 13px "Exo 2",sans-serif';for(const A of arms){pv.copy(A.p).project(hc);if(pv.z>1)continue;const px=(pv.x*.5+.5)*W,py=(-pv.y*.5+.5)*H,tw=x.measureText(A.name).width,b=[px-tw/2-4,py-10,px+tw/2+4,py+6];
+  if(px<0||py<0||px>W||py>H||boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;boxes.push(b);x.textAlign='center';x.lineWidth=3;x.strokeStyle='rgba(1,4,10,.85)';x.strokeText(A.name,px,py+4);x.fillStyle='rgba(150,225,255,.78)';x.fillText(A.name,px,py+4);x.textAlign='left'}};let armsDone=false;
+ for(const [pri,,s] of ord){if(pri===2&&!armsDone){armsDone=true;armNames()}if(pri===2&&++n>45)break;if(s.sol)put(s,'500 12px "Exo 2",sans-serif','#fff2b0',1);else if(s.lm){const c=s.lm.col;put(s,'500 12px "Exo 2",sans-serif',`rgb(${200+55*c[0]|0},${190+65*c[1]|0},${200+55*c[2]|0})`,1)}else put(s,'11px "Exo 2",sans-serif','rgba(200,240,255,.7)',0)}
+ if(!armsDone)armNames();
  // scale: the local rings' step, or a bar when zoomed out
  x.textAlign='right';x.font='12px "Exo 2",sans-serif';x.fillStyle='rgba(127,227,255,.85)';const sy=H-14;
  const lyStep=Math.round(step*S.lyU),barPx=step/wpp();x.strokeStyle='rgba(127,227,255,.7)';x.lineWidth=1.5;x.beginPath();x.moveTo(W-70-barPx,sy);x.lineTo(W-70,sy);x.stroke();

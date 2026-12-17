@@ -1,5 +1,6 @@
 // Galaxy catalog (real galaxies, rounded published figures), saved progress, and galaxy star shapes.
 import {gauss,hash,load,rng} from './core.js';
+import {kpcUnits,mwStar} from './milkyway.js';
 
 // ===== Catalog: real galaxies, rounded published figures =====
 // l,b: galactic longitude and latitude in degrees (where the galaxy sits in our sky); img: real photo key in credits.js.
@@ -22,6 +23,7 @@ function initClumps(g){const r=rng(hash(g.id)+3),R=g.R;g._cl=[];
  if(g.id==='lmc'){for(let i=0;i<5;i++)g._cl.push([(i-2)*R*.17,0,(i-2)*R*.05,R*.13]);g._cl.push([R*.38,0,-R*.22,R*.1])}
  for(let i=0;i<6;i++)g._cl.push([(r()*2-1)*R*.6,(r()*2-1)*R*.06,(r()*2-1)*R*.5,R*(.12+r()*.22)])}
 function starPos(g,r,o){const R=g.R,k=g.kind;
+ if(g.id==='mw')return mwStar(r,o,g.kpc||(g.kpc=kpcUnits(g)));
  if(k==='irregular'){if(!g._cl)initClumps(g);const c=g._cl[(r()*g._cl.length)|0];o[0]=c[0]+gauss(r)*c[3];o[1]=c[1]+gauss(r)*c[3]*.3;o[2]=c[2]+gauss(r)*c[3];o[3]=Math.min(1,.3+Math.hypot(o[0],o[2])/R);return}
  if(g.id==='m51'&&r()<.09){o[0]=R*1.15+gauss(r)*R*.09;o[1]=R*.05+gauss(r)*R*.06;o[2]=R*.35+gauss(r)*R*.09;o[3]=.15;return}
  if(k==='elliptical'){const rr=R*Math.min(1,.07*Math.pow(-Math.log(1-r()*.999),1.9)),u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u);o[0]=rr*q*Math.cos(a);o[1]=rr*u*.8;o[2]=rr*q*Math.sin(a);o[3]=Math.min(1,rr/R*1.4);return}
