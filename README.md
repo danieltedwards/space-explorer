@@ -34,6 +34,7 @@ It opens full screen in landscape, with no browser bars, and works offline after
   - `catalog.js`: the real galaxies, saved progress, galaxy star shapes
   - `renderer.js`, `shaders.js`, `textures.js`: scene, bloom, lights, GLSL materials, canvas textures
   - `sky.js`, `galaxy.js`, `systems.js`: background sky, the miniature galaxy, star systems and landmarks
+  - `milkyway.js`: the Milky Way's real shape (spiral arms from Reid et al. 2019, long bar, boxy bulge, dust lanes), its glow and dust sprites, and `region()` (which arm you're in)
   - `ship.js`, `streaks.js`, `audio.js`: the ship, hyperspace streaks, sound
   - `world.js`: entering and leaving galaxies and systems
   - `flight.js`, `input.js`, `labels.js`: flight and autopilot, controls and HUD buttons, flight labels

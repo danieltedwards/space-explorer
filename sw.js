@@ -14,6 +14,7 @@ const ASSETS=[
  './js/keybinds.js',
  './js/labels.js',
  './js/main.js',
+ './js/milkyway.js',
  './js/near-stars.js',
  './js/nebula3d.js',
  './js/nebula-vol.js',
