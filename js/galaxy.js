@@ -4,9 +4,8 @@ import {starCol,starPos,visSys} from './catalog.js';
 import {cloudTex,dotTex,haze} from './textures.js';
 import {pointsGeo,starMat,starMats} from './shaders.js';
 import {PR} from './renderer.js';
-import {CLS,LM,genName,specInfo} from './systems.js';
+import {CLS,LM,specInfo} from './systems.js';
 import {NEAR} from './near-stars.js';
-const NEAR_R=1600; // ly: no generated systems this close to the Sun
 import {thumbTex} from './credits.js';
 import {jet} from './exotic.js';
 import {R0,kpcUnits,mwClouds} from './milkyway.js';
@@ -26,16 +25,16 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  // M87's jet, about 5,000 ly long (the galaxy is about 132,000 ly across)
  if(g.id==='m87'){const jg=new T.Group();jg.rotation.set(.9,0,-.6);grp.add(jg);const j=jet(jg,5000/(g.dia/(2*R)),6,[.5,.65,1],400,false);grp.userData.tick=(dt,t)=>j.tick(t)}
  if(g.kind==='sombrero'){const ring=new T.Mesh(new T.RingGeometry(R*.5,R*.8,96),new T.MeshBasicMaterial({color:0x0a0604,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;grp.add(ring)}
- // visitable star systems
- const rs=rng(hash(g.id)+11),S=g.id==='mw'?(isTouch?900:1400):(isTouch?450:700),sys=[];
- for(let i=0;i<S;i++){starPos(g,rs,o);const q=rs(),cls=q<.35?'M':q<.6?'K':q<.8?'G':q<.92?'F':'B';sys.push({i,name:genName(rs),cls,pos:new V3(o[0],o[1],o[2]),seed:hash(g.id+':'+i)})}
+ // Visitable star systems are all real: in the Milky Way, Sol plus every catalogued star system the game keeps
+ // (js/near-stars.js: the Sun's neighborhood and every known planet host, out to the bulge). Other galaxies have
+ // only their real landmarks, since no catalog lists their individual stars. Nothing is made up.
+ // S is the old generated-system count; landmark save keys (S+k) still use it so visited marks carry over.
+ const S=g.id==='mw'?(isTouch?900:1400):(isTouch?450:700),sys=[];
  let place=L=>new V3(L.at[0]*R,L.at[1]*R,L.at[2]*R);
- if(g.id==='mw'){sys[0]={i:0,name:'Sol',cls:'G',pos:new V3(R0*kpc,.02*kpc,0),seed:1,sol:true}; // 8.15 kpc out, about 20 pc above the plane
+ if(g.id==='mw'){sys.push({i:0,name:'Sol',cls:'G',pos:new V3(R0*kpc,.02*kpc,0),seed:1,sol:true}); // 8.15 kpc out, about 20 pc above the plane
   const sol=sys[0].pos,ec=new V3().sub(sol).setY(0).normalize(),up=new V3(0,1,0),e90=new V3().crossVectors(up,ec).normalize(),u=g.dia/(2*R);
-  // Real stars near the Sun (HYG catalog + known exoplanets), at their real galactic positions. They replace generated
-  // systems in the Sun's neighborhood. Saved-progress keys use 100000+row so other systems keep theirs.
-  const RS=NEAR_R/u;for(let k=sys.length-1;k>0;k--)if(sys[k].pos.distanceTo(sol)<RS)sys.splice(k,1);
-  NEAR.forEach((R,j)=>{const [x,y,z]=R[2],sp=specInfo(R[3][0][1]);sys.push({i:100000+j,name:R[0],cls:sp.c,real:R,pos:sol.clone().addScaledVector(ec,x/u).addScaledVector(e90,y/u).addScaledVector(up,z/u),seed:hash('real:'+R[0])})});
+  // Real stars at their real galactic positions. Save keys use the star's name ('r:'+name).
+  NEAR.forEach(R=>{const [x,y,z]=R[2],sp=specInfo(R[3][0][1]);sys.push({i:'r:'+R[0],name:R[0],cls:sp.c,real:R,pos:sol.clone().addScaledVector(ec,x/u).addScaledVector(e90,y/u).addScaledVector(up,z/u),seed:hash('real:'+R[0])})});
   place=L=>{const l=L.l*Math.PI/180,b=L.b*Math.PI/180,d=L.d/u;return L.center?new V3():sol.clone().addScaledVector(ec,Math.cos(b)*Math.cos(l)*d).addScaledVector(e90,Math.cos(b)*Math.sin(l)*d).addScaledVector(up,Math.sin(b)*d)}}
  // Real landmarks: Milky Way ones by galactic coordinates and distance from the Sun, others by a rough spot in their galaxy.
  // Milky Way landmarks come first in LM, so k (part of the saved-progress key) stays the same as before.
@@ -51,10 +50,10 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  const sm=starMat(3,24,1,0,true);grp.add(new T.Points(sg,sm));grp.userData.sysGeo=sg;grp.userData.sysMat=sm;
  return{grp,sys}}
 
-// Local scale. Real star neighborhoods (the Sun's) are packed far tighter than the generated ones: stars a few
+// Local scale. Real star neighborhoods (the Sun's) are packed far tighter than the galaxy at large: stars a few
 // light-years apart are a tenth of the ship's length at the galaxy's normal scale. So the ship, camera, speeds and
 // ranges shrink by k where systems are dense, set from the distance to the 6th-nearest system: about 15 units
-// (1 at generated spacing), down to 0.03 inside the Sun's neighborhood. Stars then sit many ship lengths apart.
+// (1 where systems are sparse), down to 0.03 inside the Sun's neighborhood. Stars then sit many ship lengths apart.
 const K_MIN=.03;
 function densityK(systems,pos){const b=[1e9,1e9,1e9,1e9,1e9,1e9];
  for(const s of systems){const d=s.pos.distanceToSquared(pos);if(d<b[5]){let i=5;while(i>0&&b[i-1]>d){b[i]=b[i-1];i--}b[i]=d}}

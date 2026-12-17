@@ -168,7 +168,7 @@ function select(s){sel=s;const i=$('ginfo');if(!s){i.style.display='none';return
  $('gn').textContent=s.name;$('gty').textContent=sysType(s)+(vis(s)?' · visited':'');
  const here=S.mode==='system'&&S.curSys===s,rows=[['Distance',here?'You are here':ly(s)+' from you']];
  if(s.real){const st=s.real[3];rows.push(['Stars',st.length+' · '+st.map(x=>x[1]).filter(Boolean).slice(0,2).join(', ')],['Known planets',String(s.real[4].length||'none')])}
- else if(s.sol)rows.push(['Planets','8, plus dwarf planets and comets']);else if(!s.lm)rows.push(['Planets','Generated'],['Star class',s.cls]);
+ else if(s.sol)rows.push(['Planets','8, plus dwarf planets and comets']);
  const dl=$('gdl');dl.innerHTML='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
  $('gf').textContent=sysFact(s);$('gWarp').disabled=here;$('gGo').disabled=here}
 function warp(){if(!sel||S.trans||(S.mode==='system'&&S.curSys===sel))return;const t=sel;if(S.mode==='galaxy')face(ship.position,t.pos);toggleG();startTrans('warp',t)}
