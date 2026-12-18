@@ -166,3 +166,10 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .photo:not(.photo-lab) #labels{visibility:hidden}
 .touch #photoTip{display:none}
 .touch #bPhoto .w{display:none}
+/* Constellations toggle (js/constsky.js), under the tour button */
+#constB{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(110px,calc(env(safe-area-inset-top) + 102px));z-index:4;display:none;min-height:36px;padding:0 14px;border-color:var(--line);color:var(--hud)}
+#constB.on{border-color:var(--hud)}
+.touch #constB{top:max(92px,calc(env(safe-area-inset-top) + 86px));min-height:32px;font-size:12px}
+.gopen #constB,.photo #constB{visibility:hidden}
+/* Phones in landscape are wider than 760px but the top bar has up to 7 buttons: use the short labels there too */
+@media (max-width:1000px){.touch .tr{gap:6px}.touch .tr button{padding:0 11px}.touch .tr .w{display:none}}
