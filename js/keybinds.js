@@ -18,6 +18,7 @@ const ACTIONS=[
  ['tour','Guided tour / next stop',['KeyT',null]],
  ['photo','Photo mode',['KeyP',null]],
  ['const','Constellations (in Sol)',['KeyK',null]],
+ ['home','Fly home to the Sun',['KeyH',null]],
  ['enter','Enter system',['KeyE',null]],
  ['leave','Leave system',['KeyX',null]],
  ['gmap','Star map',['KeyM',null]],

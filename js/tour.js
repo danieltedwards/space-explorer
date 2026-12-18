@@ -43,7 +43,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1
     if(near(b)){tour.phase='stay';tour.t=0;scanStart(b);label()}else end('Tour ended. You took the controls.')}
    else if(S.lock.body!==b)end()}
   else{tour.t+=dt;if(tour.t>1&&st.thr>.08)end('Tour ended. You took the controls.');else if(tour.t>STAY)next()}}
- const show=!canTour()?'none':tour?'bar':'btn';
- if(show!==lastShow){lastShow=show;ui.style.display=show==='none'?'none':'block';$('tourB').style.display=show==='btn'?'':'none';$('tourBar').style.display=show==='bar'?'flex':'none';label()}}
+ const show=!canTour()?'none':(tour?'bar':'btn')+(S.curSys?S.curSys.name:'');
+ if(show!==lastShow){lastShow=show;ui.style.display=show==='none'?'none':'block';$('tourB').style.display=show.startsWith('btn')?'':'none';$('tourBar').style.display=show.startsWith('bar')?'flex':'none';label()}}
 requestAnimationFrame(tick);
 export {begin as tourBegin,end as tourEnd};

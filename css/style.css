@@ -173,3 +173,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .gopen #constB,.photo #constB{visibility:hidden}
 /* Phones in landscape are wider than 760px but the top bar has up to 7 buttons: use the short labels there too */
 @media (max-width:1000px){.touch .tr{gap:6px}.touch .tr button{padding:0 11px}.touch .tr .w{display:none}}
+/* Fly home (js/home.js): right-hand column, top set in JS */
+#homeB{position:fixed;right:max(16px,env(safe-area-inset-right));top:66px;z-index:4;display:none;min-height:36px;padding:0 14px;border-color:var(--line);color:var(--hud)}
+.touch #homeB{min-height:32px;font-size:12px}
+.photo #homeB{visibility:hidden}
