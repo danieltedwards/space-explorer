@@ -1,5 +1,6 @@
-// Sol's real small bodies: the asteroid belt, Trojans and Kuiper belt from JPL data (a snapshot of about 1 January 2000),
-// dwarf planets, comets Halley and Swift-Tuttle, meteor shower dust streams, and shooting stars near Earth.
+// Sol's real small bodies: the asteroid belt, Trojans and Kuiper belt from JPL data (a snapshot of about 1 January 2000,
+// moved forward to today), dwarf planets, comets Halley and Swift-Tuttle, meteor shower dust streams, and shooting stars near Earth.
+// The planets sit where they really are today (JPL approximate orbital elements).
 import {ADD,T,V3,gauss,isTouch,rng} from './core.js';
 import {dotTex} from './textures.js';
 import {PR} from './renderer.js';
@@ -23,6 +24,35 @@ function earthCrossing(el,node){const[a,e,i,O,w]=el,p=a*(1-e*e),c=(p-1)/e;if(Mat
  const cands=[Math.acos(c),-Math.acos(c)].map(nu=>{const E=2*Math.atan(Math.sqrt((1-e)/(1+e))*Math.tan(nu/2));return{nu,pos:orbitPos(el,E)}});
  const want=node==='desc'?Math.PI:0;cands.sort((A,B)=>{const d=n=>Math.abs(Math.atan2(Math.sin(n.nu+w*D2R-want),Math.cos(n.nu+w*D2R-want)));return node?d(A)-d(B):Math.abs(A.pos[2])-Math.abs(B.pos[2])});return cands[0].pos}
 
+// ----- Today's sky -----
+// JPL "Keplerian Elements for Approximate Positions of the Major Planets" (Standish), valid 1800-2050:
+// a (AU), e, inclination, mean longitude, longitude of perihelion, ascending node (degrees), each with its change per century.
+const PEL={Mercury:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.2503235,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],
+ Venus:[.72333566,.0000039,.00677672,-.00004107,3.39467605,-.0007889,181.9790995,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
+ Earth:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],
+ Mars:[1.52371034,.00001847,.0933941,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
+ Jupiter:[5.202887,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],
+ Saturn:[9.53667594,-.0012506,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794],
+ Uranus:[19.18916464,-.00196176,.04725744,-.00004397,.77263783,-.00242939,313.23810451,428.48202785,170.9542763,.40805281,74.01692503,.04240589],
+ Neptune:[30.06992276,.00026291,.00859048,.00005105,1.77004347,.00035372,-55.12002969,218.45945325,44.96476227,-.32241464,131.78422574,-.00508664]};
+const SNAP=Date.UTC(2000,0,1),YR=365.25*864e5;
+// Solves Kepler's equation M = E - e sin E.
+function kepler(M,e){let E=M+e*Math.sin(M);for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
+// A planet's heliocentric ecliptic position (AU) on a date.
+function planetPos(n,date){const T=(date-Date.UTC(2000,0,1,12))/(YR*100),k=PEL[n];if(!k)return null;
+ const a=k[0]+k[1]*T,e=k[2]+k[3]*T,L=k[6]+k[7]*T,wb=k[8]+k[9]*T,O=k[10]+k[11]*T,M=((((L-wb)%360)+540)%360-180)*D2R;
+ return orbitPos([a,e,k[4]+k[5]*T,O,wb-O],kepler(M,e))}
+// Turns a snapshot position around the Sun by the angle it has covered since 2000 (circular-orbit estimate).
+function spinOn(x,y,z,yrs,lock){const r=Math.hypot(x,y,z),da=lock??2*Math.PI*yrs/Math.pow(Math.max(r,.3),1.5),c=Math.cos(da),s=Math.sin(da);return[x*c-y*s,x*s+y*c,z]}
+// Comets: find where the snapshot puts them on their orbit, then run the clock forward.
+function cometNow(el,p,yrs){let bE=0,bd=1e9;const f=E=>{const q=orbitPos(el,E);return Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])};
+ for(let E=-Math.PI;E<Math.PI;E+=.002){const d=f(E);if(d<bd){bd=d;bE=E}}
+ const[a,e]=el,M=bE-e*Math.sin(bE)+2*Math.PI*yrs/Math.pow(a,1.5);return orbitPos(el,kepler(M,e))}
+const solDate=()=>S.solDate||(S.solDate=new Date());
+const sinceSnap=()=>(solDate()-SNAP)/YR;
+// Trojans and Hildas are locked to Jupiter, so they move round with it.
+const jupShift=()=>{const q=planetPos('Jupiter',solDate());return Math.atan2(q[1],q[0])-PLANET_LON.Jupiter};
+
 // Class colors (main belt grey, near-Earth reddish, Trojans green, centaurs violet, Kuiper belt blue).
 const CCOL={MBA:[.62,.57,.5],IMB:[.66,.6,.52],OMB:[.58,.55,.5],MCA:[.75,.55,.45],APO:[1,.5,.38],AMO:[.95,.58,.42],ATE:[1,.45,.35],IEO:[1,.45,.35],TJN:[.5,.85,.55],CEN:[.75,.65,1],TNO:[.5,.7,1],HYA:[.85,.75,.5]};
 const ptVS=`attribute vec3 ac;attribute float sz;uniform float uScale;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);
@@ -34,8 +64,8 @@ function scaleHook(o){o.onBeforeRender=(r,sc,cam)=>{o.material.uniforms.uScale.v
 
 let binP=null;const bin=()=>binP||(binP=fetch('assets/data/sol-small-bodies.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)));
 function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=(isTouch?2:1)+(stepK()<.6?1:0),m=Math.ceil(n/step);
- const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3();let k=0;
- for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,v);
+ const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3(),yrs=sinceSnap(),js=jupShift();let k=0;
+ for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(...spinOn(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,yrs,c==='TJN'||c==='HYA'?js:undefined),v);
   pos.set([v.x,v.y,v.z],k*3);col.set(CCOL[c]||[.6,.6,.6],k*3);sz[k]=.25+s*.06;k++}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos.subarray(0,k*3),3));g.setAttribute('ac',new T.BufferAttribute(col.subarray(0,k*3),3));g.setAttribute('sz',new T.BufferAttribute(sz.subarray(0,k),1));
  const p=new T.Points(g,pointsMat());scaleHook(p);grp.add(p)}).catch(()=>{})}
@@ -73,11 +103,12 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
 function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);
- for(const d of DWARFS){const p=toGame(...d.p),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
+ const yrs=sinceSnap();todayFacts(list);
+ for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
    list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:.05},spin:.02})}}
- for(const c of COMETS){const p=toGame(...c.p),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
+ for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
   const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp)}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
@@ -90,8 +121,16 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   list.push({name:sh.n,type:'Meteor shower stream',fact:'Dust shed by '+sh.parent+'. Earth passes through here around '+mon+' each year, when it gives up to about '+sh.zhr+' meteors an hour.'+(Math.abs(days)<=3?' The peak is happening now!':days>3&&days<45?' Next peak in '+days+' days.':''),obj:pg,r:3})}
  return far}
 
-// Sol's planets sit where they were on 1 January 2000, matching the asteroid snapshot (Trojans lead and trail Jupiter).
-const solAngle=name=>PLANET_LON[name];
+// Sol's planets sit at their real longitudes today (the belts above are moved forward to match).
+const solAngle=name=>{const q=planetPos(name,solDate());return q?Math.atan2(q[1],q[0]):PLANET_LON[name]};
+// Adds today's distances to the planets' info cards, and the date to the Sun's.
+const AU_KM=149597870.7,LMIN=AU_KM/299792.458/60;
+const lt=au=>{const m=au*LMIN;return m<90?Math.round(m)+' minutes':(m/60).toFixed(1)+' hours'};
+function todayFacts(list){const d=solDate(),E=planetPos('Earth',d),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+ for(const b of list){if(b.sun&&!b.today){b.today=1;b.fact+=' The planets here are where they really are today, '+day+'.'}
+  const q=PEL[b.name]&&planetPos(b.name,d);if(!q||b.today)continue;b.today=1;const r=Math.hypot(...q);
+  if(b.name==='Earth'){b.fact+=' Today it is '+(r*AU_KM/1e6).toFixed(1)+' million km from the Sun.';continue}
+  const de=Math.hypot(q[0]-E[0],q[1]-E[1],q[2]-E[2]);b.fact+=' Today: '+r.toFixed(2)+' AU from the Sun and '+(de*AU_KM/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' million km from Earth (light takes '+lt(de)+' to cross that).'}}
 
 // ----- Shooting stars near Earth -----
 // Streaks into Earth's upper atmosphere when you're close, more often around a real shower's peak date.
