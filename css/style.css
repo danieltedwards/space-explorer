@@ -190,3 +190,5 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #goalT.on{opacity:1;transform:translate(-50%,0)}
 .gopen #goalT,.photo #goalT{visibility:hidden}
 @media (max-height:500px){#goals .kcard{max-width:900px}#goals h2{font-size:20px}#glist{grid-template-columns:1fr 1fr 1fr;gap:2px 12px;margin-bottom:10px}.goal{padding:2px 0 5px}.goal b{font-size:13px}.goal span{font-size:11px;line-height:1.25;display:block}}
+/* Frame-rate readout (js/gfx.js) */
+#fpsM{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:5;display:none;font:12px/1.2 ui-monospace,monospace;color:var(--hud);background:rgba(2,4,10,.6);padding:3px 6px;border-radius:6px;pointer-events:none}

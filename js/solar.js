@@ -6,6 +6,7 @@ import {PR} from './renderer.js';
 import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
 import {addCraft} from './spacecraft.js';
+import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
@@ -32,7 +33,7 @@ const pointsMat=()=>new T.ShaderMaterial({uniforms:{uScale:{value:600}},vertexSh
 function scaleHook(o){o.onBeforeRender=(r,sc,cam)=>{o.material.uniforms.uScale.value=r.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360))};o.frustumCulled=false}
 
 let binP=null;const bin=()=>binP||(binP=fetch('assets/data/sol-small-bodies.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)));
-function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=isTouch?2:1,m=Math.ceil(n/step);
+function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=(isTouch?2:1)+(stepK()<.6?1:0),m=Math.ceil(n/step);
  const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3();let k=0;
  for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,v);
   pos.set([v.x,v.y,v.z],k*3);col.set(CCOL[c]||[.6,.6,.6],k*3);sz[k]=.25+s*.06;k++}
