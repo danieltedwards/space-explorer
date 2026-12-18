@@ -1,0 +1,25 @@
+// Graphics quality and the frame-rate readout. Quality (High / Balanced / Saver, a battery saver) is saved as spx_gfx and read
+// at start-up: it caps the render resolution and how many ray-march steps the black holes and nebulae take, and thins
+// the asteroid cloud. A change applies after the game restarts. "Show frame rate" toggles a live FPS readout.
+import {$,isTouch,load,save} from './core.js';
+
+const Q=['high','balanced','saver'],QN={high:'High',balanced:'Balanced',saver:'Saver'};
+const gfx=Object.assign({q:'high',fps:false},load('spx_gfx',{}));if(!Q.includes(gfx.q))gfx.q='high';
+const startQ=gfx.q;
+// resolution cap (device pixels per CSS pixel) and step multiplier for the quality the game started with
+const prCap=()=>({high:isTouch?1.5:2,balanced:isTouch?1.25:1.5,saver:1})[startQ];
+const stepK=()=>({high:1,balanced:.75,saver:.5})[startQ];
+// start-screen buttons
+const sb=$('bCred')&&$('bCred').parentNode,bq=document.createElement('button'),bf=document.createElement('button');bq.id='bGfx';bf.id='bFps';
+if(sb){sb.insertBefore(bq,$('bCred'));sb.insertBefore(bf,$('bCred'))}
+function txt(){bq.textContent='Graphics: '+QN[gfx.q]+(gfx.q!==startQ?' · on restart':'');bf.textContent=gfx.fps?'Hide FPS':'Show FPS'}
+bq.addEventListener('click',()=>{gfx.q=Q[(Q.indexOf(gfx.q)+1)%Q.length];save('spx_gfx',gfx);txt()});
+bf.addEventListener('click',()=>{gfx.fps=!gfx.fps;save('spx_gfx',gfx);txt()});txt();
+// frame-rate readout, bottom right
+const m=document.createElement('div');m.id='fpsM';document.body.appendChild(m);
+let n=0,t0=performance.now(),slow=0;
+function tick(now){requestAnimationFrame(tick);n++;const dt=now-t0;
+ if(dt>=500){const fps=n*1000/dt;n=0;t0=now;slow=fps<30?slow+1:0;m.style.display=gfx.fps?'block':'none';
+  if(gfx.fps)m.textContent=Math.round(fps)+' fps · '+QN[startQ]+' · '+(Math.min(devicePixelRatio,prCap())).toFixed(2)+'x'}}
+requestAnimationFrame(tick);
+export {gfx,prCap,stepK};

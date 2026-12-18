@@ -1,9 +1,10 @@
 // Renderer, camera, bloom, environment map and lights.
 import {$,T,ctex,isTouch} from './core.js';
+import {prCap} from './gfx.js';
 
 // ===== Renderer, bloom, environment =====
 const cv=$('c'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-const PR=Math.min(devicePixelRatio,isTouch?1.5:2);ren.setPixelRatio(PR);
+const PR=Math.min(devicePixelRatio,prCap());ren.setPixelRatio(PR);
 const scene=new T.Scene();scene.background=new T.Color(0x02040a);
 const cam=new T.PerspectiveCamera(62,1,.04,40000);scene.add(cam);
 let composer=null,bloom=null;

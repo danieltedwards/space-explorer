@@ -8,6 +8,7 @@
 // perspective of that point), and from anywhere else it is a real 3D cloud.
 // Phones march fewer steps, and the step count adapts to the frame rate on every device.
 import {ADD,T,isTouch} from './core.js';
+import {stepK} from './gfx.js';
 import {PR,ren} from './renderer.js';
 import {imgTex} from './credits.js';
 import {blur,distT,pixels,starFS,starVS} from './nebula3d.js';
@@ -77,7 +78,7 @@ function nebulaVolume(grp,L,H,r){
  if(!ren.capabilities.isWebGL2||!T.DataTexture3D)return false;
  let texW=1024;// E: the arrival point the volume is built to line up with. Round shells and blobs need little perspective help and
  // are seen from further out, so they get a far E (almost straight-on).
- const mode=L.neb==='shell'?1:L.neb==='crab'?2:0,E=mode?H*1.25:H*.72,maxSteps=isTouch?40:80;
+ const mode=L.neb==='shell'?1:L.neb==='crab'?2:0,E=mode?H*1.25:H*.72,maxSteps=Math.max(isTouch?14:20,Math.round((isTouch?40:80)*stepK()));
  const U={uBS:{value:new T.Vector3(1,1,1)},uBO:{value:new T.Vector3()},uField:{value:null},uCol:{value:null},uNoise:{value:noise3D()},uCam:{value:new T.Vector3()},uLo:{value:new T.Vector3()},uHi:{value:new T.Vector3()},uWH:{value:new T.Vector2(H,H)},uC:{value:new T.Vector2()},
   uE:{value:E},uWarp:{value:0},uL:{value:new T.Vector3(0,.5,.85).multiplyScalar(H*.02)},uDet:{value:1},uBias:{value:0},uPixT:{value:1},uFL:{value:1},uZ0:{value:-H*.4},uZ1:{value:H*.3},uR:{value:H*.4},uK:{value:2.2},uG:{value:mode===2?.62:.85},uA:{value:0},uN1:{value:1/(H*1.1)},uN2:{value:1/(H*.32)},uSteps:{value:maxSteps},uMode:{value:mode}};
  const box=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:T.BackSide,
