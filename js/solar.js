@@ -5,6 +5,8 @@ import {dotTex} from './textures.js';
 import {PR} from './renderer.js';
 import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
+import {addCraft} from './spacecraft.js';
+import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
@@ -31,7 +33,7 @@ const pointsMat=()=>new T.ShaderMaterial({uniforms:{uScale:{value:600}},vertexSh
 function scaleHook(o){o.onBeforeRender=(r,sc,cam)=>{o.material.uniforms.uScale.value=r.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360))};o.frustumCulled=false}
 
 let binP=null;const bin=()=>binP||(binP=fetch('assets/data/sol-small-bodies.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)));
-function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=isTouch?2:1,m=Math.ceil(n/step);
+function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=(isTouch?2:1)+(stepK()<.6?1:0),m=Math.ceil(n/step);
  const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3();let k=0;
  for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,v);
   pos.set([v.x,v.y,v.z],k*3);col.set(CCOL[c]||[.6,.6,.6],k*3);sz[k]=.25+s*.06;k++}
@@ -44,8 +46,33 @@ function rockBody(grp,list,name,type,fact,p,r,pal,ice,seed){const pg=new T.Group
  const body=new T.Mesh(new T.SphereGeometry(r,40,28),planetMat({type:ice?3:0,pal,seed,r}));body.add(new T.Mesh(body.geometry,outlineMat(r*.03)));pg.add(body);
  const it={name,type,fact,obj:pg,body,r,spin:.06};list.push(it);return it}
 
+
+// More of the real major moons (Earth's Moon, Jupiter's four and Titan are set in systems.js SOL). Sizes are relative to
+// the planets like the rest of Sol; distances keep the real order but are squeezed. Triton orbits backwards (s<0).
+// [planet, name, diameter km, game distance from the planet's center, icy, fact]
+const MOONS=[
+ ['Mars','Phobos',22,7,0,"Mars's larger moon, a lumpy rock 22 km across. It is slowly spiraling in and will break apart or crash in about 50 million years."],
+ ['Mars','Deimos',12,10,0,"Mars's smaller moon, 12 km across and one of the smallest moons known."],
+ ['Saturn','Mimas',396,44,1,"An icy moon 396 km across with one enormous crater, Herschel, a third as wide as the moon itself."],
+ ['Saturn','Enceladus',504,48,1,"Geysers of water ice spray from cracks near its south pole, fed by an ocean under the ice. They supply Saturn's E ring."],
+ ['Saturn','Tethys',1062,53,1,"Almost pure water ice, with a canyon, Ithaca Chasma, about 2,000 km long."],
+ ['Saturn','Dione',1123,58,1,"An icy moon with bright cliffs of ice hundreds of meters high."],
+ ['Saturn','Rhea',1527,62,1,"Saturn's second-largest moon, a cold, cratered ball of ice and rock."],
+ ['Saturn','Iapetus',1469,86,1,"One side is as dark as coal and the other as bright as snow, and a ridge up to 20 km high runs around its equator."],
+ ['Uranus','Miranda',471,16,1,"Its cliff Verona Rupes is about 20 km high, the tallest known in the solar system."],
+ ['Uranus','Ariel',1158,20,1,"The brightest of Uranus's large moons, crossed by young valleys."],
+ ['Uranus','Umbriel',1169,24,1,"The darkest of Uranus's large moons, heavily cratered."],
+ ['Uranus','Titania',1577,29,1,"Uranus's largest moon, with canyons hundreds of kilometers long."],
+ ['Uranus','Oberon',1523,34,1,"The outermost of Uranus's five large moons, old and heavily cratered."],
+ ['Neptune','Triton',2707,19,1,"Neptune's big moon orbits backwards, so it was probably a captured Kuiper belt object. Voyager 2 saw nitrogen geysers in 1989."]];
+const MPAL={0:[[.42,.38,.35],[.3,.27,.25],[.55,.5,.46]],1:[[.82,.82,.84],[.62,.62,.66],[.95,.95,.97]],Iapetus:[[.85,.83,.8],[.18,.15,.13],[.95,.93,.9]],Umbriel:[[.4,.4,.42],[.3,.3,.32],[.5,.5,.52]],Triton:[[.86,.8,.76],[.7,.6,.58],[.95,.92,.9]],Enceladus:[[.95,.97,1],[.85,.9,.95],[1,1,1]]};
+function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.find(b=>b.name===pn);if(!P)continue;
+ const rr=Math.max(.3,2*(km/5150)**.6),mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr,28,20),planetMat({type:ice?3:0,pal:MPAL[n]||MPAL[ice],seed:(n.length*131)%997,r:rr}));
+ mb.add(new T.Mesh(mb.geometry,outlineMat(rr*.03)));mg.add(mb);grp.add(mg);
+ const s=Math.min(.35,.08*(20/d)**1.5)*(n==='Triton'?-1:1);
+ list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
-function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);
+function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);
  for(const d of DWARFS){const p=toGame(...d.p),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);

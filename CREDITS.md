@@ -36,3 +36,6 @@ Other sources: Earth climate map from [Natural Earth](https://www.naturalearthda
 ## Earth
 
 Earth's surface (`assets/earth-day.jpg`) is NASA's Blue Marble, and its city lights and water mask (`assets/earth-mask.png`) come from NASA's Black Marble; both are public domain ([NASA Earth Observatory](https://earthobservatory.nasa.gov/features/BlueMarble)). The equirectangular copies used come from the `three-globe` npm package (MIT) and were resized by `tools/bake-earth-textures.py`.
+
+## Constellation figures
+The constellation stick figures and names come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, used under its BSD 3-clause licence (Copyright (c) 2015, Olaf Frohn). Converted to galactic coordinates by `tools/build-constellations.py`.

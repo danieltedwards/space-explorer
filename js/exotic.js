@@ -1,5 +1,6 @@
 // Exotic objects: black holes (ray-traced light bending), pulsars, magnetars and jets.
 import {ADD,T,V3,isTouch,rng} from './core.js';
+import {stepK} from './gfx.js';
 import {dotTex} from './textures.js';
 import {panoTex} from './sky.js';
 import {sunMat} from './shaders.js';
@@ -43,7 +44,7 @@ void main(){vec3 ro=uCam,rd=normalize(vP-uCam);float c2=dot(ro,ro),bc=dot(ro,rd)
 function blackHole(parent,cfg){const g=new T.Group();g.rotation.set(cfg.tilt?.[0]||0,0,cfg.tilt?.[1]||0);parent.add(g);
  const pano=S.cur&&S.cur.id==='mw',u={uCam:{value:new V3()},uTime:{value:0},uDin:{value:cfg.disk?cfg.disk[0]:0},uDout:{value:cfg.disk?cfg.disk[1]:0},uB:{value:cfg.bright||3},uPano:{value:pano?1:0},
   uRot:{value:new T.Matrix3()},uMap:{value:pano?panoTex():null},uComp:{value:new T.Vector4(0,0,0,0)},uCompC:{value:new T.Color(1,1,1)}};
- const m=new T.Mesh(new T.SphereGeometry(RL,48,32),new T.ShaderMaterial({uniforms:u,defines:{STEPS:isTouch?90:150},vertexShader:lensVS,fragmentShader:lensFS,side:T.BackSide,transparent:true,depthWrite:false,
+ const m=new T.Mesh(new T.SphereGeometry(RL,48,32),new T.ShaderMaterial({uniforms:u,defines:{STEPS:Math.round((isTouch?90:150)*Math.max(.6,stepK()))},vertexShader:lensVS,fragmentShader:lensFS,side:T.BackSide,transparent:true,depthWrite:false,
   blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}));
  m.scale.setScalar(cfg.rs);m.renderOrder=1;m.frustumCulled=false;g.add(m);
  const tmp=new V3(),m4=new T.Matrix4();
