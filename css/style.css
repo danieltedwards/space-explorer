@@ -156,3 +156,13 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #tourBar button{min-height:32px;padding:0 12px;font-size:13px}
 .touch #tourUI{top:max(52px,calc(env(safe-area-inset-top) + 46px))}.touch #tourB,.touch #tourBar button{min-height:32px;font-size:12px}
 .gopen #tourUI{visibility:hidden}
+/* Photo mode (js/photo.js): everything but the photo bar hides; a full-screen layer takes the drags */
+#photoOv{position:fixed;inset:0;z-index:6;display:none;touch-action:none;cursor:grab}
+.photo #photoOv{display:block}
+#photoBar{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;white-space:nowrap;cursor:default}
+#photoTip{font-size:12px;color:var(--dim);margin-right:4px}
+#photoBar button{min-height:36px;padding:0 14px}
+.photo .hud,.photo #act,.photo #pcard,.photo #gauge,.photo #warn,.photo #ret,.photo #knob,.photo #scanB,.photo #scanT,.photo #tourUI{visibility:hidden!important}
+.photo:not(.photo-lab) #labels{visibility:hidden}
+.touch #photoTip{display:none}
+.touch #bPhoto .w{display:none}

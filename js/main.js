@@ -23,6 +23,7 @@ import './settings.js';
 import './credits.js';
 import './scan.js';
 import './tour.js';
+import './photo.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
@@ -84,6 +85,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // camera
  camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.27,1.6+sf*.25+(boost?.45:0)).multiplyScalar(vk*CAM_BACK).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
  const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh*vk,(Math.random()-.5)*sh*vk,0));
+ if(S.photoCam)S.photoCam(cam,vk); // photo mode (photo.js) swings the camera around the frozen ship
  const fov=62+(boost?12:0)+40*I;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));cam.updateProjectionMatrix()}
  const sScale=ren.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360));for(const m of starMats)m.uniforms.uScale.value=sScale;
  hull.rotation.z+=(st.y*.5-hull.rotation.z)*(1-Math.exp(-dt*5));
@@ -120,6 +122,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const sg=S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.sysGeo,hk=hl.join();if(sg&&hk!==lastHl){const a=sg.attributes.hl.array;a.fill(0);for(const i of hl)a[i]=1;sg.attributes.hl.needsUpdate=true;lastHl=hk}
  if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;$('spdv').textContent=S.mode==='galaxy'?Math.round(v*S.lyU).toLocaleString():Math.round(v/AU*499).toLocaleString();
   const tb=$('thrbar');tb.style.width=(boost?100:st.thr*100)+'%';tb.classList.toggle('boost',boost);$('gfill').style.height=(boost?100:st.thr*82)+'%';$('gfill').style.background=boost?'var(--amber)':''}
- if(S.gOpen)holoRender(dt);else if(composer)composer.render();else ren.render(scene,cam)}
+ if(S.gOpen)holoRender(dt);else if(composer)composer.render();else ren.render(scene,cam);
+ if(S.photoAfter)S.photoAfter()}
 requestAnimationFrame(loop);
 try{if('serviceWorker'in navigator&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
