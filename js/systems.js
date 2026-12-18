@@ -1,4 +1,4 @@
-// Star systems: star classes, names, Milky Way landmarks, the real solar system and generated planets.
+// Star systems: star classes, Milky Way landmarks, the real solar system and real stars' known planets.
 import {ADD,T,V3,gauss,rng} from './core.js';
 import {cloudTex,dotTex} from './textures.js';
 import {sunLight} from './renderer.js';
@@ -14,15 +14,13 @@ import {nebula3D} from './nebula3d.js';
 import {nebulaVolume} from './nebula-vol.js';
 
 const CLS={M:{n:'Red dwarf',c:[1,.5,.32],r:22},K:{n:'Orange dwarf',c:[1,.72,.45],r:28},G:{n:'Yellow dwarf',c:[1,.92,.72],r:34},F:{n:'White star',c:[.95,.96,1],r:40},B:{n:'Blue giant',c:[.62,.76,1],r:56}};
-// Classes only real stars use (generated systems pick from M to B).
+// Classes O, A and D (white dwarf).
 Object.assign(CLS,{O:{n:'Blue star',c:[.55,.68,1],r:62},A:{n:'Hot white star',c:[.86,.9,1],r:46},D:{n:'White dwarf',c:[.92,.95,1],r:12}});
 const TEFF={O:35000,B:15000,A:8800,F:6600,G:5700,K:4500,M:3200,D:12000};
 // Spectral type text (e.g. "K1III", "sdM4", "DA2") to class letter, size factor and a plain-words name.
 function specInfo(sp){sp=sp||'';const c=/^D/.test(sp)?'D':(sp.match(/[OBAFGKM]/)||['M'])[0],lc=(sp.match(/(Ia|Ib|III|II|IV|V)/)||[''])[0];
  const giant=lc==='III',sg=lc==='Ia'||lc==='Ib'||lc==='II',col={O:'Blue',B:'Blue',A:'White',F:'Yellow-white',G:'Yellow',K:'Orange',M:'Red',D:'White'}[c];
  return{c,k:sg?2.3:giant?1.7:1,n:sg?col+' supergiant':giant?col+' giant':CLS[c].n}}
-const SY=['ka','ru','vel','tor','an','mi','zen','or','la','qua','sid','ne','ix','pha','ro','dun','el','tha','cor','ys','bre','va','ter','ul','gan','os','ki','mar'];
-function genName(r){let s='';const k=2+(r()<.35);for(let i=0;i<k;i++)s+=SY[(r()*SY.length)|0];s=s[0].toUpperCase()+s.slice(1);return r()<.12?s+' Prime':s}
 
 // ----- Real Milky Way landmarks (galactic longitude/latitude in degrees, distance in ly; rounded) -----
 const LM=[
@@ -67,7 +65,7 @@ const LM=[
  {name:'NGC 602',img:'ngc602',gal:'smc',at:[.42,0,.22],sub:'Young star cluster',kind:'nebula',col:[.7,.6,1],fact:'Young stars carving a cavity in their birth cloud, in the Small Magellanic Cloud about 200,000 light-years away. Its gas is poor in heavy elements, like the early universe.'},
  {name:'M87*',gal:'m87',at:[0,0,0],sub:'Supermassive black hole',kind:'bh',col:[1,.7,.4],bh:{rs:14,disk:[3,12],bright:2.6,tilt:[.35,.2],jet:150,view:19},
   fact:'The first black hole ever imaged. The Event Horizon Telescope took the data in April 2017, and the picture was released on 10 April 2019. About 6.5 billion times the mass of the Sun, at the heart of the galaxy M87, 53.5 million light-years away. Its jet of particles reaches about 5,000 light-years.'}];
-const sysType=s=>s.lm?s.lm.sub:s.real?specInfo(s.real[3][0][1]).n:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.real?realFact(s.real):s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'Generated star system. Enter to explore its planets.';
+const sysType=s=>s.lm?s.lm.sub:s.real?specInfo(s.real[3][0][1]).n:CLS[s.cls].n,sysFact=s=>s.lm?s.lm.fact:s.real?realFact(s.real):s.sol?'Our home star system. Eight planets, from Mercury to Neptune.':'A real star system.';
 
 // ----- Star system -----
 // Sol: orbit sizes are squeezed (270 * sqrt(AU), roughly); each planet sits at its real longitude on 1 January 2000 (solAngle).
@@ -105,15 +103,6 @@ function realPlanets(s,sunR){const R=s.real,st=R[3][0],si=specInfo(st[1]),L=st[2
   d.fact='Real planet, found '+(yr||'')+(m?' by '+(METHOD[m]||m):'')+'. '+(P?'Orbits in '+f(P)+' days':'Orbit')+(a?' at '+f(a)+' AU':'')+'. About '+f(Re)+' Earth radii'+(T0||a?', around '+Math.round(T-273)+' °C':'')+'. Colors are a guess.';
   out.push(d)}
  return out}
-function genPlanets(s){const r=rng(s.seed),n=3+((r()*5)|0),out=[];let orbit=CLS[s.cls].r*3+60;const L='bcdefghi';
- for(let i=0;i<n;i++){orbit+=70+r()*120+(i>n*.45?120:0);const outer=i>n*.45,q=r();
-  const kind=outer?(q<.55?'gas':q<.85?'icegiant':'ice'):(q<.45?'rocky':q<.65?'lava':q<.82?'terran':'ice');const pals=PAL[kind];
-  const d={name:s.name+' '+L[i],kind,type:{rocky:0,terran:1,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0};
-  d.r=kind==='gas'?14+r()*10:kind==='icegiant'?9+r()*3:2.5+r()*3.5;d.band=kind==='icegiant'?.35:1;
-  if(kind==='terran'){d.atm=[.4,.7,1];d.clouds=1}else if(kind==='gas'||kind==='icegiant')d.atm=d.pal[2];else if(kind==='lava')d.atm=[1,.4,.15];
-  if((kind==='gas'&&r()<.45)||(kind==='icegiant'&&r()<.25))d.ring=[1.3+r()*.2,1.9+r()*.6,d.pal[2]];
-  if(kind==='gas'||kind==='icegiant'){d.moons=[];for(let m=0,k=(r()*4)|0;m<k;m++)d.moons.push({name:d.name+' '+['I','II','III','IV'][m],r:1+r()*1.2,d:d.r*(1.8+m*.7)})}
-  d.tilt=(r()-.5)*.5;d.fact='Generated world. Its details are made up by the game.';out.push(d)}return out}
 function buildLandmark(s){const L=s.lm,grp=new T.Group(),list=[],r=rng(s.seed);let start,edge=900;const look=new V3();
  const glow=(sc,op,col,x=0,y=0,z=0,tex=dotTex,blend=ADD)=>{const m=new T.SpriteMaterial({map:tex,color:new T.Color(...col),transparent:true,opacity:op,blending:blend,depthWrite:false});m.rotation=r()*6.28;const sp=new T.Sprite(m);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);grp.add(sp);return sp};
  const star=(rad,col,x=0,y=0,z=0)=>{const m=new T.Mesh(new T.SphereGeometry(rad,48,32),sunMat(col));m.position.set(x,y,z);grp.add(m);S.suns.push(m);glow(rad*6,.45,col,x,y,z);glow(rad*2.8,.5,[1,.97,.92],x,y,z);return m};
@@ -140,7 +129,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
  glow(sunR*7,.5,cl.c);glow(sunR*3.2,.55,[1,.97,.9]);sunLight.color.setRGB(...cl.c.map(v=>Math.min(1,v*1.1)));
  list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
- const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):s.real?realPlanets(s,sunR):genPlanets(s);
+ const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):realPlanets(s,sunR);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
   const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,...EARTH}:d));tg.add(body);
   if(d.earth)body.rotation.y=Math.PI-d.ang; // noon over Greenwich on 1 Jan 2000: Africa and Europe face the Sun
@@ -151,7 +140,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
   const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:160},(_,i)=>new V3(Math.cos(i/160*6.283)*d.orbit,0,Math.sin(i/160*6.283)*d.orbit))),new T.LineBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.08}));grp.add(ol);
   const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
   for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);
-   list.push({name:m.name,type:'Moon',fact:m.fact||(s.sol?'A moon of '+d.name+'.':'Generated moon.'),obj:mg,body:mb,r:m.r,moon:{p:pg,d:m.d+d.r,a:mi*2.1+d.seed%5,s:.08/(1+mi*.5)},spin:.03})}}
+   list.push({name:m.name,type:'Moon',fact:m.fact||'A moon of '+d.name+'.',obj:mg,body:mb,r:m.r,moon:{p:pg,d:m.d+d.r,a:mi*2.1+d.seed%5,s:.08/(1+mi*.5)},spin:.03})}}
  // Companion stars of real systems, placed beyond the planets (their real separations vary a lot).
  const outer=defs.length?defs[defs.length-1].orbit:sunR*4;
  if(s.real)s.real[3].slice(1).forEach(([nm,sp],k)=>{const ci=specInfo(sp),cc=CLS[ci.c],rr=cc.r*ci.k,dd=Math.max(outer*1.5,sunR*8)+k*rr*6+rr*3,a=2.2+k*2.4;
@@ -164,4 +153,4 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  const side=new V3(-out.z,0,out.x),view=out.clone().multiplyScalar(-.75).addScaledVector(side,.66).normalize();
  const start=fp.clone().addScaledVector(view,first.r*3.4+14).add(new V3(0,first.r*.6+3,0));
  S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol)S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);return{grp,list,start,look:fp}}
-export {CLS,LM,buildSystem,genName,specInfo,sysFact,sysType};
+export {CLS,LM,buildSystem,specInfo,sysFact,sysType};

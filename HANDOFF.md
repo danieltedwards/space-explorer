@@ -19,7 +19,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 - **Universe map:** 8 real galaxies (Milky Way, Large and Small Magellanic Clouds, Andromeda, Triangulum, M81, Whirlpool, Sombrero) on a log-scale map, with a light-speed jump between them (hyperspace streaks and a flash).
 - **Galaxy view:**
   - Procedural star field shaped by galaxy type.
-  - About 1,400 visitable star systems in the Milky Way (900 on mobile); other galaxies have 700 (450 on mobile).
+  - Visitable star systems are all real (see 10g).
   - Systems are drawn with a custom point shader that clamps size in pixels; rings mark unvisited, visited and landmark systems.
 - **Milky Way landmarks**, placed by real galactic coordinates and rounded distances from Sol: Sagittarius A* (black hole with an accretion disk), Betelgeuse, Rigel, Polaris, Antares, Deneb, the Pleiades, and the Orion, Eagle (Pillars of Creation), Carina and Crab nebulae.
 - **Galaxy map overlay** (M): pan, pinch or wheel to zoom, tap a star, then "Set course."
@@ -98,6 +98,11 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 10y. **Explorer goals (Dec 2026, improvement run 7):** 12 goals tick off by themselves and are saved (`spx_goals`): first scan, all eight planets, finish a tour, scan 25 objects, visit the Centauri stars, visit another star with real planets, fly into a nebula, a pulsar or magnetar, a black hole, Sagittarius A*, jump to another galaxy, save a photo. A gold toast shows each one; Goals n/12 on the start / help screen lists them (a screen like Image credits, three columns on short phone screens). Code in `js/goals.js`; `tour.js` sets `S.tourDone`, `photo.js` sets `S.photoSaved`. Service worker `spx-v36`.
 10z. **Spacecraft (Dec 2026, improvement run 8):** Voyager 1 and 2, New Horizons and Pioneer 10 and 11 sit in Sol at their real directions (sky position seen from the Sun, RA/Dec turned into the ecliptic frame) and rounded late-2026 distances (Voyager 1 about 173 AU, one light-day). Each is a small dish-and-boom model with a faint beacon glow, can be flown to and scanned (launch, distance, speed, flybys). Sol's edge grew to fit them (about 3,700 units). A 13th goal, Farthest traveler, is to scan Voyager 1. Code in `js/spacecraft.js`, called from `addSol`. Service worker `spx-v37`.
 10aa. Graphics quality and FPS (Dec 2026, improvement run 9): js/gfx.js adds a Graphics button on the start screen (High / Balanced / Saver, localStorage spx_gfx, applies on restart) and Show FPS (bottom-right readout: fps, quality, pixel ratio). Quality caps the pixel ratio (renderer.js prCap) and scales ray-march steps in nebula-vol.js and exotic.js plus asteroid belt density in solar.js (stepK). Use Show FPS for real-phone frame-rate checks.
+10g. **Real stars only (Dec 2026):** Dan chose to drop everything made up. The ~1,400 generated Milky Way systems (900 on phones) with invented names and random planets, and the 700 per other galaxy, are gone, along with `genPlanets`/`genName`.
+   - The Milky Way's visitable systems are Sol plus `js/near-stars.js`: every system within 20 ly, every named star within 1,500 ly, and every known planet host at any distance (5,187 systems, 6,448 planets; Kepler's field toward Cygnus, microlensing planets toward the bulge out to ~28,000 ly). Far hosts use the exoplanet catalog's distance (Gaia) instead of Hipparcos. Planet colors are still guesses (the info card says so).
+   - Other galaxies have only their real landmarks (Andromeda currently has none to enter).
+   - Real-star save keys are now `mw:r:<name>` (row numbers shifted with the new data), so earlier visited marks on real stars reset; landmark keys are unchanged.
+   - Service worker `spx-v39`.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

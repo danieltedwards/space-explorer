@@ -21,7 +21,6 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function rows(b){const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];
  const r=[['Type',b.type]];
  if(!b.sun&&!b.moon&&b.body&&b.obj&&S.sunMesh){const d=b.obj.position.length();if(d>0&&!(S.curSys&&S.curSys.lm))r.push(['From its star','About '+((d/AU)**2).toFixed(d<AU?2:1)+' AU'])}
- if(S.curSys&&!S.curSys.sol&&!S.curSys.real&&!S.curSys.lm)r.push(['Note','This system is generated, not a real star']);
  return r}
 function label(){const n=S.nearBody;btn.firstChild.textContent=n?(isScanned(n)?'Scanned ✓ ':'Scan ')+n.name+(isTouch?'':'  ('+keyLabel('scan')+')'):''}
 // Scan the nearest body, or a given one (the guided tour passes its stop, which may not be the nearest: Earth's Moon).
