@@ -10,8 +10,8 @@ import {ship} from './ship.js';
 import {V3} from './core.js';
 const P=new V3(),near=b=>b.obj.getWorldPosition(P).distanceTo(ship.position)-b.r<b.r*3+10;
 
-// Sol's stops, in order: the Sun out to Pluto, with the moons worth a detour.
-const SOL_STOPS=['Mercury','Venus','Earth','The Moon','Mars','Ceres','Jupiter','Io','Europa','Saturn','Titan','Uranus','Neptune','Pluto'];
+// Sol's stops, in order (17): the Sun out to Pluto, with the moons worth a detour.
+const SOL_STOPS=['Mercury','Venus','Earth','The Moon','Mars','Ceres','Jupiter','Io','Europa','Saturn','Enceladus','Titan','Uranus','Miranda','Neptune','Triton','Pluto'];
 const STAY=8;
 const ui=document.createElement('div');ui.id='tourUI';ui.innerHTML='<button id="tourB"></button><div id="tourBar"><span id="tourTx"></span><button id="tourN">Next</button><button id="tourX">End</button></div>';
 document.body.appendChild(ui);for(const e of ['pointerdown','click'])ui.addEventListener(e,ev=>ev.stopPropagation());
