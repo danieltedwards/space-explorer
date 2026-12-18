@@ -41,7 +41,7 @@ function photoCam(cam,vk){if(!on)return;st.thr=0;st.speed*=.85;st.boost=false;
  q.copy(ship.quaternion).multiply(new T.Quaternion().setFromEuler(e.set(-pitch,yaw,0,'YXZ')));
  o.set(0,0,dist*vk).applyQuaternion(q);cam.position.copy(ship.position).add(o);cam.quaternion.copy(q)}
 // Called by main.js right after the frame is drawn, while the picture is still in the canvas.
-function photoAfter(){if(!want)return;want=false;try{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.92);a.download='space-explorer-'+shotName.replace(/[^\w-]+/g,'-').toLowerCase()+'.jpg';document.body.appendChild(a);a.click();a.remove();
+function photoAfter(){if(!want)return;want=false;try{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.92);a.download='space-explorer-'+shotName.replace(/[^\w-]+/g,'-').toLowerCase()+'.jpg';document.body.appendChild(a);a.click();a.remove();S.photoSaved=true;
  $('photoTip').textContent='Saved';setTimeout(()=>{$('photoTip').textContent='Drag to move the camera · scroll or pinch to zoom'},2000)}catch(err){$('photoTip').textContent='Could not save the picture'}}
 onBindsChange(()=>{const k=btn.querySelector('kbd');if(k)k.textContent=keyLabel('photo')});
 S.photoCam=photoCam;S.photoAfter=photoAfter;
