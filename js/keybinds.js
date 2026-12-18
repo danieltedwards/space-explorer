@@ -17,6 +17,7 @@ const ACTIONS=[
  ['scan','Scan nearby body',['KeyC',null]],
  ['tour','Guided tour / next stop',['KeyT',null]],
  ['photo','Photo mode',['KeyP',null]],
+ ['const','Constellations (in Sol)',['KeyK',null]],
  ['enter','Enter system',['KeyE',null]],
  ['leave','Leave system',['KeyX',null]],
  ['gmap','Star map',['KeyM',null]],

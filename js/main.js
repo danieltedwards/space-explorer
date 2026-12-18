@@ -24,6 +24,7 @@ import './credits.js';
 import './scan.js';
 import './tour.js';
 import './photo.js';
+import './constsky.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
