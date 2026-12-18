@@ -23,7 +23,7 @@ function stopsFor(){const bs=S.bodies;
  return pl.concat(bs.filter(b=>b.sun&&b.obj!==S.sunMesh))}
 const canTour=()=>S.mode==='system'&&!S.trans&&S.started&&stopsFor().length>=2;
 function msg(t){const x=$('scanT');if(!x)return;x.textContent=t;x.classList.add('on');setTimeout(()=>x.classList.remove('on'),3500)}
-function go(i){if(!tour)return;if(i>=tour.stops.length){end('Tour complete. You visited '+tour.stops.length+' stops in '+S.curSys.name+'.');return}
+function go(i){if(!tour)return;if(i>=tour.stops.length){S.tourDone=true;end('Tour complete. You visited '+tour.stops.length+' stops in '+S.curSys.name+'.');return}
  tour.i=i;tour.phase='fly';tour.t=0;const b=tour.stops[i];setLock({body:b});label()}
 function begin(){if(!canTour()||tour)return;tour={sys:S.curSys,stops:stopsFor(),i:0,phase:'fly',t:0};go(0)}
 function end(m){if(!tour)return;if(tour.phase==='fly'&&S.lock)setLock(null);tour=null;label();if(m)msg(m)}
