@@ -20,7 +20,8 @@ const GOALS=[
  ['core','Heart of the galaxy','Reach Sagittarius A*, the black hole at the center of the Milky Way.',()=>{const l=lm();return!!l&&S.curSys.name==='Sagittarius A*'}],
  ['galaxy','Intergalactic','Jump to another galaxy.',()=>!!S.cur&&S.cur.id!=='mw'],
  ['photo','Snapshot','Save a picture in photo mode.',()=>!!S.photoSaved],
- ['voyager','Farthest traveler','Find and scan Voyager 1, the most distant human-made object.',()=>[...scans].some(k=>k.endsWith(':Voyager 1'))]];
+ ['voyager','Farthest traveler','Find and scan Voyager 1, the most distant human-made object.',()=>[...scans].some(k=>k.endsWith(':Voyager 1'))],
+ ['jwst','Golden mirror','Find and scan the James Webb Space Telescope, 1.5 million km beyond Earth.',()=>[...scans].some(k=>k.endsWith(':James Webb Space Telescope'))]];
 const done=new Set(load('spx_goals',[]));
 const toast=document.createElement('div');toast.id='goalT';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
 // list screen, styled like the credits screen

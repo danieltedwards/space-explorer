@@ -6,7 +6,7 @@ import {dotTex} from './textures.js';
 import {PR} from './renderer.js';
 import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
-import {addCraft} from './spacecraft.js';
+import {addCraft,addLagrange} from './spacecraft.js';
 import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 
@@ -102,7 +102,7 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  const s=Math.min(.35,.08*(20/d)**1.5)*(n==='Triton'?-1:1);
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
-function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);
+function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
  const yrs=sinceSnap();todayFacts(list);
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
