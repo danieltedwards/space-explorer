@@ -1,5 +1,6 @@
 // Engine hum and jump whoosh (Web Audio), discovery sounds (scan, goals), plus the sound toggle.
 import {$} from './core.js';
+import {buzz} from './phone.js';
 
 // ===== Audio =====
 let ac=null,eng,engG,sound=true;
@@ -26,7 +27,7 @@ const SFX={scan:len=>sweep(len||1.6),
  goal:()=>[[783.99,0],[1046.5,.12],[1318.5,.24],[1568,.36],[2093,.5]].forEach(([f,at])=>note(f,at,1.3,.055)),
  cancel:()=>note(220,0,.25,.05)};
 let sfxN=0;
-function sfx(name,arg){if(!ac||!sound||!SFX[name])return;try{if(ac.state==='suspended')ac.resume();sfxN++;return SFX[name](arg)}catch(e){}}
+function sfx(name,arg){buzz(name);if(!ac||!sound||!SFX[name])return;try{if(ac.state==='suspended')ac.resume();sfxN++;return SFX[name](arg)}catch(e){}}
 const sfxCount=()=>sfxN;
 $('bSnd').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound)});
 export {ac,audioInit,eng,engG,sfx,sfxCount,sound,whoosh};
