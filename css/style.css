@@ -214,3 +214,8 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #pcmp{display:none;margin-top:8px;align-items:center;gap:10px;font-size:11px;color:#cfe6ff;line-height:1.35}
 #pcmp svg{flex:none;max-width:60%}#pcmp p{margin:0;font-size:11px;color:#cfe6ff}#pcmp i{font-style:normal;font-weight:600;color:var(--hud)}
 .touch #pcard:not(.open) #pcmp{display:none!important}
+#dirSky{margin:2px 2px 6px;padding:2px 6px 8px;border-bottom:1px solid var(--line)}
+#dirSky p{margin:3px 0;font-size:12px;line-height:1.35;color:#cfe6ff}#dirSky b{font-weight:600;color:var(--hud)}
+.skyp{min-height:0;padding:0;border:0;background:none;color:var(--hud);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline dotted}
+.skyp.dim{color:#8aa0b8;font-weight:500}
+.touch #dirSky p{font-size:11px}
