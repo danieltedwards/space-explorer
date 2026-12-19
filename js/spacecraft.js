@@ -29,4 +29,39 @@ function addCraft(grp,list,toGame){let far=0;
   const body=probe(.45);body.lookAt(new V3());pg.add(body);far=Math.max(far,pg.position.length());
   list.push({name:n,type,fact,obj:pg,r:.6,craft:true,spin:0})}
  return far}
-export {CRAFT,addCraft};
+
+// ----- Observatories at the Sun-Earth Lagrange points -----
+// L1 and L2 are about 1.5 million km from Earth, toward and away from the Sun (about four times the Moon's distance; shortened here).
+// Each craft is drawn a little off the point because
+// they really fly wide "halo" orbits around it.
+const LPT=[
+ ['James Webb Space Telescope','L2',[0,5,0],'jwst','Space telescope (NASA, ESA, CSA; launched 2021)','The largest telescope in space. Its gold mirror, 6.5 m across, sees infrared light from the first galaxies, newborn stars and the air of exoplanets. A sunshield the size of a tennis court keeps it at -233 °C.'],
+ ['Euclid','L2',[0,-4,6],'euclid','Space telescope (ESA, launched 2023)','Mapping billions of galaxies across a third of the sky to measure dark matter and dark energy, the unseen 95% of the universe.'],
+ ['SOHO','L1',[0,3,4],'soho','Solar observatory (ESA and NASA, launched 1995)','Has watched the Sun nonstop for three decades from L1, warning of solar storms. Amateurs using its pictures have found more than 5,000 comets.']];
+const LD=40; // game units from Earth's center: beyond the Moon (about 17), shortened like every distance in Sol
+const lam=c=>new T.MeshLambertMaterial({color:c,side:T.DoubleSide});
+function hexMirror(r){const g=new T.Group(),m=lam(0x7a5a18),h=r*.18;
+ const cells=[[0,0]];for(let i=0;i<6;i++)cells.push([Math.cos(i*Math.PI/3+Math.PI/6)*h*1.75,Math.sin(i*Math.PI/3+Math.PI/6)*h*1.75]);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6+(i%2?0:Math.PI/6*0),d=i%2?h*3.03:h*3.5;cells.push([Math.cos(i*Math.PI/6)*d,Math.sin(i*Math.PI/6)*d])}
+ for(const [x,y] of cells.slice(1)){const c=new T.Mesh(new T.CircleGeometry(h*.95,6),m);c.position.set(x,y,0);c.rotation.z=Math.PI/6;g.add(c)}
+ return g}
+function model(kind){const g=new T.Group();
+ if(kind==='jwst'){ // sunshield (faces the Sun, +z here), mirror and boom on the cold side
+  const sh=new T.Mesh(new T.PlaneGeometry(1,1),lam(0x5d5468));sh.rotation.z=Math.PI/4;sh.scale.set(.9,.6,1);g.add(sh);
+  for(let i=1;i<3;i++){const l=sh.clone();l.position.z=-i*.025;g.add(l)}
+  const mir=hexMirror(.7);mir.position.set(0,.18,-.32);mir.rotation.x=.25;g.add(mir);
+  const sec=new T.Mesh(new T.CylinderGeometry(.008,.008,.42,5),lam(0x55524c));sec.rotation.x=Math.PI/2;sec.position.set(0,.18,-.5);g.add(sec);
+  const bus=new T.Mesh(new T.BoxGeometry(.18,.12,.12),lam(0x4a4640));bus.position.z=.1;g.add(bus)}
+ else if(kind==='euclid'){
+  const tube=new T.Mesh(new T.CylinderGeometry(.14,.14,.42,20),lam(0x5a5852));tube.rotation.x=Math.PI/2;g.add(tube);
+  const sh=new T.Mesh(new T.PlaneGeometry(.5,.55),lam(0x3c3e55));sh.position.set(0,.2,0);sh.rotation.x=Math.PI/2;sh.rotation.y=0;g.add(sh)}
+ else{ // SOHO: a box with two solar wings
+  const box=new T.Mesh(new T.BoxGeometry(.22,.22,.3),lam(0x6a5a30));g.add(box);
+  for(const sx of [-1,1]){const w=new T.Mesh(new T.PlaneGeometry(.42,.16),lam(0x2a3258));w.position.x=sx*.32;g.add(w)}}
+ const sp=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(.55,.85,1),transparent:true,opacity:.18,blending:ADD,depthWrite:false}));sp.scale.set(1.4,1.4,1);g.add(sp);
+ return g}
+function addLagrange(grp,list){const E=list.find(b=>b.name==='Earth');if(!E)return;const ep=E.obj.position,out=ep.clone().normalize(),up=new V3(0,1,0),side=new V3().crossVectors(out,up).normalize();
+ for(const [n,pt,[ox,oy,oz],kind,type,fact] of LPT){const pg=new T.Group();pg.position.copy(ep).addScaledVector(out,pt==='L2'?LD:-LD).addScaledVector(up,oy).addScaledVector(side,oz);grp.add(pg);
+  const body=model(kind);body.lookAt(pg.position.clone().sub(pg.position.clone().normalize()));pg.add(body); // +z toward the Sun
+  list.push({name:n,type,fact:fact+' It orbits the Sun-Earth '+pt+' point, about 1.5 million km '+(pt==='L2'?'beyond Earth, away from':'from Earth toward')+' the Sun.',obj:pg,r:.8,craft:true,spin:0})}}
+export {CRAFT,addCraft,addLagrange};
