@@ -3,6 +3,7 @@
 import {$,load,save} from './core.js';
 import {S} from './state.js';
 import {scans} from './scan.js';
+import {sfx} from './audio.js';
 
 const PLANETS=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
 const lm=()=>S.mode==='system'&&S.curSys&&S.curSys.lm;
@@ -39,6 +40,6 @@ function check(){if(!S.started||S.trans)return;for(const [id,t,,f] of GOALS){if(
 let last=performance.now(),acc=0;
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;if(acc>.5){acc=0;check()}
  if(tt>0){tt-=dt;if(tt<=0)toast.classList.remove('on')}
- else if(tq.length){toast.textContent='★ Goal reached: '+tq.shift()+'  ·  '+done.size+' of '+GOALS.length;toast.classList.add('on');tt=4}}
+ else if(tq.length){toast.textContent='★ Goal reached: '+tq.shift()+'  ·  '+done.size+' of '+GOALS.length;toast.classList.add('on');tt=4;sfx('goal')}}
 requestAnimationFrame(tick);
 export {GOALS};
