@@ -13,6 +13,19 @@ const DUR=1.6,scans=new Set(load('spx_scans',[]));
 const btn=document.createElement('button');btn.id='scanB';btn.innerHTML='<span></span><i></i>';document.body.appendChild(btn);
 const toast=document.createElement('div');toast.id='scanT';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
 const sheet=document.createElement('dl');sheet.id='pdata';$('pcard').insertBefore(sheet,$('pcr'));
+// Size next to Earth: two discs drawn to scale from the real diameter on the data sheet (Sol only).
+const cmp=document.createElement('div');cmp.id='pcmp';$('pcard').insertBefore(cmp,$('pcr'));
+const EARTH_KM=12756;
+function kmOf(b){const r=(SCAN_DATA[b.sun?'Sun':b.name]||[]).find(([k])=>/^(Diameter|Size|Nucleus)$/.test(k));if(!r)return 0;
+ const m=r[1].replace(/,/g,'').match(/[\d.]+/);return m?+m[0]:0}
+function sizeCmp(b){if(!S.curSys||!S.curSys.sol||b.name==='Earth')return '';const km=kmOf(b);if(!km)return '';
+ const k=km/EARTH_KM,big=Math.max(k,1),R=20,rb=Math.max(.8,R*k/big),re=Math.max(.8,R/big),W=rb*2+re*2+18;
+ const words=k>=1.5?(k>=10?Math.round(k):k.toFixed(1))+' times as wide as Earth':k>.95?'About the size of Earth':k>=.1?Math.round(k*100)+'% of Earth\'s width':'1/'+Math.round(1/k).toLocaleString()+' of Earth\'s width';
+ const col=b.sun?'#ffd27a':'#c9b8a0';
+ return '<svg viewBox="0 0 '+W.toFixed(1)+' '+(R*2+2)+'" width="'+W.toFixed(0)+'" height="'+(R*2+2)+'" aria-hidden="true">'+
+  '<circle cx="'+(rb+1).toFixed(2)+'" cy="'+(R+1)+'" r="'+rb.toFixed(2)+'" fill="'+col+'"/>'+
+  '<circle cx="'+(rb*2+12+re).toFixed(2)+'" cy="'+(R+1)+'" r="'+re.toFixed(2)+'" fill="#4f8fe0"/></svg>'+
+  '<p><i>'+esc(b.name)+'</i> and <i>Earth</i> to scale<br>'+words+'</p>'}
 let job=null,shownFor=null,toastT=0;
 const sysKey=()=>S.cur&&S.curSys?S.cur.id+':'+(S.curSys.real?'r'+S.curSys.name:S.curSys.lm?'l'+S.curSys.name:S.curSys.i!=null?S.curSys.i:S.curSys.name):'';
 const keyOf=b=>sysKey()+':'+b.name,isScanned=b=>scans.has(keyOf(b));
@@ -46,7 +59,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1
   // sit above the action button when it shows
   const act=$('act');btn.style.bottom=act.style.display==='block'?(innerHeight-act.getBoundingClientRect().top+8)+'px':''}
  const want=b&&isScanned(b)?b:null;
- if(want!==shownFor){shownFor=want;sheet.innerHTML=want?rows(want).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'<dt class="sc">Scanned</dt><dd class="sc">'+count()+' of '+S.bodies.length+' in '+esc(S.curSys.name)+'</dd>':'';sheet.style.display=want?'':'none'}
+ if(want!==shownFor){shownFor=want;sheet.innerHTML=want?rows(want).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'<dt class="sc">Scanned</dt><dd class="sc">'+count()+' of '+S.bodies.length+' in '+esc(S.curSys.name)+'</dd>':'';sheet.style.display=want?'':'none';const c=want?sizeCmp(want):'';cmp.innerHTML=c;cmp.style.display=c?'flex':'none'}
  if(toastT>0){toastT-=dt;if(toastT<=0)toast.classList.remove('on')}}
 requestAnimationFrame(tick);
 export {isScanned,scans,start as scanStart};
