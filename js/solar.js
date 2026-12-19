@@ -103,7 +103,7 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
 function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
- const yrs=sinceSnap();todayFacts(list);
+ const yrs=sinceSnap();todayFacts(list);realEarth(list);
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
@@ -154,4 +154,12 @@ function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot)return;if(!met|
    P.setXYZ(i*2,pA.x,pA.y,pA.z);P.setXYZ(i*2+1,pB.x,pB.y,pB.z);C.setXYZ(i*2,f,f*.95,f*.8);C.setXYZ(i*2+1,0,0,0)}else{C.setXYZ(i*2,0,0,0);C.setXYZ(i*2+1,0,0,0);HC.setXYZ(i,0,0,0)}}
  P.needsUpdate=true;C.needsUpdate=true;HP.needsUpdate=true;HC.needsUpdate=true}
 
+// Earth turns once a day at the real rate, set to the real time of day (so its night side, and city lights,
+// are where night is right now), and its axis leans the real way: the north pole tips toward ecliptic longitude
+// 90 degrees, so the north has winter in December and summer in June.
+const EARTH_SIGN=1,DAY=86400; // solar day, s (the Sun stays put in Sol)
+function realEarth(list){const E=list.find(b=>b.name==='Earth');if(!E||!E.body||!E.body.parent)return;
+ const tg=E.body.parent,p=E.obj.position,ang=Math.atan2(p.z,p.x),now=new Date(),h=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;
+ tg.rotation.set(23.44*D2R,0,0);E.body.rotation.y=Math.PI-ang+EARTH_SIGN*(h-12)/24*2*Math.PI;E.spin=EARTH_SIGN*2*Math.PI/DAY/.3;
+ E.fact+=' Day and night here match the real time on Earth right now.'}
 export {addSol,solAngle,solTick,toGame};
