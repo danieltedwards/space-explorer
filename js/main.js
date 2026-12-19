@@ -27,6 +27,7 @@ import './photo.js';
 import './constsky.js';
 import './home.js';
 import './goals.js';
+import './directory.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
