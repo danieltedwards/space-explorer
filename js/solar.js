@@ -174,4 +174,21 @@ function realMoon(list){const m=list.find(b=>b.name==='The Moon'),E=list.find(b=
  const days=Math.round((el/(2*Math.PI))*29.53*10)/10;
  m.fact+=' Tonight it is a '+ph.toLowerCase()+(/moon$/i.test(ph)?'':' moon')+', '+lit+'% lit ('+days+' days since new moon). It sits where it really is around Earth right now.';
  m.phase={name:ph,lit}}
+// ----- Tonight's sky, as seen from Earth -----
+// Which naked-eye planets are up in the evening or morning (by their angle from the Sun), the Moon's phase and next
+// full moon, and the next meteor shower peak. Used by the directory in Sol.
+const NAKED=['Mercury','Venus','Mars','Jupiter','Saturn'];
+// The major yearly meteor showers: [name, peak month, day, meteors an hour at best] (International Meteor Organization).
+const MAJOR=[['Quadrantids',1,3,110],['Lyrids',4,22,18],['Eta Aquariids',5,6,50],['Southern Delta Aquariids',7,30,25],['Perseids',8,12,100],['Orionids',10,21,20],['Leonids',11,17,15],['Geminids',12,14,150],['Ursids',12,22,10]];
+const wrap=a=>((a%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;
+function moonEl(date){const q=planetPos('Earth',date);return((moonNow(date).lon-Math.atan2(-q[1],-q[0]))%(2*Math.PI)+2*Math.PI)%(2*Math.PI)}
+function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan2(-E[1],-E[0]),up=[];
+ for(const n of NAKED){const q=planetPos(n,now),g=[q[0]-E[0],q[1]-E[1]],d=wrap(Math.atan2(g[1],g[0])-sun),el=Math.abs(d)*180/Math.PI;
+  const min=n==='Mercury'?18:n==='Venus'?15:20;if(el<min){up.push({n,when:'hidden in the Sun\'s glare',el,vis:false});continue}
+  up.push({n,el,vis:true,when:el>145?'up all night':d>0?'evening sky, '+(el>90?'high after dark':'in the west after sunset'):'morning sky, '+(el>90?'high before dawn':'in the east before sunrise')})}
+ const el=moonEl(now),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ let full=null,prev=el;for(let h=6;h<24*31;h+=6){const t=new Date(+now+h*36e5),e=moonEl(t);if(prev<Math.PI&&e>=Math.PI){full=t;break}prev=e}
+ const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
+ return{planets:up,moon:{ph,lit,full},shower:pk}}
+export {skyTonight};
 export {addSol,solAngle,solTick,toGame};

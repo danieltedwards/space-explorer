@@ -9,6 +9,7 @@ import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {tourEnd} from './tour.js';
 import {isScanned} from './scan.js';
 import {V3} from './core.js';
+import {skyTonight} from './solar.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
 const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
@@ -25,7 +26,17 @@ const dist=b=>Math.max(0,b.obj.getWorldPosition(wp).distanceTo(ship.position)-b.
 const fmt=d=>d<.01?'here':d<10?d.toFixed(2)+' AU':Math.round(d)+' AU';
 const avail=()=>S.started&&S.mode==='system'&&!S.trans&&!S.gOpen&&!S.mapOpen&&S.bodies.length>1;
 
-function render(){const L=$('dirL');L.textContent='';rows=[];const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+// In Sol: what's up in Earth's sky tonight, at the top of the list. Planet names fly you to the planet.
+const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function tonight(L){const k=skyTonight(),box=document.createElement('div');box.id='dirSky';
+ const h=document.createElement('h3');h.textContent="Tonight's sky from Earth";box.append(h);
+ const line=(t,lab)=>{const p=document.createElement('p');if(lab){const b=document.createElement('b');b.textContent=lab+' ';p.append(b)}p.append(t);box.append(p);return p};
+ line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.full&&k.moon.lit<99?' · full on '+fmtD(k.moon.full):''),'Moon');
+ for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
+  a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
+ if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
+ L.append(box)}
+function render(){const L=$('dirL');L.textContent='';rows=[];if(S.curSys&&S.curSys.sol)try{tonight(L)}catch(e){}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
   const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);
