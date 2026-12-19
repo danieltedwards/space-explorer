@@ -210,3 +210,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .drow span{grid-column:1;font-size:11px;opacity:.6}.drow i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;opacity:.8}
 .touch #dirP{width:min(300px,40vw)}.touch .drow{padding:5px 8px}
 .photo #dirB,.photo #dirP,.gopen #dirB{visibility:hidden}
+/* Size next to Earth on the data sheet (js/scan.js) */
+#pcmp{display:none;margin-top:8px;align-items:center;gap:10px;font-size:11px;color:#cfe6ff;line-height:1.35}
+#pcmp svg{flex:none;max-width:60%}#pcmp p{margin:0;font-size:11px;color:#cfe6ff}#pcmp i{font-style:normal;font-weight:600;color:var(--hud)}
+.touch #pcard:not(.open) #pcmp{display:none!important}
