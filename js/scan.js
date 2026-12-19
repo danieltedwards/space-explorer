@@ -7,6 +7,7 @@ import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {SCAN_DATA} from './scan-data.js';
 import {ship} from './ship.js';
 import {V3} from './core.js';
+import {sfx} from './audio.js';
 
 const DUR=1.6,scans=new Set(load('spx_scans',[]));
 const btn=document.createElement('button');btn.id='scanB';btn.innerHTML='<span></span><i></i>';document.body.appendChild(btn);
@@ -26,9 +27,9 @@ function rows(b){const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&
 function label(){const n=S.nearBody;btn.firstChild.textContent=n?(isScanned(n)?'Scanned ✓ ':'Scan ')+n.name+(isTouch?'':'  ('+keyLabel('scan')+')'):''}
 // Scan the nearest body, or a given one (the guided tour passes its stop, which may not be the nearest: Earth's Moon).
 const P=new V3(),inRange=b=>S.bodies.includes(b)&&b.obj.getWorldPosition(P).distanceTo(ship.position)-b.r<b.r*4+20;
-function start(b=S.nearBody){if(!b||!inRange(b)||job||S.mode!=='system'||S.trans||isScanned(b))return;job={b,t:0};btn.classList.add('busy')}
+function start(b=S.nearBody){if(!b||!inRange(b)||job||S.mode!=='system'||S.trans||isScanned(b))return;job={b,t:0,stop:sfx('scan',DUR)};btn.classList.add('busy')}
 function finish(b){scans.add(keyOf(b));save('spx_scans',[...scans]);const n=count(),N=S.bodies.length;
- toast.textContent='Scan complete: '+b.name+'  ·  '+S.curSys.name+' '+n+' of '+N+(n===N?'  ·  System fully scanned!':'');toast.classList.add('on');toastT=n===N?6:3.5;shownFor=null}
+ toast.textContent='Scan complete: '+b.name+'  ·  '+S.curSys.name+' '+n+' of '+N+(n===N?'  ·  System fully scanned!':'');toast.classList.add('on');toastT=n===N?6:3.5;shownFor=null;sfx(n===N?'system':'scanned')}
 btn.addEventListener('click',e=>{e.stopPropagation();start()});
 btn.addEventListener('pointerdown',e=>e.stopPropagation());
 addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||S.gOpen||S.mapOpen||(e.target&&e.target.tagName==='INPUT'))return;if(actionOf(e.code)==='scan')start()});
@@ -36,7 +37,7 @@ onBindsChange(label);
 let last=performance.now();
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;
  const b=S.mode==='system'&&!S.trans&&S.started?S.nearBody:null;
- if(job&&(!b||(job.b!==b&&!inRange(job.b)))){job=null;btn.classList.remove('busy')}
+ if(job&&(!b||(job.b!==b&&!inRange(job.b)))){if(job.stop){job.stop();sfx('cancel')}job=null;btn.classList.remove('busy')}
  if(job){job.t+=dt;btn.lastChild.style.width=Math.min(100,job.t/DUR*100)+'%';if(job.t>=DUR){const jb=job.b;job=null;btn.classList.remove('busy');finish(jb)}}
  else btn.lastChild.style.width='0';
  // once scanned the button steps aside (the card shows the data) unless the toast is still up
