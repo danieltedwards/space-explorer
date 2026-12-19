@@ -103,7 +103,7 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
 function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
- const yrs=sinceSnap();todayFacts(list);realEarth(list);
+ const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
@@ -162,4 +162,16 @@ function realEarth(list){const E=list.find(b=>b.name==='Earth');if(!E||!E.body||
  const tg=E.body.parent,p=E.obj.position,ang=Math.atan2(p.z,p.x),now=new Date(),h=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;
  tg.rotation.set(23.44*D2R,0,0);E.body.rotation.y=Math.PI-ang+EARTH_SIGN*(h-12)/24*2*Math.PI;E.spin=EARTH_SIGN*2*Math.PI/DAY/.3;
  E.fact+=' Day and night here match the real time on Earth right now.'}
+// The Moon sits at its real place around Earth today (low-precision lunar theory, good to about a degree),
+// moving at its real rate, so its phase seen from Earth is tonight's phase. Its card names the phase.
+const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+function moonNow(date){const d=(date-Date.UTC(2000,0,1,12))/864e5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*D2R,F=(93.272+13.22935*d)*D2R;
+ return{lon:(L+6.289*Math.sin(M))*D2R,lat:5.128*Math.sin(F)*D2R}}
+function realMoon(list){const m=list.find(b=>b.name==='The Moon'),E=list.find(b=>b.name==='Earth');if(!m||!m.moon||!E)return;
+ const now=new Date(),{lon}=moonNow(now),q=planetPos('Earth',now),sunLon=Math.atan2(-q[1],-q[0]);
+ m.moon.a=lon;m.moon.s=2*Math.PI/(27.32*86400);
+ const el=((lon-sunLon)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ const days=Math.round((el/(2*Math.PI))*29.53*10)/10;
+ m.fact+=' Tonight it is a '+ph.toLowerCase()+(/moon$/i.test(ph)?'':' moon')+', '+lit+'% lit ('+days+' days since new moon). It sits where it really is around Earth right now.';
+ m.phase={name:ph,lit}}
 export {addSol,solAngle,solTick,toGame};
