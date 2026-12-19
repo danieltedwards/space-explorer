@@ -1,4 +1,4 @@
-const C='spx-v41';
+const C='spx-v42';
 const ASSETS=[
  './',
  './index.html',
@@ -26,7 +26,7 @@ const ASSETS=[
  './js/constsky.js',
  './js/constellations.js',
  './js/home.js',
- './js/goals.js',
+ './js/goals.js','./js/directory.js',
  './js/gfx.js',
  './js/settings.js',
  './js/shaders.js',
