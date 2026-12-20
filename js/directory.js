@@ -11,6 +11,7 @@ import {isScanned} from './scan.js';
 import {V3} from './core.js';
 import {skyTonight} from './solar.js';
 import {beamStart} from './sunbeam.js';
+import {hzInfo,hzShown,hzToggle} from './hz.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
 const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
@@ -38,7 +39,15 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
  const bb=document.createElement('button');bb.id='beamB';bb.textContent='☀ Race a sunbeam to Neptune';bb.addEventListener('click',()=>{close();beamStart()});box.append(bb);
  L.append(box)}
-function render(){const L=$('dirL');L.textContent='';rows=[];if(S.curSys&&S.curSys.sol)try{tonight(L)}catch(e){}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+// Habitable zone of this star (js/hz.js): its edges in AU, which planets sit inside, and a button to draw it.
+const au=a=>a<.1?a.toFixed(3):a<10?a.toFixed(2):Math.round(a).toString();
+function habZone(L){const h=hzInfo();if(!h)return;const box=document.createElement('div');box.id='dirHz';
+ const t=document.createElement('h3');t.textContent='Habitable zone';const p=document.createElement('p');
+ p.textContent=au(h.ai)+' to '+au(h.ao)+' AU from the star, where a rocky planet with air could keep liquid water on its surface. '+
+  (h.inside.length?'Inside it: '+h.inside.join(', ')+'.':'No known planet orbits inside it.');
+ const b=document.createElement('button');b.id='hzB';const lab=()=>{b.textContent=hzShown()?'Hide the zone':'Show the zone';b.setAttribute('aria-pressed',hzShown())};lab();
+ b.addEventListener('click',()=>{hzToggle();lab()});box.append(t,p,b);L.append(box)}
+function render(){const L=$('dirL');L.textContent='';rows=[];try{habZone(L)}catch(e){}if(S.curSys&&S.curSys.sol)try{tonight(L)}catch(e){}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
   const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);
