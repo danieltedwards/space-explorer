@@ -225,3 +225,10 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #tipT b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hud);margin-bottom:2px}
 #tipT div{display:flex;gap:8px;margin-top:6px}#tipT button{min-height:28px;padding:0 10px;font-size:12px;border-color:var(--line)}
 .touch #tipT{font-size:12px;max-width:min(280px,34vw)}.touch #tipT button{min-height:26px;font-size:11px}
+/* Race a sunbeam (js/sunbeam.js) */
+#beamB{margin-top:8px;min-height:30px;padding:0 10px;font-size:12px;border-color:var(--amber);color:var(--amber)}
+#beamT{position:fixed;left:50%;bottom:max(130px,calc(env(safe-area-inset-bottom) + 120px));transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:6px 8px 6px 14px;font-size:12px;color:#ffe9c4;width:min(560px,80vw);box-sizing:border-box;font-variant-numeric:tabular-nums}
+#beamT.on{display:flex}#beamT b{color:var(--amber);font-weight:600;white-space:nowrap}#beamT span{opacity:.9;flex:1}
+#beamX{min-height:26px;padding:0 8px;border-color:var(--line)}
+.photo #beamT,.gopen #beamT{visibility:hidden}
+.touch #beamT{bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));font-size:11px}

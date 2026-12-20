@@ -10,6 +10,7 @@ import {tourEnd} from './tour.js';
 import {isScanned} from './scan.js';
 import {V3} from './core.js';
 import {skyTonight} from './solar.js';
+import {beamStart} from './sunbeam.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
 const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
@@ -35,6 +36,7 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
   a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
  if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
+ const bb=document.createElement('button');bb.id='beamB';bb.textContent='☀ Race a sunbeam to Neptune';bb.addEventListener('click',()=>{close();beamStart()});box.append(bb);
  L.append(box)}
 function render(){const L=$('dirL');L.textContent='';rows=[];if(S.curSys&&S.curSys.sol)try{tonight(L)}catch(e){}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
