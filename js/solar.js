@@ -190,5 +190,5 @@ function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan
  let full=null,prev=el;for(let h=6;h<24*31;h+=6){const t=new Date(+now+h*36e5),e=moonEl(t);if(prev<Math.PI&&e>=Math.PI){full=t;break}prev=e}
  const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
  return{planets:up,moon:{ph,lit,full},shower:pk}}
-export {skyTonight};
+export {skyTonight,planetPos};
 export {addSol,solAngle,solTick,toGame};
