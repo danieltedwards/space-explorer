@@ -58,6 +58,7 @@ addEventListener('resize',resize);resize();enterGalaxy('mw');
 // Info card: on phones the description shows for 6 s when a new card appears, then folds to its title; tap to open or fold it.
 let cardName='',cardT=0,cardPinned=false;$('pcard').addEventListener('pointerdown',e=>{e.stopPropagation();const pc=$('pcard');cardPinned=!pc.classList.contains('open');pc.classList.toggle('open',cardPinned);cardT=time});
 let last=performance.now(),frame=0,flashed=false,time=0,lastHl='';
+const apV=document.createElement('div');apV.id='apV';document.body.appendChild(apV);
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frame++;time+=dt;
  let I=0;
  if(S.trans){const t=S.trans;t.t+=dt;const p=t.t;
@@ -104,12 +105,16 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(S.mode==='galaxy'){S.gkT=densityK(S.systems,ship.position);let bd=12*S.gk;for(const s of S.systems){const d=s.pos.distanceTo(ship.position);if(d<bd){bd=d;S.nearSys=s}}}
   else{let bd=1e9;for(const b of S.bodies){const d=b.obj.getWorldPosition(tmp).distanceTo(ship.position)-b.r;if(d<b.r*4+20&&d<bd){bd=d;S.nearBody=b}}}
   S.cand=null;if(!S.lock){let bs=1e9;const gal=S.mode==='galaxy';for(const s of gal?S.systems:S.bodies){const p=gal?s.pos:s.obj.getWorldPosition(tmp3);tmp.copy(p).sub(ship.position);const d=tmp.length();if(d>(gal?1100:2200)||d<(s.r||0)+(gal?2*S.gk:2))continue;const c=tmp.dot(fwd)/d;if(c<.94)continue;const sc=d*(1+(1-c)*30)*(s.lm?.5:1);if(sc<bs){bs=sc;S.cand=s}}if(S.cand===S.nearSys||S.cand===S.nearBody)S.cand=null}
+  // distance and time left on the autopilot, e.g. " · 0.52 AU · 14 s"
+  const apLeft=()=>{const e=S.apEta;if(!e||e.lock!==S.lock)return '';const ly=e.x*S.lyU,dist=S.mode==='galaxy'?(ly<10?ly.toFixed(1):Math.round(ly).toLocaleString())+' ly':(e.x/AU<.01?'<0.01':(e.x/AU).toFixed(2))+' AU',t=Math.ceil(e.t);return ' · '+dist+' · '+(t<60?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':''))};
   const act=$('act'),out=S.mode==='system'&&ship.position.length()>S.sysEdge,K=a=>isTouch?'':'  ('+keyLabel(a)+')';S.actState=null;
   if(S.mode==='galaxy'&&S.nearSys&&!S.lock){S.actState='enter';act.textContent=(S.nearSys.lm?'Explore ':'Enter the ')+S.nearSys.name+(S.nearSys.lm?'':' system')+K('enter')}
   else if(out&&!S.lock){S.actState='leave';act.textContent='Leave this '+(S.curSys.lm?'area':'system')+K('leave')}
-  else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+' · cancel'+K('lock')}
+  else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+apLeft()+' · cancel'+K('lock')}
   else if(S.cand){S.actState='lock';act.textContent=(S.mode==='galaxy'?'Lock on ':'Fly to ')+S.cand.name+K('lock')}
   act.style.display=S.actState?'block':'none';
+  // In the galaxy, how long a real probe would take: Voyager 1 cruises at about 17 km/s, 3.6 AU a year, so ~17,600 years per light-year.
+  {const e=S.apEta,on=S.mode==='galaxy'&&S.lock&&e&&e.lock===S.lock&&e.x*S.lyU>.05;apV.style.display=on?'block':'none';if(on){const y=e.x*S.lyU*17600,r=y<1e4?Math.round(y/100)*100:y<1e6?Math.round(y/1e3)*1e3:Math.round(y/1e5)*1e5,t='Voyager 1 would need '+r.toLocaleString()+' years for this trip';if(apV.textContent!==t)apV.textContent=t}}
   const pc=$('pcard'),card=(n,t,f,im)=>{pc.style.display='block';if(n!==cardName){cardName=n;cardT=time;pc.classList.add('open')}else if(isTouch&&time-cardT>6&&!cardPinned)pc.classList.remove('open');$('pn').textContent=n;$('pt').textContent=t;$('pf').textContent=f;$('pcr').textContent=im?credit(im):''};
   if(S.nearBody)card(S.nearBody.name,S.nearBody.type,S.nearBody.fact);else if(S.mode==='galaxy'&&S.nearSys)card(S.nearSys.name,sysType(S.nearSys)+(visSys.has(S.cur.id+':'+S.nearSys.i)?' · visited':''),sysFact(S.nearSys),S.nearSys.lm&&S.nearSys.lm.img);
   else if(S.mode==='system'&&S.curSys.lm)card(S.curSys.name,S.curSys.lm.sub,S.curSys.lm.fact,S.curSys.lm.img);else pc.style.display='none';
