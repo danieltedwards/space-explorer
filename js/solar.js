@@ -161,7 +161,23 @@ const EARTH_SIGN=1,DAY=86400; // solar day, s (the Sun stays put in Sol)
 function realEarth(list){const E=list.find(b=>b.name==='Earth');if(!E||!E.body||!E.body.parent)return;
  const tg=E.body.parent,p=E.obj.position,ang=Math.atan2(p.z,p.x),now=new Date(),h=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;
  tg.rotation.set(23.44*D2R,0,0);E.body.rotation.y=Math.PI-ang+EARTH_SIGN*(h-12)/24*2*Math.PI;E.spin=EARTH_SIGN*2*Math.PI/DAY/.3;
- E.fact+=' Day and night here match the real time on Earth right now.'}
+ E.fact+=' Day and night here match the real time on Earth right now.';aurora(E)}
+// Auroras: rings of glowing curtains around both poles, about 100 to 300 km up, where particles from the Sun hit the
+// upper air (green from oxygen low down, red higher up). Brightest on the night side. Centred on the geographic poles
+// for simplicity (the real ovals sit around the magnetic poles, a few degrees off).
+const AUR_VS=`varying vec2 vUv;varying vec3 vWP;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const AUR_FS=`uniform float uT;uniform vec3 uCen;varying vec2 vUv;varying vec3 vWP;
+void main(){float a=vUv.x*6.2831853,h=vUv.y;
+ float n=.5+.5*sin(a*9.+uT*.25+sin(a*3.-uT*.1)*2.);n*=.7+.3*sin(a*31.-uT*.6+sin(a*5.)*3.);n=pow(max(n,0.),1.2);
+ float v=smoothstep(0.,.18,h)*pow(1.-h,1.3);vec3 col=mix(vec3(.15,1.,.45),vec3(1.,.25,.45),smoothstep(.55,1.,h));
+ vec3 up=normalize(vWP-uCen),toSun=normalize(-uCen);float night=smoothstep(.2,-.3,dot(up,toSun));
+ gl_FragColor=vec4(col*n*v*(.12+.88*night)*1.35,1.);}`;
+function aurora(E){const R=E.r,g=new T.Group();
+ for(const sgn of [1,-1]){const lat=67*D2R,rr=R*1.035*Math.cos(lat),hh=R*.1,geo=new T.CylinderGeometry(rr,rr*1.04,hh,160,1,true);
+  const m=new T.ShaderMaterial({uniforms:{uT:{value:0},uCen:{value:new V3()}},vertexShader:AUR_VS,fragmentShader:AUR_FS,transparent:true,blending:ADD,depthWrite:false,side:T.DoubleSide});
+  const ring=new T.Mesh(geo,m);ring.position.y=sgn*(R*1.035*Math.sin(lat)+hh*.2);if(sgn<0)ring.rotation.x=Math.PI;
+  ring.onBeforeRender=()=>{m.uniforms.uT.value=performance.now()/1000;E.obj.getWorldPosition(m.uniforms.uCen.value)};g.add(ring)}
+ E.body.add(g);E.fact+=' Green auroras glow around both poles, where particles from the Sun hit the upper air.'}
 // The Moon sits at its real place around Earth today (low-precision lunar theory, good to about a degree),
 // moving at its real rate, so its phase seen from Earth is tonight's phase. Its card names the phase.
 const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
