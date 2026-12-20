@@ -54,3 +54,28 @@ export const SCAN_DATA={
  '1P/Halley':R(['Nucleus','15 × 8 km'],['Orbit','76 years'],['Closest to the Sun','0.59 AU'],['Last seen','1986'],['Next visit','2061']),
  '109P/Swift-Tuttle':R(['Nucleus','26 km'],['Orbit','133 years'],['Last seen','1992'],['Next visit','2126'],['Notable','The largest object that regularly passes near Earth'])
 };
+
+// Data sheets for the Milky Way's landmarks (black holes, neutron stars, famous stars, nebula stars). Rounded figures
+// from NASA, ESA, ESO, the Event Horizon Telescope collaboration and the discovery papers; distances are best estimates.
+export const LM_DATA={
+ 'Sagittarius A*':R(['Mass','4.3 million Suns'],['Event horizon','About 25 million km across (18 Suns wide)'],['Distance','About 26,700 light-years'],['First image','2022, Event Horizon Telescope'],['Proof','Stars like S2 whip around it; Nobel Prize 2020']),
+ 'S2':R(['Type','Hot blue star, about 10 to 15 Suns'],['Orbit','16 years around Sagittarius A*'],['Closest pass','About 120 AU (four times Neptune\'s distance), at 7,700 km/s'],['Last closest pass','May 2018']),
+ 'M87*':R(['Mass','6.5 billion Suns'],['Event horizon','About 38 billion km across, bigger than our solar system out to Pluto'],['Distance','About 53 million light-years'],['First image','April 2019, the first picture of a black hole'],['Jet','About 5,000 light-years long']),
+ 'Cygnus X-1':R(['Mass','About 21 Suns'],['Distance','About 7,200 light-years'],['Orbit','5.6 days with its blue supergiant'],['Found','1964, an X-ray source; the first object widely accepted as a black hole']),
+ 'HDE 226868':R(['Type','Blue supergiant'],['Mass','About 40 Suns'],['Surface','About 31,000 °C'],['Fate','Its gas is being pulled into Cygnus X-1']),
+ 'Gaia BH1':R(['Mass','About 9.6 Suns'],['Distance','About 1,560 light-years, the nearest known black hole'],['Found','2022, from the wobble of its star seen by ESA\'s Gaia'],['Feeding','None: it is quiet and dark']),
+ 'Gaia BH1 star':R(['Type','Sun-like star (G type)'],['Mass','About 0.93 Suns'],['Orbit','185 days around the black hole']),
+ 'Vela Pulsar':R(['Spin','11 times a second (every 89 ms)'],['Size','About 20 km across'],['Distance','About 959 light-years'],['Age','About 11,000 years']),
+ 'PSR B1919+21':R(['Spin','Once every 1.34 s'],['Found','1967 by Jocelyn Bell Burnell: the first pulsar ever found'],['Nickname','LGM-1, "little green men", before anyone knew what it was']),
+ 'PSR J0737-3039A':R(['Spin','44 times a second (every 22.7 ms)'],['Partner','Another pulsar, B'],['Orbit','2.4 hours'],['Fame','The only known double pulsar; it confirms Einstein\'s general relativity to 0.01%']),
+ 'PSR J0737-3039B':R(['Spin','Once every 2.8 s'],['Partner','Pulsar A'],['Orbit','2.4 hours'],['Fate','The pair will merge in about 85 million years']),
+ 'SGR 1806-20':R(['Type','Magnetar'],['Magnetic field','About a thousand trillion times Earth\'s'],['Spin','Once every 7.6 s'],['Giant flare','27 December 2004: in a fifth of a second it gave off more energy than the Sun does in 100,000 years']),
+ 'Crab Pulsar':R(['Spin','30 times a second (every 33 ms)'],['Born','Supernova seen in 1054'],['Distance','About 6,500 light-years'],['Power','Lights up the whole Crab Nebula']),
+ 'Cas A neutron star':R(['Age','About 340 years (light reached Earth around 1680)'],['Found','1999, in the first image from NASA\'s Chandra X-ray telescope'],['Distance','About 11,000 light-years']),
+ 'Betelgeuse':R(['Type','Red supergiant'],['Size','About 760 times the Sun\'s width'],['Surface','About 3,300 °C'],['Distance','About 550 to 650 light-years'],['Great Dimming','2019 to 2020, from a cloud of dust it puffed out'],['Fate','Will explode as a supernova, maybe in 100,000 years']),
+ 'Rigel':R(['Type','Blue supergiant'],['Size','About 80 times the Sun\'s width'],['Brightness','About 120,000 Suns'],['Surface','About 11,800 °C'],['Distance','About 860 light-years']),
+ 'Antares':R(['Type','Red supergiant'],['Size','About 680 times the Sun\'s width'],['Surface','About 3,300 °C'],['Distance','About 550 light-years'],['Name','"Rival of Mars", for its red color']),
+ 'Deneb':R(['Type','White supergiant'],['Brightness','About 200,000 Suns, one of the most luminous stars we can see'],['Size','About 200 times the Sun\'s width'],['Distance','About 2,600 light-years (uncertain)']),
+ 'Polaris':R(['Type','Yellow supergiant, a Cepheid variable'],['Size','About 46 times the Sun\'s width'],['Distance','About 430 light-years'],['Pulses','Brightens and dims every 4 days'],['North Star','Within a degree of the sky\'s north pole']),
+ 'Ring Nebula white dwarf':R(['Type','White dwarf'],['Surface','About 125,000 °C'],['Size','About Earth\'s size'],['Made','The nebula is its outer layers, puffed off about 4,000 years ago']),
+ 'Helix white dwarf':R(['Type','White dwarf'],['Surface','About 100,000 °C'],['Distance','About 650 light-years'],['Made','The Helix is its old outer layers, about 10,000 years old'])};
