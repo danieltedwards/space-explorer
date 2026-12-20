@@ -30,7 +30,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1
  if(!S.curSys||!S.curSys.sol||S.sysRoot!==run.root){stop();return}
  run.t+=dt*SPEED;const au=run.t/LS,R=gameR(au);run.g.scale.set(R,1,R);
  const fade=run.i>=run.stops.length?Math.max(0,1-(run.t-run.stops[run.stops.length-1].t)/(SPEED*6)):1;run.g.children.forEach((l,j)=>l.material.opacity=[.95,.55,.3][j]*fade);
- while(run.i<run.stops.length&&run.t>=run.stops[run.i].t){const s=run.stops[run.i++];run.note='Reached '+s.n+' after '+fmt(s.t)+(s.n==='Neptune'?'. Voyager 1 is about a light-day away.':'');sfx('scanned')}
+ while(run.i<run.stops.length&&run.t>=run.stops[run.i].t){const s=run.stops[run.i++];if(s.n==='Neptune')S.beamDone=true;run.note='Reached '+s.n+' after '+fmt(s.t)+(s.n==='Neptune'?'. Voyager 1 is about a light-day away.':'');sfx('scanned')}
  hud.firstChild.textContent='Sunlight · '+fmt(run.t)+' real time';hud.children[1].textContent=run.note+' (60× faster)';
  if(fade<=0)stop()}
 requestAnimationFrame(tick);
