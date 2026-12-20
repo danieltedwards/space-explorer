@@ -29,6 +29,7 @@ import './home.js';
 import './goals.js';
 import './directory.js';
 import './tips.js';
+import './homestar.js';
 import {$,isTouch} from './core.js';
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
@@ -124,6 +125,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(vis){l.d.style.display='block';if(!l.w){l.w=l.d.offsetWidth-20;l.h=l.d.offsetHeight-16}const x=(p.x*.5+.5)*W-5,y=(-p.y*.5+.5)*H-9,x2=x+l.w,y2=y+l.h;
    if(!l.item.tg&&placed.some(r=>x<r[2]+6&&x2>r[0]-6&&y<r[3]+3&&y2>r[1]-3))vis=false;else{placed.push([x,y,x2,y2]);if(l.item.sys)hl.push(l.item.sys.gi)}}
   l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W-5}px,${(-p.y*.5+.5)*H-9}px)`}
+ if(S.homeStar)S.homeStar(W,H,hudTop);
  const sg=S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.sysGeo,hk=hl.join();if(sg&&hk!==lastHl){const a=sg.attributes.hl.array;a.fill(0);for(const i of hl)a[i]=1;sg.attributes.hl.needsUpdate=true;lastHl=hk}
  if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;$('spdv').textContent=S.mode==='galaxy'?Math.round(v*S.lyU).toLocaleString():Math.round(v/AU*499).toLocaleString();
   const tb=$('thrbar');tb.style.width=(boost?100:st.thr*100)+'%';tb.classList.toggle('boost',boost);$('gfill').style.height=(boost?100:st.thr*82)+'%';$('gfill').style.background=boost?'var(--amber)':''}
