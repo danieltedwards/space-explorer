@@ -4,7 +4,7 @@
 import {$,isTouch,load,save} from './core.js';
 import {S,AU} from './state.js';
 import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
-import {SCAN_DATA} from './scan-data.js';
+import {SCAN_DATA,LM_DATA} from './scan-data.js';
 import {ship} from './ship.js';
 import {V3} from './core.js';
 import {sfx} from './audio.js';
@@ -32,7 +32,7 @@ const keyOf=b=>sysKey()+':'+b.name,isScanned=b=>scans.has(keyOf(b));
 const count=()=>{let n=0;for(const b of S.bodies)if(isScanned(b))n++;return n};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // The data sheet for a body: real figures for Sol, otherwise what the game holds (type, size, distance from its star).
-function rows(b){const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];
+function rows(b){const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
  const r=[['Type',b.type]];
  if(!b.sun&&!b.moon&&b.body&&b.obj&&S.sunMesh){const d=b.obj.position.length();if(d>0&&!(S.curSys&&S.curSys.lm))r.push(['From its star','About '+((d/AU)**2).toFixed(d<AU?2:1)+' AU'])}
  if(S.curSys&&!S.curSys.sol&&!S.curSys.real&&!S.curSys.lm)r.push(['Note','This system is generated, not a real star']);
