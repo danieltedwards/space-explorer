@@ -117,6 +117,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 10ar. Habitable zone (js/hz.js): Kopparapu 2014 conservative limits from star Teff (spectral subclass) and L (catalog, else back-worked from a planet's equilibrium temperature); box at the top of the Directory with planets inside + 'Show the zone' green ring (spx_hz, off by default), placed by the system's own AU-to-game scale from its planets. SW spx-v56.
 10as. Explored small worlds in Sol (js/visited-data.js VISITED: Bennu, Ryugu, Itokawa, Eros, Didymos, Apophis, Psyche, 67P, Arrokoth with JPL elements + epoch; placed today in solar.js addSol), scan data sheets, goal 'Sample return' (21 goals). scan.js kmOf now reads meters. SW spx-v57.
 10at. Slow-device offer (js/gfx.js): 12 s in a row under 30 fps while flying shows #gfxOffer once per session: 'Switch to <next quality> and restart' (saves spx_gfx, reloads), 'Not now', 'Don't ask again' (gfx.noAsk). SW spx-v58.
+10au. Today's target (js/daily.js): one unscanned object a day (SCAN_DATA Sol keys + LM_DATA landmarks, hash of local date), clues = first 3 data-sheet rows with the name blanked; box at top of Goals, clue toast ~8 s after launch, found toast + streak (spx_daily). SW spx-v59.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
