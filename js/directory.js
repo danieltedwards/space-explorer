@@ -10,6 +10,7 @@ import {tourEnd} from './tour.js';
 import {isScanned} from './scan.js';
 import {V3} from './core.js';
 import {skyTonight} from './solar.js';
+import {nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
 
@@ -37,6 +38,12 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
   a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
  if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
+ // seasons and eclipses (js/skycal.js)
+ const s=nextSeason(),sd=Math.round((new Date(s.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+ line(sd<=0?'today: '+s.say+'.':fmtD(s.d)+', in '+sd+' day'+(sd>1?'s':''),sd<=0?s.n:'Next: '+s.n);
+ const fy=e=>e.d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+ nextEclipses().forEach((e,i)=>{const kind=e.t.toLowerCase()+' '+e.k+' eclipse',lab=i===0?'Next eclipse':'Next total '+e.k;
+  line(fy(e)+(i===0?', '+kind:'')+(e.dur?', '+(e.k==='solar'?'up to ':'')+e.dur:'')+(e.k==='solar'?', seen from '+e.w:', seen wherever the Moon is up'),lab)});
  const bb=document.createElement('button');bb.id='beamB';bb.textContent='☀ Race a sunbeam to Neptune';bb.addEventListener('click',()=>{close();beamStart()});box.append(bb);
  L.append(box)}
 // Habitable zone of this star (js/hz.js): its edges in AU, which planets sit inside, and a button to draw it.
