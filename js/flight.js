@@ -7,7 +7,7 @@ import {clamp,dz,held,mx,my,steer,tBoost,tStick} from './input.js';
 
 // ===== Flight =====
 function fly(dt){let pi=0,yi=0;
- if(steer){pi=-dz((my-innerHeight/2)/(innerHeight/2));yi=-dz((mx-innerWidth/2)/(innerWidth/2))}
+ if(steer&&!S.looking){pi=-dz((my-innerHeight/2)/(innerHeight/2));yi=-dz((mx-innerWidth/2)/(innerWidth/2))}
  pi+=(held('pitchUp')?1:0)-(held('pitchDown')?1:0)-tStick.y;yi+=(held('turnLeft')?1:0)-(held('turnRight')?1:0)-tStick.x;
  if(S.lock){if(Math.abs(pi)+Math.abs(yi)>.6)setLock(null);else{autopilot(dt);return}}
  if(held('throttleUp'))st.thr=Math.min(1,st.thr+dt*.7);if(held('throttleDown'))st.thr=Math.max(0,st.thr-dt*.7);
