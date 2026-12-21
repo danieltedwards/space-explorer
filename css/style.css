@@ -249,3 +249,11 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #gfxOffer button{font-size:12px;padding:5px 12px;min-height:32px}#gfxGo{border-color:var(--amber);color:var(--amber)}
 .touch #gfxOffer{top:max(70px,calc(env(safe-area-inset-top) + 64px))}
 .gopen #gfxOffer{visibility:hidden}
+/* Today's target (js/daily.js): box at the top of Goals, and its toasts */
+#daily{border:1px solid var(--hud);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:rgba(120,200,255,.06)}
+#daily h3{margin:0 0 4px;font-size:15px;color:var(--hud)}#daily p{margin:4px 0 0;font-size:13px;color:var(--dim)}#daily .streak{color:var(--amber)}
+#daily dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:13px}#daily dt{color:var(--hud)}#daily dd{margin:0}
+#dailyT{position:fixed;left:50%;top:max(166px,calc(env(safe-area-inset-top) + 156px));transform:translate(-50%,-10px);z-index:5;background:var(--panel);border:1px solid var(--hud);border-radius:10px;padding:8px 16px;font-size:14px;color:#dfefff;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:min(560px,calc(100vw - 40px));text-align:center}
+#dailyT.on{opacity:1;transform:translate(-50%,0)}.gopen #dailyT,.photo #dailyT{visibility:hidden}
+.touch #dailyT{top:max(120px,calc(env(safe-area-inset-top) + 112px))}
+@media (max-height:500px){#daily{padding:5px 10px;margin-bottom:8px}#daily dl,#daily p{font-size:12px}}

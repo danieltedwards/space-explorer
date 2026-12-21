@@ -27,6 +27,7 @@ import './photo.js';
 import './constsky.js';
 import './home.js';
 import './goals.js';
+import './daily.js';
 import './directory.js';
 import './tips.js';
 import './homestar.js';
