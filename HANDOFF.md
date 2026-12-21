@@ -121,6 +121,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 10av. Sky calendar (js/skycal.js): next solstice/equinox (Meeus table 27.a mean instants) and next eclipses (table 2027-2031 from Wikipedia lists; extend after 2031) in Sol's Directory 'Tonight's sky'. SW spx-v60.
 10aw. Star surfaces (sunMat in shaders.js): limb darkening, granulation, sunspots in mid-latitude bands, faculae; cool stars (uCol.r-uCol.b) get spots and orange tint, hot A/F/B stars stay white and smooth. Exposure by camera distance in radii (vK): detail within ~5 radii, dazzle from 12+. SW spx-v61.
 10ax. Look around (js/look.js): right-drag (or Alt+drag) on the 3D view or a name label orbits the camera round the ship via S.lookCam in main.js; eases back on release; S.looking pauses mouse steering (flight.js). Uses pointer events because label pointerdown preventDefault kills mouse events. Desktop only; tip 'look'. SW spx-v62.
+10ay. Phone look around (look.js): two fingers on the same half of #touch = look (capture listeners stop input.js; tStick zeroed, knob hidden); one thumb per half stays steer+throttle. Tip 'look' now for touch too. SW spx-v63.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
