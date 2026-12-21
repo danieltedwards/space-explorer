@@ -243,3 +243,9 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #dirHz{margin:0 0 10px;padding:8px 10px;border:1px solid rgba(80,240,120,.25);border-radius:10px;background:rgba(40,200,90,.06)}
 #dirHz h3{margin:0 0 4px;color:#7ff0a0}#dirHz p{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--dim)}
 #hzB{font-size:12px;padding:5px 12px;min-height:30px;border-color:rgba(80,240,120,.45);color:#9ff5b8}
+/* Offer to lower graphics quality when the frame rate stays low (js/gfx.js) */
+#gfxOffer{position:fixed;left:50%;top:max(118px,calc(env(safe-area-inset-top) + 108px));transform:translateX(-50%);z-index:6;display:none;width:min(440px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--hud);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.4;color:#dfefff}
+#gfxOffer.on{display:block}#gfxOffer div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#gfxOffer button{font-size:12px;padding:5px 12px;min-height:32px}#gfxGo{border-color:var(--amber);color:var(--amber)}
+.touch #gfxOffer{top:max(70px,calc(env(safe-area-inset-top) + 64px))}
+.gopen #gfxOffer{visibility:hidden}
