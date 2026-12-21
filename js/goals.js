@@ -26,6 +26,7 @@ const GOALS=[
  ['dwarfs','Small worlds','Scan the dwarf planets Ceres, Pluto, Eris, Makemake and Haumea.',()=>DWARFS.every(has)],
  ['beam','Speed of light','Race a sunbeam all the way to Neptune (Directory in Sol).',()=>!!S.beamDone],
  ['hop','Star hopper','Visit 10 different star systems or landmarks.',()=>visits.size>=10],
+ ['samples','Sample return','Scan Bennu, Ryugu and Itokawa, the asteroids spacecraft brought pieces home from.',()=>['Bennu','Ryugu','Itokawa'].every(has)],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
