@@ -28,6 +28,7 @@ import './constsky.js';
 import './home.js';
 import './goals.js';
 import './daily.js';
+import './look.js';
 import './directory.js';
 import './tips.js';
 import './homestar.js';
@@ -93,6 +94,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // camera
  camQ.slerp(ship.quaternion,1-Math.exp(-dt*8));off.set(0,.27,1.6+sf*.25+(boost?.45:0)).multiplyScalar(vk*CAM_BACK).applyQuaternion(camQ);cam.position.copy(ship.position).add(off);cam.quaternion.copy(camQ);
  const sh=(boost?.012:0)+(S.trans&&S.trans.kind==='jump'&&S.trans.t<.9?S.trans.t*.03:0);if(sh)cam.position.add(off.set((Math.random()-.5)*sh*vk,(Math.random()-.5)*sh*vk,0));
+ if(S.lookCam&&!S.trans)S.lookCam(cam,ship); // look around (look.js): right-drag swings the camera round the ship
  if(S.photoCam)S.photoCam(cam,vk); // photo mode (photo.js) swings the camera around the frozen ship
  const fov=62+(boost?12:0)+40*I;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));cam.updateProjectionMatrix()}
  const sScale=ren.getDrawingBufferSize(v2).y/(2*Math.tan(cam.fov*Math.PI/360));for(const m of starMats)m.uniforms.uScale.value=sScale;
