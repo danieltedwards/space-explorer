@@ -51,8 +51,20 @@ void main(){float t=(vR-uIn)/(uOut-uIn);float n=n3(vec3(t*70.,uSeed,0.))*.6+n3(v
  else{a=(.25+.75*n)*smoothstep(0.,.06,t)*smoothstep(1.,.88,t);a*=1.-.85*smoothstep(.025,0.,abs(t-.62));}
  vec3 dir=normalize(-vWP),oc=uCen-vWP;float tc=dot(oc,dir),d2=dot(oc,oc)-tc*tc;float sh=tc>0.?smoothstep(uPR*uPR*.9,uPR*uPR*1.05,d2):1.;
  gl_FragColor=vec4(c*(.12+.7*sh),min(1.,a)*.92);}`});
-const sunMat=col=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uTime:{value:0}},vertexShader:VS,fragmentShader:`uniform vec3 uCol;uniform float uTime;varying vec3 vP,vWN,vWP;${NOISE}
-void main(){vec3 N=normalize(vWN),V=normalize(cameraPosition-vWP);float n=fbm(vP*4.+vec3(uTime*.04));float g=fbm(vP*14.-vec3(uTime*.08));vec3 c=uCol*(1.15+.7*n)+vec3(1.,.95,.85)*g*.45;c*=.6+.55*max(dot(N,V),0.);gl_FragColor=vec4(c*1.35,1.);}`});
+// Star surface: limb darkening (the edge is cooler and dimmer, I = 0.4 + 0.6*mu^0.7 roughly as on the Sun), boiling granulation,
+// and a few sunspots with penumbras in the mid-latitude bands where sunspots form. Kept near the bloom threshold so the disc
+// shows detail up close (within about 5 radii; it brightens back to a dazzle from 12 radii out); the glow sprites around the star still give the dazzle.
+const sunMat=col=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uTime:{value:0}},vertexShader:`varying vec3 vP,vWN,vWP;varying float vK;void main(){vP=normalize(position);vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;
+ vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vK=distance(cameraPosition,c)/distance(w.xyz,c);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`uniform vec3 uCol;uniform float uTime;varying vec3 vP,vWN,vWP;varying float vK;${NOISE}
+void main(){vec3 N=normalize(vWN),V=normalize(cameraPosition-vWP);float mu=max(dot(N,V),0.);vec3 p=vP,sd=uCol*7.3;
+ float cv=smoothstep(.0,.25,uCol.r-uCol.b); // cool stars (G, K, M) boil and get spots; hot ones (A, F, B) are smoother
+ float c1=n3(p*120.+vec3(uTime*.08)),c2=n3(p*260.-vec3(uTime*.12));float gran=1.-abs(c1*2.-1.);gran=mix(.6,gran*.75+c2*.25,smoothstep(14.,4.,vK)*(.25+.75*cv));
+ float big=fbm(p*7.+sd+vec3(uTime*.003)),lat=abs(p.y),band=smoothstep(.06,.14,lat)*smoothstep(.6,.42,lat)*cv;
+ float pen=smoothstep(.64,.68,big)*band,umb=smoothstep(.695,.72,big)*band,fac=smoothstep(.54,.62,big)*band*(1.-mu);
+ vec3 hot=mix(uCol,uCol*vec3(1.,.74,.38),.6*cv);
+ vec3 c=hot*(.82+.3*gran);c*=1.-.5*pen-.42*umb;c+=hot*fac*.4;
+ c*=(.42+.58*pow(mu,.6))*mix(mix(vec3(1.,.85,.7),vec3(1.,.6,.35),cv),vec3(1.),pow(mu,.4));
+ gl_FragColor=vec4(c*mix(1.08,1.5,smoothstep(5.,12.,vK)),1.);}`});
 const outlineMat=(t,col=0x04060c)=>new T.ShaderMaterial({uniforms:{uT:{value:t},uC:{value:new T.Color(col)}},side:T.BackSide,vertexShader:`uniform float uT;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*uT,1.);}`,fragmentShader:`uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}`});
 const diskMat=()=>new T.ShaderMaterial({uniforms:{uTime:{value:0}},transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide,
  vertexShader:`varying vec2 vXY;void main(){vXY=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
