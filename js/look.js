@@ -1,7 +1,10 @@
 // Look around: hold the right mouse button and drag to swing the camera around the ship (on a trackpad: hold Alt,
 // click and drag). Let go and it eases back behind the ship. Flying is untouched:
 // the ship keeps its course, and mouse steering pauses while you look.
-import {T} from './core.js';
+// Phones: put two fingers down on the same half of the screen and drag them together. (One thumb on each half is still
+// steer + throttle.) The steering stick lets go while you look.
+import {$,T} from './core.js';
+import {tStick} from './input.js';
 import {cv} from './renderer.js';
 import {S} from './state.js';
 
@@ -14,7 +17,20 @@ addEventListener('contextmenu',ev=>{const t=ev.target;if(S.started&&(t===cv||(t.
 addEventListener('pointermove',ev=>{if(!held)return;const dx=ev.clientX-lx,dy=ev.clientY-ly;lx=ev.clientX;ly=ev.clientY;
  yaw=Math.max(-Math.PI,Math.min(Math.PI,yaw-dx*.006));pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.006))});
 const up=()=>{if(held){held=false;S.looking=false}};
-addEventListener('pointerup',up);addEventListener('blur',up);
+addEventListener('pointerup',ev=>{if(ev.pointerType!=='touch')up()});addEventListener('blur',up);
+// ----- touch: two fingers on one half -----
+const tz=$('touch'),T2={};let tLook=false,ax=0,ay=0;
+const side=x=>x<innerWidth/2?'L':'R',mid=()=>{let x=0,y=0,n=0;for(const k in T2){x+=T2[k].x;y+=T2[k].y;n++}return[x/n,y/n]};
+if(tz){
+ tz.addEventListener('pointerdown',ev=>{if(busy())return;const s=side(ev.clientX);
+  if(!tLook&&Object.values(T2).some(t=>t.s===s)){T2[ev.pointerId]={x:ev.clientX,y:ev.clientY,s};tLook=held=true;S.looking=true;[ax,ay]=mid();
+   tStick.x=tStick.y=0;const kn=$('knob');if(kn)kn.style.display='none';ev.stopImmediatePropagation();return}
+  T2[ev.pointerId]={x:ev.clientX,y:ev.clientY,s}},{capture:true});
+ tz.addEventListener('pointermove',ev=>{const t=T2[ev.pointerId];if(!t)return;t.x=ev.clientX;t.y=ev.clientY;if(!tLook)return;
+  const [x,y]=mid(),dx=x-ax,dy=y-ay;ax=x;ay=y;yaw=Math.max(-Math.PI,Math.min(Math.PI,yaw-dx*.008));pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.008));
+  tStick.x=tStick.y=0;ev.stopImmediatePropagation()},{capture:true});
+ const tup=ev=>{if(!T2[ev.pointerId])return;delete T2[ev.pointerId];if(tLook){tLook=false;up()}};
+ tz.addEventListener('pointerup',tup,{capture:true});tz.addEventListener('pointercancel',tup,{capture:true})}
 // Alt+click would also toggle steering: swallow that click
 cv.addEventListener('click',ev=>{if(ev.altKey)ev.stopImmediatePropagation()},{capture:true});
 let last=performance.now();
