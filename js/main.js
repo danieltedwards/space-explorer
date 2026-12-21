@@ -28,6 +28,7 @@ import './constsky.js';
 import './home.js';
 import './goals.js';
 import './daily.js';
+import './quiz.js';
 import './look.js';
 import './directory.js';
 import './tips.js';
