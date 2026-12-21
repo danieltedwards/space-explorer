@@ -17,7 +17,7 @@ const sheet=document.createElement('dl');sheet.id='pdata';$('pcard').insertBefor
 const cmp=document.createElement('div');cmp.id='pcmp';$('pcard').insertBefore(cmp,$('pcr'));
 const EARTH_KM=12756;
 function kmOf(b){const r=(SCAN_DATA[b.sun?'Sun':b.name]||[]).find(([k])=>/^(Diameter|Size|Nucleus)$/.test(k));if(!r)return 0;
- const m=r[1].replace(/,/g,'').match(/[\d.]+/);return m?+m[0]:0}
+ const m=r[1].replace(/,/g,'').match(/([\d.]+)[^a-z]*?(km|m)\b/);return m?+m[1]/(m[2]==='m'?1000:1):0} // small asteroids are given in meters
 function sizeCmp(b){if(!S.curSys||!S.curSys.sol||b.name==='Earth')return '';const km=kmOf(b);if(!km)return '';
  const k=km/EARTH_KM,big=Math.max(k,1),R=20,rb=Math.max(.8,R*k/big),re=Math.max(.8,R/big),W=rb*2+re*2+18;
  const words=k>=1.5?(k>=10?Math.round(k):k.toFixed(1))+' times as wide as Earth':k>.95?'About the size of Earth':k>=.1?Math.round(k*100)+'% of Earth\'s width':'1/'+Math.round(1/k).toLocaleString()+' of Earth\'s width';

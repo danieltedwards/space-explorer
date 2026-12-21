@@ -52,7 +52,16 @@ export const SCAN_DATA={
  'Sedna':R(['Diameter','About 1,000 km'],['Day','10.3 hours'],['Year','About 11,000 years'],['From the Sun','76 to about 940 AU']),
  'Quaoar':R(['Diameter','About 1,110 km'],['Day','17.7 hours'],['Year','289 years'],['Moons','1 (Weywot)'],['From the Sun','About 43 AU']),
  '1P/Halley':R(['Nucleus','15 × 8 km'],['Orbit','76 years'],['Closest to the Sun','0.59 AU'],['Last seen','1986'],['Next visit','2061']),
- '109P/Swift-Tuttle':R(['Nucleus','26 km'],['Orbit','133 years'],['Last seen','1992'],['Next visit','2126'],['Notable','The largest object that regularly passes near Earth'])
+ '109P/Swift-Tuttle':R(['Nucleus','26 km'],['Orbit','133 years'],['Last seen','1992'],['Next visit','2126'],['Notable','The largest object that regularly passes near Earth']),
+ 'Bennu':R(['Size','490 m'],['Orbit','436 days'],['From the Sun','0.90 to 1.36 AU'],['Explored by','OSIRIS-REx (NASA), sample landed 2023']),
+ 'Ryugu':R(['Size','About 900 m'],['Orbit','474 days'],['From the Sun','0.96 to 1.42 AU'],['Explored by','Hayabusa2 (JAXA), samples returned 2020']),
+ 'Itokawa':R(['Size','535 × 294 × 209 m'],['Orbit','556 days'],['From the Sun','0.95 to 1.70 AU'],['Explored by','Hayabusa (JAXA), samples returned 2010']),
+ 'Eros':R(['Size','34 × 11 × 11 km'],['Orbit','643 days'],['From the Sun','1.13 to 1.78 AU'],['Explored by','NEAR Shoemaker (NASA), landed 2001']),
+ 'Didymos and Dimorphos':R(['Size','765 m, moon 160 m'],['Orbit','770 days'],['From the Sun','1.01 to 2.28 AU'],['Explored by','DART (NASA) impact 2022; Hera (ESA) next']),
+ 'Apophis':R(['Size','370 m'],['Orbit','324 days'],['From the Sun','0.75 to 1.10 AU'],['Next close pass','13 April 2029, 31,600 km above Earth']),
+ 'Psyche':R(['Size','About 222 km'],['Orbit','5.0 years'],['From the Sun','2.53 to 3.31 AU'],['Explored by','Psyche (NASA), arriving 2029']),
+ '67P/Churyumov-Gerasimenko':R(['Nucleus','About 4 km, two lobes'],['Orbit','6.4 years'],['From the Sun','1.21 to 5.70 AU'],['Explored by','Rosetta and Philae (ESA), 2014 to 2016']),
+ 'Arrokoth':R(['Size','36 × 20 × 14 km'],['Orbit','294 years'],['From the Sun','About 43 to 46 AU'],['Explored by','New Horizons (NASA) flyby, 1 January 2019'])
 };
 
 // Data sheets for the Milky Way's landmarks (black holes, neutron stars, famous stars, nebula stars). Rounded figures
