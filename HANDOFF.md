@@ -130,6 +130,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 - Run 37 (2026-12-22, SW spx-v67): Six working spacecraft at their real positions in Sol (js/cruise-data.js): Parker Solar Probe, Europa Clipper, JUICE, Lucy, Psyche spacecraft, Hera (parked beside Didymos). Elements are osculating heliocentric elements from the NASA JPL Horizons API for 2026-12-22 (fetched with WebFetch: ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-96'&EPHEM_TYPE=ELEMENTS&CENTER='500@10'...). They stay good until each craft's next flyby (Lucy at Eurybates, Aug 2027; JUICE at Earth, Jan 2029); refresh them then. Probe colors are dimmed near the Sun so bloom doesn't blow them out. Scan sheets added.
 
+- Run 38 (2026-12-22, SW spx-v68): Themed tours of Sol, started from the Directory (THEMES in tour.js): Spacecraft at work (12), Comets and asteroids (12), Dwarf planets (9). Stops flown in nearest-next order from the ship; the tour bar shows the theme name; finished themes are saved in spx_tours and ticked in the Directory. New goal 'Tour guide' (all three; 23 goals).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
