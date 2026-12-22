@@ -6,11 +6,12 @@ import {dotTex} from './textures.js';
 import {PR} from './renderer.js';
 import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
-import {addCraft,addLagrange} from './spacecraft.js';
+import {addCraft,addLagrange,probe} from './spacecraft.js';
 import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 import {VISITED} from './visited-data.js';
 import {MORE_COMETS} from './comet-data.js';
+import {CRUISE} from './cruise-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
 const SQ=a=>270*Math.sqrt(a);
@@ -137,6 +138,13 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   if(MORE_COMETS.includes(v))todayComet(it,q);
   if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
    cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
+ // Spacecraft at work among the planets, at today's real positions (js/cruise-data.js, JPL Horizons).
+ for(const c of CRUISE){const[a,e,i,O,w,M0]=c.el,days=(solDate()-(c.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;
+  const q=orbitPos([a,e,i,O,w],kepler(((M%(2*Math.PI))+2*Math.PI)%(2*Math.PI),e)),pg=new T.Group();toGame(...q,pg.position);if(c.at){const t=list.find(b=>b.name===c.at);if(t)pg.position.copy(t.obj.position)}if(c.off)pg.position.add(new V3(...c.off));grp.add(pg);
+  const body=probe(.45);body.lookAt(new V3());pg.add(body);
+  // the probe's colors are set for the dim outer solar system; this close to the Sun they would blow out under bloom
+  body.traverse(m=>{if(m.isMesh&&m.material.color){m.material=m.material.clone();m.material.color.multiplyScalar(.18*Math.min(1,q[0]**2+q[1]**2+q[2]**2))}});
+  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0};todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
