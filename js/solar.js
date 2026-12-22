@@ -130,11 +130,11 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
    list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:.05},spin:.02})}}
  for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
-  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
+  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){it.el=c.el;const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
  // Small worlds explored by spacecraft, at today's real positions from their orbital elements.
  for(const v of [...VISITED,...MORE_COMETS]){const[a,e,i,O,w,M0]=v.el,elAt=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;return orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))};
   const q=elAt(solDate()),p=toGame(...q),rr=Math.max(.6,Math.min(1.6,.6+.25*Math.log10(1+v.d)*2)),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.42,.38,.34],[.3,.27,.25],[.56,.52,.47]];
-  const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);if(v.sc)it.body.scale.set(...v.sc);it.visited=true;far=Math.max(far,p.length());
+  const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);it.visited=true;far=Math.max(far,p.length());
   if(MORE_COMETS.includes(v))todayComet(it,q);
   if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
    cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
@@ -144,7 +144,7 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   const body=probe(.45);body.lookAt(new V3());pg.add(body);
   // the probe's colors are set for the dim outer solar system; this close to the Sun they would blow out under bloom
   body.traverse(m=>{if(m.isMesh&&m.material.color){m.material=m.material.clone();m.material.color.multiplyScalar(.18*Math.min(1,q[0]**2+q[1]**2+q[2]**2))}});
-  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0};todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
+  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0,el:c.at?null:[a,e,i,O,w]};todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
@@ -178,7 +178,20 @@ function initMeteors(grp){const g=new T.BufferGeometry(),pos=new Float32Array(MN
  const h=new T.Points(hg,new T.PointsMaterial({map:dotTex,size:1.1,sizeAttenuation:true,vertexColors:true,transparent:true,blending:ADD,depthWrite:false}));h.frustumCulled=false;grp.add(h);
  met={l,h,pool:Array.from({length:MN},()=>({t:1,life:0})),boost:peakBoost(),acc:0}}
 const pA=new V3(),pB=new V3(),dir=new V3(),tg=new V3(),toC=new V3();
-function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot)return;if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
+// The real orbit of whatever you're near, locked on or pointing at (comets, asteroids, spacecraft and planets with known
+// elements; not planets), drawn through the same squeeze as Sol's distances, so you can see how stretched and tilted it is.
+let orb=null;const ORB_N=1024;
+// (Planets keep their own circular guide lines; their game positions sit on those.)
+const orbitOf=b=>b.el||null;
+function orbitTick(){const b=S.lock&&S.lock.body||S.nearBody||S.cand,el=b&&b.obj&&b.obj.parent?orbitOf(b):null;
+ if(!el){if(orb)orb.line.visible=false;return}
+ if(!orb){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ORB_N*3),3));
+  orb={line:new T.LineLoop(g,new T.LineBasicMaterial({color:new T.Color(1,.7,.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false})),b:null};orb.line.frustumCulled=false}
+ if(orb.line.parent!==b.obj.parent)b.obj.parent.add(orb.line);orb.line.visible=true;if(orb.b===b)return;orb.b=b;
+ const P=orb.line.geometry.attributes.position,v=new V3();
+ for(let j=0;j<ORB_N;j++){toGame(...orbitPos(el,j/ORB_N*2*Math.PI),v);P.setXYZ(j,v.x,v.y,v.z)} // even steps in eccentric anomaly
+ P.needsUpdate=true;orb.line.geometry.computeBoundingSphere()}
+function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot){if(orb)orb.line.visible=false;return}orbitTick();if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
  const earth=S.bodies.find(b=>b.name==='Earth');if(!earth)return;const E=earth.obj.getWorldPosition(tmp),R=earth.r,near=cam.position.distanceTo(E)<R*14;
  met.acc+=dt*(near?1.2*met.boost:0);
  const P=met.l.geometry.attributes.position,C=met.l.geometry.attributes.color,HP=met.h.geometry.attributes.position,HC=met.h.geometry.attributes.color;
