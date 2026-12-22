@@ -10,6 +10,7 @@ import {addCraft,addLagrange} from './spacecraft.js';
 import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 import {VISITED} from './visited-data.js';
+import {MORE_COMETS} from './comet-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
 const SQ=a=>270*Math.sqrt(a);
@@ -102,6 +103,24 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  mb.add(new T.Mesh(mb.geometry,outlineMat(rr*.03)));mg.add(mb);grp.add(mg);
  const s=Math.min(.35,.08*(20/d)**1.5)*(n==='Triton'?-1:1);
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
+// Comet tails. A comet only grows one near the Sun (inside about 3 AU, where its ice starts to boil off), longer the
+// closer it gets. Two tails, as in real comets: a straight blue gas (ion) tail pointing straight away from the Sun, and
+// a wider, pale yellow dust tail that curves back along the orbit. Lengths are squeezed like Sol's distances.
+const tailMat=(col,op)=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uOp:{value:op}},transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide,
+ vertexShader:'varying float vT;varying vec3 vN,vV;void main(){vT=clamp(-position.y,0.,1.);vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform vec3 uCol;uniform float uOp;varying float vT;varying vec3 vN,vV;void main(){float e=pow(abs(dot(normalize(vN),normalize(vV))),1.6);float a=pow(1.-vT,1.6)*smoothstep(0.,.06,vT)*e*uOp;gl_FragColor=vec4(uCol*a,a);}'});
+function tailLen(rAU){return rAU>=3?0:70*Math.pow(Math.max(rAU,.25),-1.5)*Math.min(1,(3-rAU)/1)}
+function cometTail(it,q,vel){const r=Math.hypot(...q),L=tailLen(r);it.tail=Math.round(L);if(L<=0)return;
+ const away=it.obj.position.clone().normalize(),back=vel.clone().normalize().negate();
+ const mk=(dir,w,col,op)=>{const g=new T.ConeGeometry(1,1,40,8,true);g.translate(0,-.5,0); // apex at the comet, open end 1 unit down -y
+  const m=new T.Mesh(g,tailMat(col,op));m.scale.set(L*w,L,L*w);m.quaternion.setFromUnitVectors(new V3(0,-1,0),dir);m.renderOrder=2;m.frustumCulled=false;it.obj.add(m)};
+ mk(away,.05,[.45,.72,1],1.1);
+ mk(away.clone().addScaledVector(back,.45).normalize(),.2,[1,.9,.7],.9);
+ {const sp=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(.75,.9,1),transparent:true,opacity:.7,blending:ADD,depthWrite:false}));sp.scale.set(L*.14,L*.14,1);it.obj.add(sp)} // the bright coma around the nucleus
+ it.fact+=' Its tails are out now: the blue gas tail points straight away from the Sun, the pale dust tail curves back along its path.'}
+function todayComet(it,q){const E=planetPos('Earth',solDate()),r=Math.hypot(...q),de=Math.hypot(q[0]-E[0],q[1]-E[1],q[2]-E[2]);
+ it.fact+=' Today: '+r.toFixed(2)+' AU from the Sun and '+(de*AU_KM/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' million km from Earth.'}
+
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
 function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
  const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);
@@ -110,12 +129,14 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
    list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:.05},spin:.02})}}
  for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
-  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp)}
+  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
  // Small worlds explored by spacecraft, at today's real positions from their orbital elements.
- for(const v of VISITED){const[a,e,i,O,w,M0]=v.el,days=(solDate()-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;
-  const p=toGame(...orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))),rr=Math.max(.6,Math.min(1.6,.6+.25*Math.log10(1+v.d)*2)),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.42,.38,.34],[.3,.27,.25],[.56,.52,.47]];
+ for(const v of [...VISITED,...MORE_COMETS]){const[a,e,i,O,w,M0]=v.el,elAt=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;return orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))};
+  const q=elAt(solDate()),p=toGame(...q),rr=Math.max(.6,Math.min(1.6,.6+.25*Math.log10(1+v.d)*2)),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.42,.38,.34],[.3,.27,.25],[.56,.52,.47]];
   const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);if(v.sc)it.body.scale.set(...v.sc);it.visited=true;far=Math.max(far,p.length());
-  if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp)}}
+  if(MORE_COMETS.includes(v))todayComet(it,q);
+  if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
+   cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
