@@ -243,6 +243,9 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #apV{position:fixed;left:50%;transform:translateX(-50%);bottom:max(138px,calc(env(safe-area-inset-bottom) + 128px));z-index:4;display:none;pointer-events:none;font-size:12px;color:var(--dim);text-shadow:0 1px 4px #000;white-space:nowrap}
 .touch #apV{bottom:max(108px,calc(env(safe-area-inset-bottom) + 102px))}
 /* Habitable zone box at the top of the Directory (js/hz.js) */
+#dirTours{margin:0 2px 8px;padding:2px 6px 8px;border-bottom:1px solid var(--line)}#dirTours h3{margin:6px 0 6px}
+#dirTours .tbtn{display:block;width:100%;text-align:left;min-height:34px;margin:0 0 6px;padding:4px 10px;font-size:13px;border-color:var(--hud);color:var(--hud)}#dirTours .tbtn.ok{border-color:#6f6;color:#9f9}
+.touch #dirTours .tbtn{min-height:30px;font-size:12px}
 #dirHz{margin:0 0 10px;padding:8px 10px;border:1px solid rgba(80,240,120,.25);border-radius:10px;background:rgba(40,200,90,.06)}
 #dirHz h3{margin:0 0 4px;color:#7ff0a0}#dirHz p{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--dim)}
 #hzB{font-size:12px;padding:5px 12px;min-height:30px;border-color:rgba(80,240,120,.45);color:#9ff5b8}

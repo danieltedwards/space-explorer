@@ -7,7 +7,7 @@ import {AU,S} from './state.js';
 import {ship} from './ship.js';
 import {setLock} from './labels.js';
 import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
-import {tourEnd} from './tour.js';
+import {tourEnd,tourTheme,tourThemes} from './tour.js';
 import {isScanned} from './scan.js';
 import {V3} from './core.js';
 import {skyTonight} from './solar.js';
@@ -55,7 +55,12 @@ function habZone(L){const h=hzInfo();if(!h)return;const box=document.createEleme
   (h.inside.length?'Inside it: '+h.inside.join(', ')+'.':'No known planet orbits inside it.');
  const b=document.createElement('button');b.id='hzB';const lab=()=>{b.textContent=hzShown()?'Hide the zone':'Show the zone';b.setAttribute('aria-pressed',hzShown())};lab();
  b.addEventListener('click',()=>{hzToggle();lab()});box.append(t,p,b);L.append(box)}
-function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}if(S.curSys&&S.curSys.sol)try{tonight(L)}catch(e){}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+// In Sol: themed guided tours (js/tour.js), each flown stop to stop with a scan at every one.
+function themed(L){const box=document.createElement('div');box.id='dirTours';const h=document.createElement('h3');h.textContent='Themed tours';box.append(h);
+ for(const t of tourThemes()){if(t.n<2)continue;const b=document.createElement('button');b.className='tbtn'+(t.done?' ok':'');b.textContent=(t.done?'✓ ':'')+t.title+' · '+t.n+' stops';
+  b.addEventListener('click',()=>{close();tourTheme(t.id)});box.append(b)}
+ L.append(box)}
+function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
   const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);const hd={h,g,rows:[]};heads.push(hd);
@@ -71,7 +76,7 @@ const q=$('dirQ');
 function filter(){const t=norm(q.value);let any=0;
  for(const r of rows){const on=!t||r.key.includes(t);r.r.style.display=on?'':'none';if(on)any++}
  for(const h of heads){const k=h.rows.filter(r=>r.r.style.display!=='none').length;h.h.style.display=k?'':'none';h.h.textContent=h.g+(k>1?' · '+k:'')}
- for(const id of ['dirSky','dirHz']){const el=$(id);if(el)el.style.display=t?'none':''}
+ for(const id of ['dirSky','dirHz','dirTours']){const el=$(id);if(el)el.style.display=t?'none':''}
  const n=$('dirNone');if(n)n.style.display=t&&!any?'block':'none'}
 q.addEventListener('input',filter);
 q.addEventListener('keydown',e=>{e.stopPropagation();

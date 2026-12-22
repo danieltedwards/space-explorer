@@ -28,6 +28,7 @@ const GOALS=[
  ['hop','Star hopper','Visit 10 different star systems or landmarks.',()=>visits.size>=10],
  ['samples','Sample return','Scan Bennu, Ryugu and Itokawa, the asteroids spacecraft brought pieces home from.',()=>['Bennu','Ryugu','Itokawa'].every(has)],
  ['quiz','Quiz whiz','Get 10 answers in a row right in the quick quiz on this screen.',()=>(S.quizBest||0)>=10],
+ ['themes','Tour guide','Finish all three themed tours of Sol: spacecraft, comets and asteroids, and dwarf planets (Directory in Sol).',()=>(S.toursDone||0)>=3],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
