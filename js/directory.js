@@ -22,8 +22,8 @@ document.body.appendChild(pan);
 for(const el of [btn,pan])for(const e of ['pointerdown','click','wheel','touchstart'])el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
 
 const GROUPS=[['Star',b=>b.sun],['Spacecraft',b=>b.craft],['Moons',b=>!!b.moon||/^Moon/.test(b.type||'')],['Dwarf and minor planets',b=>/dwarf|kuiper|minor planet/i.test(b.type||'')],
- ['Asteroids',b=>/asteroid/i.test(b.type||'')],['Comets',b=>/comet/i.test(b.type||'')],['Meteor showers',b=>/meteor/i.test(b.type||'')],['Planets',()=>true]];
-const ORDER=['Star','Planets','Moons','Dwarf and minor planets','Asteroids','Comets','Spacecraft','Meteor showers'];
+ ['Interstellar visitors',b=>/interstellar/i.test(b.type||'')],['Asteroids',b=>/asteroid/i.test(b.type||'')],['Comets',b=>/comet/i.test(b.type||'')],['Meteor showers',b=>/meteor/i.test(b.type||'')],['Planets',()=>true]];
+const ORDER=['Star','Planets','Moons','Dwarf and minor planets','Asteroids','Comets','Interstellar visitors','Spacecraft','Meteor showers'];
 const groupOf=b=>GROUPS.find(([,f])=>f(b))[0];
 let open=false,rows=[],heads=[],acc=0;const wp=new V3();
 const dist=b=>Math.max(0,b.obj.getWorldPosition(wp).distanceTo(ship.position)-b.r)/AU;

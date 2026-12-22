@@ -12,6 +12,7 @@ import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 import {VISITED} from './visited-data.js';
 import {MORE_COMETS} from './comet-data.js';
 import {CRUISE} from './cruise-data.js';
+import {INTERSTELLAR} from './interstellar-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
 const SQ=a=>270*Math.sqrt(a);
@@ -19,8 +20,11 @@ const SQ=a=>270*Math.sqrt(a);
 function toGame(x,y,z,out=new V3()){const r=Math.hypot(x,y,z)||1e-9,k=SQ(r)/r;return out.set(x*k,z*k,y*k)}
 const D2R=Math.PI/180;
 // Position on an orbit (a, e, i, node, peri) at eccentric anomaly E, in ecliptic AU.
-function orbitPos(el,E){const[a,e,i,O,w]=el,ci=Math.cos(i*D2R),si=Math.sin(i*D2R),cO=Math.cos(O*D2R),sO=Math.sin(O*D2R),cw=Math.cos(w*D2R),sw=Math.sin(w*D2R);
- const X=a*(Math.cos(E)-e),Y=a*Math.sqrt(1-e*e)*Math.sin(E);
+function orbitPos(el,E){const[a,e]=el;return rotEl(el,a*(Math.cos(E)-e),a*Math.sqrt(1-e*e)*Math.sin(E))}
+// The same for an open (hyperbolic) path, e > 1 and a < 0, at hyperbolic anomaly H.
+function hypPos(el,H){const[a,e]=el;return rotEl(el,a*(Math.cosh(H)-e),-a*Math.sqrt(e*e-1)*Math.sinh(H))}
+function keplerH(M,e){let H=Math.asinh(M/e);for(let k=0;k<40;k++)H-=(e*Math.sinh(H)-H-M)/(e*Math.cosh(H)-1);return H}
+function rotEl(el,X,Y){const[,,i,O,w]=el,ci=Math.cos(i*D2R),si=Math.sin(i*D2R),cO=Math.cos(O*D2R),sO=Math.sin(O*D2R),cw=Math.cos(w*D2R),sw=Math.sin(w*D2R);
  return[X*(cw*cO-sw*sO*ci)+Y*(-sw*cO-cw*sO*ci),X*(cw*sO+sw*cO*ci)+Y*(-sw*sO+cw*cO*ci),X*sw*si+Y*cw*si]}
 // Where an orbit crosses 1 AU (Earth's distance), picking the crossing nearer the ascending or descending node.
 function earthCrossing(el,node){const[a,e,i,O,w]=el,p=a*(1-e*e),c=(p-1)/e;if(Math.abs(c)>1)return null;
@@ -138,6 +142,12 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   if(MORE_COMETS.includes(v))todayComet(it,q);
   if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
    cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
+ // Interstellar visitors on their open paths (js/interstellar-data.js, JPL Horizons): placed by the hyperbolic Kepler equation.
+ for(const v of INTERSTELLAR){const[a,e,i,O,w,M0]=v.el,at=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5;return hypPos(v.el,keplerH((M0+360*days/(365.25*(-a)**1.5))*D2R,e))};
+  const q=at(solDate()),p=toGame(...q),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.5,.36,.3],[.36,.25,.2],[.62,.48,.4]];
+  const it=rockBody(grp,list,v.n,v.k,v.f,p,.7,pal,false,(v.n.length*733)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);far=Math.max(far,p.length());
+  it.fact+=' Leaving at about '+v.v+' km/s.';todayComet(it,q);
+  if(v.comet){const sp=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}));sp.scale.set(5,5,1);it.obj.add(sp);cometTail(it,q,toGame(...at(solDate().getTime()+864e5)).sub(p))}}
  // Spacecraft at work among the planets, at today's real positions (js/cruise-data.js, JPL Horizons).
  for(const c of CRUISE){const[a,e,i,O,w,M0]=c.el,days=(solDate()-(c.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;
   const q=orbitPos([a,e,i,O,w],kepler(((M%(2*Math.PI))+2*Math.PI)%(2*Math.PI),e)),pg=new T.Group();toGame(...q,pg.position);if(c.at){const t=list.find(b=>b.name===c.at);if(t)pg.position.copy(t.obj.position)}if(c.off)pg.position.add(new V3(...c.off));grp.add(pg);
@@ -184,14 +194,17 @@ let orb=null;const ORB_N=1024;
 // (Planets keep their own circular guide lines; their game positions sit on those.)
 const orbitOf=b=>b.el||null;
 function orbitTick(){const b=S.lock&&S.lock.body||S.nearBody||S.cand,el=b&&b.obj&&b.obj.parent?orbitOf(b):null;
- if(!el){if(orb)orb.line.visible=false;return}
- if(!orb){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ORB_N*3),3));
-  orb={line:new T.LineLoop(g,new T.LineBasicMaterial({color:new T.Color(1,.7,.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false})),b:null};orb.line.frustumCulled=false}
- if(orb.line.parent!==b.obj.parent)b.obj.parent.add(orb.line);orb.line.visible=true;if(orb.b===b)return;orb.b=b;
- const P=orb.line.geometry.attributes.position,v=new V3();
- for(let j=0;j<ORB_N;j++){toGame(...orbitPos(el,j/ORB_N*2*Math.PI),v);P.setXYZ(j,v.x,v.y,v.z)} // even steps in eccentric anomaly
- P.needsUpdate=true;orb.line.geometry.computeBoundingSphere()}
-function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot){if(orb)orb.line.visible=false;return}orbitTick();if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
+ if(!el){if(orb){orb.loop.visible=orb.strip.visible=false}return}
+ if(!orb){const mk=C=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ORB_N*3),3));const l=new C(g,new T.LineBasicMaterial({color:new T.Color(1,.7,.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));l.frustumCulled=false;return l};
+  orb={loop:mk(T.LineLoop),strip:mk(T.Line),b:null}}
+ const open=el[1]>=1,line=open?orb.strip:orb.loop;(open?orb.loop:orb.strip).visible=false;
+ if(line.parent!==b.obj.parent)b.obj.parent.add(line);line.visible=true;if(orb.b===b)return;orb.b=b;
+ const P=line.geometry.attributes.position,v=new V3();
+ if(open){const q=el[0]*(1-el[1]),h=ORB_N/2; // open path: out to 80 AU from the Sun on both sides, points packed near the Sun
+  for(let j=0;j<ORB_N;j++){const t=Math.abs(j-h+.5)/(h-.5),r=q+(80-q)*t*t,H=Math.acosh(Math.max(1,(1-r/el[0])/el[1]))*(j<h?-1:1);toGame(...hypPos(el,H),v);P.setXYZ(j,v.x,v.y,v.z)}}
+ else for(let j=0;j<ORB_N;j++){toGame(...orbitPos(el,j/ORB_N*2*Math.PI),v);P.setXYZ(j,v.x,v.y,v.z)} // even steps in eccentric anomaly
+ P.needsUpdate=true;line.geometry.computeBoundingSphere()}
+function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot){if(orb){orb.loop.visible=orb.strip.visible=false}return}orbitTick();if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
  const earth=S.bodies.find(b=>b.name==='Earth');if(!earth)return;const E=earth.obj.getWorldPosition(tmp),R=earth.r,near=cam.position.distanceTo(E)<R*14;
  met.acc+=dt*(near?1.2*met.boost:0);
  const P=met.l.geometry.attributes.position,C=met.l.geometry.attributes.color,HP=met.h.geometry.attributes.position,HC=met.h.geometry.attributes.color;
