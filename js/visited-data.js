@@ -11,7 +11,7 @@ export const VISITED=[
  {n:'Eros',k:'Near-Earth asteroid',el:[1.4579,.2226,10.828,304.32,178.82,71.28],jd:2458000.5,d:16.8,sc:[1.8,.75,.75],
   f:"A 34 km long, banana-shaped asteroid. NASA's NEAR Shoemaker orbited it for a year and then landed on it in February 2001, the first landing on an asteroid."},
  {n:'Didymos and Dimorphos',k:'Near-Earth asteroid (double)',el:[1.6442,.38385,3.4079,73.196,319.32,232.01],jd:2459600.5,d:.77,
-  f:"A 765 m asteroid with a 160 m moon, Dimorphos. In September 2022 NASA's DART spacecraft crashed into Dimorphos on purpose and shortened its orbit by 32 minutes: the first test of pushing an asteroid aside. ESA's Hera is on its way to study the result."},
+  f:"A 765 m asteroid with a 160 m moon, Dimorphos. In September 2022 NASA's DART spacecraft crashed into Dimorphos on purpose and shortened its orbit by 32 minutes: the first test of pushing an asteroid aside. ESA's Hera arrived in late 2026 to study the result."},
  {n:'Apophis',k:'Near-Earth asteroid',el:[.9224,.1911,3.341,203.9,126.7,90.28],jd:2460800.5,d:.37,
   f:"A 370 m asteroid that will pass just 31,600 km above Earth on 13 April 2029, closer than many satellites and bright enough to see without a telescope. It will not hit us."},
  {n:'Psyche',k:'Metal-rich asteroid',el:[2.92,.1343,3.097,150,229.8,40.6],jd:2461000.5,d:222,
