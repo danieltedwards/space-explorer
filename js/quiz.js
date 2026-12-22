@@ -1,28 +1,42 @@
-// Quick quiz: "which is bigger / farther / has more moons?" between two real Sol objects, using the numbers on
-// their scan data sheets (scan-data.js, NASA fact sheets). Lives in a box on the Goals screen under Today's target.
+// Quick quiz: "which is bigger / farther / colder / spins faster?" between two real objects (Sol's worlds, and the
+// Milky Way's stars, black holes and pulsars), using the numbers on their scan data sheets (scan-data.js). Lives in a box on the Goals screen under Today's target.
 // Each answer shows both real values. Best run of right answers in a row is saved in spx_quiz.
 import {$,load,save} from './core.js';
 import {S} from './state.js';
-import {SCAN_DATA} from './scan-data.js';
+import {LM_DATA,SCAN_DATA} from './scan-data.js';
 import {sfx} from './audio.js';
 
 const num=s=>{const m=String(s).replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
 // Average distance: a range "30 to 49 AU" (closest and farthest) averages to the size of the orbit.
 const avg=s=>{const t=String(s).replace(/,/g,''),m=t.match(/([\d.]+)\s*to\s*(?:about\s*)?([\d.]+)/i);return m?(+m[1]+ +m[2])/2:num(t)};
 const yrs=s=>{const v=num(s);return/day/.test(s)?v/365.25:v};
-// [data row, question, value from the row, how to show it, smallest ratio between the two answers]
+// "53 million light-years", "6.5 billion Suns": the number times its word.
+const big=s=>{const t=String(s).replace(/,/g,''),m=t.match(/([\d.]+)\s*(?:to\s*(?:about\s*)?([\d.]+)\s*)?(million|billion)?/i);if(!m)return NaN;
+ const v=m[2]?(+m[1]+ +m[2])/2:+m[1];return v*(/million/i.test(m[3]||'')?1e6:/billion/i.test(m[3]||'')?1e9:1)};
+// A single temperature with its sign ("-65 °C"); ranges ("-180 to 430 °C") are left out.
+const degC=s=>{const t=String(s).replace(/,/g,'');if(/\bto\b/.test(t.split('°')[0]))return NaN;const m=t.match(/(-?\d+(\.\d+)?)\s*°C/);return m?+m[1]:NaN};
+// Spin rate in turns a second: "30 times a second" or "Once every 7.6 s".
+const hz=s=>{const t=String(s).replace(/,/g,''),m=t.match(/([\d.]+)\s*times a second/i);if(m)return+m[1];const o=t.match(/once every\s*([\d.]+)\s*s/i);return o?1/+o[1]:NaN};
+// Each question: data rows to read, where (sol = Sol's sheets, lm = the Milky Way landmarks), how to read the value,
+// and how far apart two answers must be (ratio, or degrees for temperatures). low: the smaller value is the answer.
 const Q=[
- ['Diameter','Which is bigger?',num,'km',1.06],
- ['Gravity','Where would you weigh more?',num,'g',1.15],
- ['Year','Which takes longer to go around the Sun?',yrs,'',1.15],
- ['Moons','Which has more known moons?',num,'',1.01],
- ['From the Sun','Which is farther from the Sun, on average?',avg,'',1.15]];
-function facts(row,f){const out=[];for(const [n,rows] of Object.entries(SCAN_DATA)){const r=rows.find(x=>x[0]===row);if(!r)continue;const v=f(r[1]);if(isFinite(v))out.push({n,v,txt:r[1]})}return out}
+ {rows:['Diameter'],q:'Which is bigger?',f:num,min:1.06},
+ {rows:['Gravity'],q:'Where would you weigh more?',f:num,min:1.15},
+ {rows:['Year'],q:'Which takes longer to go around the Sun?',f:yrs,min:1.15},
+ {rows:['Moons'],q:'Which has more known moons?',f:num,min:1.01},
+ {rows:['From the Sun'],q:'Which is farther from the Sun, on average?',f:avg,min:1.15},
+ {rows:['Average temperature','Cloud-top temperature','Surface','Temperature'],q:'Which is colder?',f:s=>{const v=degC(s);return v<1000?v:NaN},diff:15,low:true},
+ {rows:['Distance'],src:'lm',q:'Which is farther away from us?',f:big,min:1.2},
+ {rows:['Mass'],src:'lm',q:'Which is heavier?',f:big,min:1.2},
+ {rows:['Surface'],src:'both',q:'Which star has the hotter surface?',f:s=>{const v=degC(s);return v>2000?v:NaN},min:1.15},
+ {rows:['Spin'],src:'lm',q:'Which spins faster?',f:hz,min:1.2}];
+function facts(Qi){const out=[],src=Qi.src||'sol',sets=src==='both'?[SCAN_DATA,LM_DATA]:[src==='lm'?LM_DATA:SCAN_DATA];
+ for(const D of sets)for(const [n,rows] of Object.entries(D)){const r=rows.find(x=>Qi.rows.includes(x[0]));if(!r)continue;const v=Qi.f(r[1]);if(isFinite(v))out.push({n,v,txt:r[1]})}return out}
 const pick=a=>a[Math.random()*a.length|0];
-function make(){for(let i=0;i<50;i++){const [row,q,f,,min]=pick(Q),list=facts(row,f);if(list.length<2)continue;
-  const a=pick(list),b=pick(list),hi=Math.max(a.v,b.v),lo=Math.min(a.v,b.v);
-  if(a===b||(lo>0?hi/lo<min:hi===0))continue;
-  return{q,row,a,b,right:a.v>b.v?a:b}}
+function make(){for(let i=0;i<60;i++){const Qi=pick(Q),list=facts(Qi);if(list.length<2)continue;
+  const a=pick(list),b=pick(list),hi=Math.max(a.v,b.v),lo=Math.min(a.v,b.v);if(a===b||a.n===b.n)continue;
+  if(Qi.diff?hi-lo<Qi.diff:(lo>0?hi/lo<Qi.min:hi===0))continue;
+  return{q:Qi.q,a,b,right:(a.v>b.v)!==!!Qi.low?a:b}}
  return null}
 
 let st=load('spx_quiz',{best:0}),run=0,cur=null,answered=false;
@@ -46,3 +60,4 @@ function answer(o,btn){if(answered)return;answered=true;const ok=o===cur.right;
 {const d=$('daily'),gl=$('glist');if(d&&d.parentNode)d.parentNode.insertBefore(box,d.nextSibling);else if(gl)gl.parentNode.insertBefore(box,gl);
  const gb=$('bGoals');if(gb)gb.addEventListener('click',()=>{if(!cur||answered)ask();else score()})}
 export {make as quizQuestion};
+export const quizNow=()=>cur;

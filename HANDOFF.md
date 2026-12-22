@@ -136,6 +136,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 - Run 40 (2026-12-22, SW spx-v70): Chase-camera distance (look.js zoom 0.45x to 4x, sticky, eased; S.camZoom). Desktop: Ctrl or Shift + scroll (a trackpad pinch arrives as Ctrl + wheel), Ctrl/Shift + middle click resets; plain scroll still throttles. Phone: pinch the two look fingers; a two-finger double tap resets. Controls help and the look tip mention it.
 
+- Run 41 (2026-12-22, SW spx-v71): Quick quiz now has 10 question types. It covers the Milky Way's stars, black holes and pulsars from LM_DATA (farther away, heavier, hotter star surface, spins faster) and adds 'Which is colder?' for Sol's worlds. The parsers handle million/billion, signed °C (ranges are skipped) and spin rates (times a second / once every N s). quizNow() is exported so tests can read the current question.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
