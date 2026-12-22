@@ -202,6 +202,9 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #dirP header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
 #dirP header b{display:block;font-size:15px}#dirP header span{font-size:12px;opacity:.7}
 #dirX{min-height:30px;padding:0 10px;border-color:var(--line)}
+#dirF{padding:8px 10px 2px}#dirQ{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:inherit;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+#dirQ:focus{outline:none;border-color:var(--hud)}#dirNone{display:none;margin:12px 8px;font-size:13px;color:var(--dim)}
+.touch #dirQ{font-size:16px;min-height:32px;padding:4px 10px}
 #dirL{overflow-y:auto;padding:4px 6px 10px;-webkit-overflow-scrolling:touch}
 #dirL h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:10px 6px 4px;font-weight:600}
 .drow{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;width:100%;text-align:left;min-height:0;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;gap:0 8px;cursor:pointer}
