@@ -126,6 +126,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 - Run 35 (2026-12-22, SW spx-v65): Comet tails + five more real objects in Sol (js/comet-data.js: 2P/Encke, 55P/Tempel-Tuttle, 12P/Pons-Brooks, Hale-Bopp, 3200 Phaethon; JPL elements from Wikipedia, run forward to today). Comets inside 3 AU grow a blue ion tail straight away from the Sun and a pale dust tail curving back along the orbit (cometTail in solar.js), plus a coma. Encke is at 1.1 AU now (perihelion 10 Feb 2027), so its tails show. Cards give today's distance; scan sheets added.
 
+- Run 36 (2026-12-22, SW spx-v66): Search box in the system Directory (js/directory.js #dirQ). Filters by name, kind, group or initials ("tuttle", "moon", "67p", "jwst"), ignoring case and punctuation; group counts update; Enter flies to the first match, Esc clears then closes, / focuses it while the list is open.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
