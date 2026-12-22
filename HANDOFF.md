@@ -138,6 +138,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 - Run 41 (2026-12-22, SW spx-v71): Quick quiz now has 10 question types. It covers the Milky Way's stars, black holes and pulsars from LM_DATA (farther away, heavier, hotter star surface, spins faster) and adds 'Which is colder?' for Sol's worlds. The parsers handle million/billion, signed °C (ranges are skipped) and spin rates (times a second / once every N s). quizNow() is exported so tests can read the current question.
 
+- Run 42 (2026-12-22, SW spx-v72): The three interstellar visitors in Sol (js/interstellar-data.js): 1I/'Oumuamua (56 AU now), 2I/Borisov (50 AU) and 3I/ATLAS (15 AU). They use JPL Horizons hyperbolic elements for 2026-12-22 (COMMAND='DES=3I;'), placed by keplerH/hypPos in solar.js. Their open paths draw as a line out to 80 AU on both sides. New Directory group 'Interstellar visitors'; scan sheets; added to the Comets and asteroids tour.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

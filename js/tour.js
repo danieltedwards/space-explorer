@@ -17,7 +17,7 @@ const SOL_STOPS=['Mercury','Venus','Earth','The Moon','James Webb Space Telescop
 // Themed tours in Sol: [id, title, stops]. Stops missing from the scene are skipped.
 const THEMES=[
  ['craft','Spacecraft at work',['SOHO','James Webb Space Telescope','Euclid','Parker Solar Probe','Europa Clipper','JUICE','Hera','Psyche spacecraft','Lucy','New Horizons','Voyager 2','Voyager 1']],
- ['small','Comets and asteroids',['2P/Encke','3200 Phaethon','Apophis','Bennu','Ryugu','Itokawa','Eros','Didymos and Dimorphos','Vesta','Psyche','67P/Churyumov-Gerasimenko','1P/Halley']],
+ ['small','Comets and asteroids',['2P/Encke','3200 Phaethon','Apophis','Bennu','Ryugu','Itokawa','Eros','Didymos and Dimorphos','Vesta','Psyche','67P/Churyumov-Gerasimenko','1P/Halley','3I/ATLAS','2I/Borisov',"1I/'Oumuamua"]],
  ['dwarf','Dwarf planets',['Ceres','Pluto','Charon','Haumea','Makemake','Quaoar','Eris','Arrokoth','Sedna']]];
 const toursDone=new Set(load('spx_tours',[]));S.toursDone=toursDone.size;
 // nearest-next order from the ship, so the legs stay short
