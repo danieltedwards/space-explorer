@@ -1,13 +1,18 @@
-// Sol's real small bodies: the asteroid belt, Trojans and Kuiper belt from JPL data (a snapshot of about 1 January 2000),
-// dwarf planets, comets Halley and Swift-Tuttle, meteor shower dust streams, and shooting stars near Earth.
+// Sol's real small bodies: the asteroid belt, Trojans and Kuiper belt from JPL data (a snapshot of about 1 January 2000,
+// moved forward to today), dwarf planets, comets Halley and Swift-Tuttle, meteor shower dust streams, and shooting stars near Earth.
+// The planets sit where they really are today (JPL approximate orbital elements).
 import {ADD,T,V3,gauss,isTouch,rng} from './core.js';
 import {dotTex} from './textures.js';
 import {PR} from './renderer.js';
 import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
-import {addCraft} from './spacecraft.js';
+import {addCraft,addLagrange,probe} from './spacecraft.js';
 import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
+import {VISITED} from './visited-data.js';
+import {MORE_COMETS} from './comet-data.js';
+import {CRUISE} from './cruise-data.js';
+import {INTERSTELLAR} from './interstellar-data.js';
 
 // AU -> game units, the same squeeze as Sol's planets (Earth at 270, Neptune near 1,480).
 const SQ=a=>270*Math.sqrt(a);
@@ -15,13 +20,45 @@ const SQ=a=>270*Math.sqrt(a);
 function toGame(x,y,z,out=new V3()){const r=Math.hypot(x,y,z)||1e-9,k=SQ(r)/r;return out.set(x*k,z*k,y*k)}
 const D2R=Math.PI/180;
 // Position on an orbit (a, e, i, node, peri) at eccentric anomaly E, in ecliptic AU.
-function orbitPos(el,E){const[a,e,i,O,w]=el,ci=Math.cos(i*D2R),si=Math.sin(i*D2R),cO=Math.cos(O*D2R),sO=Math.sin(O*D2R),cw=Math.cos(w*D2R),sw=Math.sin(w*D2R);
- const X=a*(Math.cos(E)-e),Y=a*Math.sqrt(1-e*e)*Math.sin(E);
+function orbitPos(el,E){const[a,e]=el;return rotEl(el,a*(Math.cos(E)-e),a*Math.sqrt(1-e*e)*Math.sin(E))}
+// The same for an open (hyperbolic) path, e > 1 and a < 0, at hyperbolic anomaly H.
+function hypPos(el,H){const[a,e]=el;return rotEl(el,a*(Math.cosh(H)-e),-a*Math.sqrt(e*e-1)*Math.sinh(H))}
+function keplerH(M,e){let H=Math.asinh(M/e);for(let k=0;k<40;k++)H-=(e*Math.sinh(H)-H-M)/(e*Math.cosh(H)-1);return H}
+function rotEl(el,X,Y){const[,,i,O,w]=el,ci=Math.cos(i*D2R),si=Math.sin(i*D2R),cO=Math.cos(O*D2R),sO=Math.sin(O*D2R),cw=Math.cos(w*D2R),sw=Math.sin(w*D2R);
  return[X*(cw*cO-sw*sO*ci)+Y*(-sw*cO-cw*sO*ci),X*(cw*sO+sw*cO*ci)+Y*(-sw*sO+cw*cO*ci),X*sw*si+Y*cw*si]}
 // Where an orbit crosses 1 AU (Earth's distance), picking the crossing nearer the ascending or descending node.
 function earthCrossing(el,node){const[a,e,i,O,w]=el,p=a*(1-e*e),c=(p-1)/e;if(Math.abs(c)>1)return null;
  const cands=[Math.acos(c),-Math.acos(c)].map(nu=>{const E=2*Math.atan(Math.sqrt((1-e)/(1+e))*Math.tan(nu/2));return{nu,pos:orbitPos(el,E)}});
  const want=node==='desc'?Math.PI:0;cands.sort((A,B)=>{const d=n=>Math.abs(Math.atan2(Math.sin(n.nu+w*D2R-want),Math.cos(n.nu+w*D2R-want)));return node?d(A)-d(B):Math.abs(A.pos[2])-Math.abs(B.pos[2])});return cands[0].pos}
+
+// ----- Today's sky -----
+// JPL "Keplerian Elements for Approximate Positions of the Major Planets" (Standish), valid 1800-2050:
+// a (AU), e, inclination, mean longitude, longitude of perihelion, ascending node (degrees), each with its change per century.
+const PEL={Mercury:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.2503235,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],
+ Venus:[.72333566,.0000039,.00677672,-.00004107,3.39467605,-.0007889,181.9790995,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
+ Earth:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],
+ Mars:[1.52371034,.00001847,.0933941,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
+ Jupiter:[5.202887,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],
+ Saturn:[9.53667594,-.0012506,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794],
+ Uranus:[19.18916464,-.00196176,.04725744,-.00004397,.77263783,-.00242939,313.23810451,428.48202785,170.9542763,.40805281,74.01692503,.04240589],
+ Neptune:[30.06992276,.00026291,.00859048,.00005105,1.77004347,.00035372,-55.12002969,218.45945325,44.96476227,-.32241464,131.78422574,-.00508664]};
+const SNAP=Date.UTC(2000,0,1),YR=365.25*864e5;
+// Solves Kepler's equation M = E - e sin E.
+function kepler(M,e){let E=M+e*Math.sin(M);for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
+// A planet's heliocentric ecliptic position (AU) on a date.
+function planetPos(n,date){const T=(date-Date.UTC(2000,0,1,12))/(YR*100),k=PEL[n];if(!k)return null;
+ const a=k[0]+k[1]*T,e=k[2]+k[3]*T,L=k[6]+k[7]*T,wb=k[8]+k[9]*T,O=k[10]+k[11]*T,M=((((L-wb)%360)+540)%360-180)*D2R;
+ return orbitPos([a,e,k[4]+k[5]*T,O,wb-O],kepler(M,e))}
+// Turns a snapshot position around the Sun by the angle it has covered since 2000 (circular-orbit estimate).
+function spinOn(x,y,z,yrs,lock){const r=Math.hypot(x,y,z),da=lock??2*Math.PI*yrs/Math.pow(Math.max(r,.3),1.5),c=Math.cos(da),s=Math.sin(da);return[x*c-y*s,x*s+y*c,z]}
+// Comets: find where the snapshot puts them on their orbit, then run the clock forward.
+function cometNow(el,p,yrs){let bE=0,bd=1e9;const f=E=>{const q=orbitPos(el,E);return Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])};
+ for(let E=-Math.PI;E<Math.PI;E+=.002){const d=f(E);if(d<bd){bd=d;bE=E}}
+ const[a,e]=el,M=bE-e*Math.sin(bE)+2*Math.PI*yrs/Math.pow(a,1.5);return orbitPos(el,kepler(M,e))}
+const solDate=()=>S.solDate||(S.solDate=new Date());
+const sinceSnap=()=>(solDate()-SNAP)/YR;
+// Trojans and Hildas are locked to Jupiter, so they move round with it.
+const jupShift=()=>{const q=planetPos('Jupiter',solDate());return Math.atan2(q[1],q[0])-PLANET_LON.Jupiter};
 
 // Class colors (main belt grey, near-Earth reddish, Trojans green, centaurs violet, Kuiper belt blue).
 const CCOL={MBA:[.62,.57,.5],IMB:[.66,.6,.52],OMB:[.58,.55,.5],MCA:[.75,.55,.45],APO:[1,.5,.38],AMO:[.95,.58,.42],ATE:[1,.45,.35],IEO:[1,.45,.35],TJN:[.5,.85,.55],CEN:[.75,.65,1],TNO:[.5,.7,1],HYA:[.85,.75,.5]};
@@ -34,8 +71,8 @@ function scaleHook(o){o.onBeforeRender=(r,sc,cam)=>{o.material.uniforms.uScale.v
 
 let binP=null;const bin=()=>binP||(binP=fetch('assets/data/sol-small-bodies.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)));
 function belt(grp){bin().then(buf=>{const dv=new DataView(buf),n=buf.byteLength/8|0,step=(isTouch?2:1)+(stepK()<.6?1:0),m=Math.ceil(n/step);
- const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3();let k=0;
- for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,v);
+ const pos=new Float32Array(m*3),col=new Float32Array(m*3),sz=new Float32Array(m),q=120/32767,v=new V3(),yrs=sinceSnap(),js=jupShift();let k=0;
+ for(let i=0;i<n;i+=step){const o=i*8,c=SB_CLASSES[dv.getUint8(o+6)],s=dv.getUint8(o+7);toGame(...spinOn(dv.getInt16(o,true)*q,dv.getInt16(o+2,true)*q,dv.getInt16(o+4,true)*q,yrs,c==='TJN'||c==='HYA'?js:undefined),v);
   pos.set([v.x,v.y,v.z],k*3);col.set(CCOL[c]||[.6,.6,.6],k*3);sz[k]=.25+s*.06;k++}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos.subarray(0,k*3),3));g.setAttribute('ac',new T.BufferAttribute(col.subarray(0,k*3),3));g.setAttribute('sz',new T.BufferAttribute(sz.subarray(0,k),1));
  const p=new T.Points(g,pointsMat());scaleHook(p);grp.add(p)}).catch(()=>{})}
@@ -71,14 +108,53 @@ function addMoons(grp,list){for(const [pn,n,km,d,ice,f] of MOONS){const P=list.f
  mb.add(new T.Mesh(mb.geometry,outlineMat(rr*.03)));mg.add(mb);grp.add(mg);
  const s=Math.min(.35,.08*(20/d)**1.5)*(n==='Triton'?-1:1);
  list.push({name:n,type:'Moon of '+pn,fact:f,obj:mg,body:mb,r:rr,moon:{p:P.obj,d,a:(n.charCodeAt(0)*37+n.length*11)%628/100,s},spin:.03})}}
+// Comet tails. A comet only grows one near the Sun (inside about 3 AU, where its ice starts to boil off), longer the
+// closer it gets. Two tails, as in real comets: a straight blue gas (ion) tail pointing straight away from the Sun, and
+// a wider, pale yellow dust tail that curves back along the orbit. Lengths are squeezed like Sol's distances.
+const tailMat=(col,op)=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uOp:{value:op}},transparent:true,depthWrite:false,blending:ADD,side:T.DoubleSide,
+ vertexShader:'varying float vT;varying vec3 vN,vV;void main(){vT=clamp(-position.y,0.,1.);vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform vec3 uCol;uniform float uOp;varying float vT;varying vec3 vN,vV;void main(){float e=pow(abs(dot(normalize(vN),normalize(vV))),1.6);float a=pow(1.-vT,1.6)*smoothstep(0.,.06,vT)*e*uOp;gl_FragColor=vec4(uCol*a,a);}'});
+function tailLen(rAU){return rAU>=3?0:70*Math.pow(Math.max(rAU,.25),-1.5)*Math.min(1,(3-rAU)/1)}
+function cometTail(it,q,vel){const r=Math.hypot(...q),L=tailLen(r);it.tail=Math.round(L);if(L<=0)return;
+ const away=it.obj.position.clone().normalize(),back=vel.clone().normalize().negate();
+ const mk=(dir,w,col,op)=>{const g=new T.ConeGeometry(1,1,40,8,true);g.translate(0,-.5,0); // apex at the comet, open end 1 unit down -y
+  const m=new T.Mesh(g,tailMat(col,op));m.scale.set(L*w,L,L*w);m.quaternion.setFromUnitVectors(new V3(0,-1,0),dir);m.renderOrder=2;m.frustumCulled=false;it.obj.add(m)};
+ mk(away,.05,[.45,.72,1],1.1);
+ mk(away.clone().addScaledVector(back,.45).normalize(),.2,[1,.9,.7],.9);
+ {const sp=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(.75,.9,1),transparent:true,opacity:.7,blending:ADD,depthWrite:false}));sp.scale.set(L*.14,L*.14,1);it.obj.add(sp)} // the bright coma around the nucleus
+ it.fact+=' Its tails are out now: the blue gas tail points straight away from the Sun, the pale dust tail curves back along its path.'}
+function todayComet(it,q){const E=planetPos('Earth',solDate()),r=Math.hypot(...q),de=Math.hypot(q[0]-E[0],q[1]-E[1],q[2]-E[2]);
+ it.fact+=' Today: '+r.toFixed(2)+' AU from the Sun and '+(de*AU_KM/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' million km from Earth.'}
+
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
-function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);
- for(const d of DWARFS){const p=toGame(...d.p),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
+function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
+ const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);
+ for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
    list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:.05},spin:.02})}}
- for(const c of COMETS){const p=toGame(...c.p),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
-  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp)}
+ for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
+  const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){it.el=c.el;const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
+ // Small worlds explored by spacecraft, at today's real positions from their orbital elements.
+ for(const v of [...VISITED,...MORE_COMETS]){const[a,e,i,O,w,M0]=v.el,elAt=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;return orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))};
+  const q=elAt(solDate()),p=toGame(...q),rr=Math.max(.6,Math.min(1.6,.6+.25*Math.log10(1+v.d)*2)),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.42,.38,.34],[.3,.27,.25],[.56,.52,.47]];
+  const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);it.visited=true;far=Math.max(far,p.length());
+  if(MORE_COMETS.includes(v))todayComet(it,q);
+  if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
+   cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
+ // Interstellar visitors on their open paths (js/interstellar-data.js, JPL Horizons): placed by the hyperbolic Kepler equation.
+ for(const v of INTERSTELLAR){const[a,e,i,O,w,M0]=v.el,at=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5;return hypPos(v.el,keplerH((M0+360*days/(365.25*(-a)**1.5))*D2R,e))};
+  const q=at(solDate()),p=toGame(...q),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.5,.36,.3],[.36,.25,.2],[.62,.48,.4]];
+  const it=rockBody(grp,list,v.n,v.k,v.f,p,.7,pal,false,(v.n.length*733)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);far=Math.max(far,p.length());
+  it.fact+=' Leaving at about '+v.v+' km/s.';todayComet(it,q);
+  if(v.comet){const sp=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}));sp.scale.set(5,5,1);it.obj.add(sp);cometTail(it,q,toGame(...at(solDate().getTime()+864e5)).sub(p))}}
+ // Spacecraft at work among the planets, at today's real positions (js/cruise-data.js, JPL Horizons).
+ for(const c of CRUISE){const[a,e,i,O,w,M0]=c.el,days=(solDate()-(c.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;
+  const q=orbitPos([a,e,i,O,w],kepler(((M%(2*Math.PI))+2*Math.PI)%(2*Math.PI),e)),pg=new T.Group();toGame(...q,pg.position);if(c.at){const t=list.find(b=>b.name===c.at);if(t)pg.position.copy(t.obj.position)}if(c.off)pg.position.add(new V3(...c.off));grp.add(pg);
+  const body=probe(.45);body.lookAt(new V3());pg.add(body);
+  // the probe's colors are set for the dim outer solar system; this close to the Sun they would blow out under bloom
+  body.traverse(m=>{if(m.isMesh&&m.material.color){m.material=m.material.clone();m.material.color.multiplyScalar(.18*Math.min(1,q[0]**2+q[1]**2+q[2]**2))}});
+  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0,el:c.at?null:[a,e,i,O,w]};todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
@@ -90,8 +166,16 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   list.push({name:sh.n,type:'Meteor shower stream',fact:'Dust shed by '+sh.parent+'. Earth passes through here around '+mon+' each year, when it gives up to about '+sh.zhr+' meteors an hour.'+(Math.abs(days)<=3?' The peak is happening now!':days>3&&days<45?' Next peak in '+days+' days.':''),obj:pg,r:3})}
  return far}
 
-// Sol's planets sit where they were on 1 January 2000, matching the asteroid snapshot (Trojans lead and trail Jupiter).
-const solAngle=name=>PLANET_LON[name];
+// Sol's planets sit at their real longitudes today (the belts above are moved forward to match).
+const solAngle=name=>{const q=planetPos(name,solDate());return q?Math.atan2(q[1],q[0]):PLANET_LON[name]};
+// Adds today's distances to the planets' info cards, and the date to the Sun's.
+const AU_KM=149597870.7,LMIN=AU_KM/299792.458/60;
+const lt=au=>{const m=au*LMIN;return m<90?Math.round(m)+' minutes':(m/60).toFixed(1)+' hours'};
+function todayFacts(list){const d=solDate(),E=planetPos('Earth',d),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+ for(const b of list){if(b.sun&&!b.today){b.today=1;b.fact+=' The planets here are where they really are today, '+day+'.'}
+  const q=PEL[b.name]&&planetPos(b.name,d);if(!q||b.today)continue;b.today=1;const r=Math.hypot(...q);
+  if(b.name==='Earth'){b.fact+=' Today it is '+(r*AU_KM/1e6).toFixed(1)+' million km from the Sun.';continue}
+  const de=Math.hypot(q[0]-E[0],q[1]-E[1],q[2]-E[2]);b.fact+=' Today: '+r.toFixed(2)+' AU from the Sun and '+(de*AU_KM/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' million km from Earth (light takes '+lt(de)+' to cross that).'}}
 
 // ----- Shooting stars near Earth -----
 // Streaks into Earth's upper atmosphere when you're close, more often around a real shower's peak date.
@@ -104,7 +188,23 @@ function initMeteors(grp){const g=new T.BufferGeometry(),pos=new Float32Array(MN
  const h=new T.Points(hg,new T.PointsMaterial({map:dotTex,size:1.1,sizeAttenuation:true,vertexColors:true,transparent:true,blending:ADD,depthWrite:false}));h.frustumCulled=false;grp.add(h);
  met={l,h,pool:Array.from({length:MN},()=>({t:1,life:0})),boost:peakBoost(),acc:0}}
 const pA=new V3(),pB=new V3(),dir=new V3(),tg=new V3(),toC=new V3();
-function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot)return;if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
+// The real orbit of whatever you're near, locked on or pointing at (comets, asteroids, spacecraft and planets with known
+// elements; not planets), drawn through the same squeeze as Sol's distances, so you can see how stretched and tilted it is.
+let orb=null;const ORB_N=1024;
+// (Planets keep their own circular guide lines; their game positions sit on those.)
+const orbitOf=b=>b.el||null;
+function orbitTick(){const b=S.lock&&S.lock.body||S.nearBody||S.cand,el=b&&b.obj&&b.obj.parent?orbitOf(b):null;
+ if(!el){if(orb){orb.loop.visible=orb.strip.visible=false}return}
+ if(!orb){const mk=C=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ORB_N*3),3));const l=new C(g,new T.LineBasicMaterial({color:new T.Color(1,.7,.35),transparent:true,opacity:.55,blending:ADD,depthWrite:false}));l.frustumCulled=false;return l};
+  orb={loop:mk(T.LineLoop),strip:mk(T.Line),b:null}}
+ const open=el[1]>=1,line=open?orb.strip:orb.loop;(open?orb.loop:orb.strip).visible=false;
+ if(line.parent!==b.obj.parent)b.obj.parent.add(line);line.visible=true;if(orb.b===b)return;orb.b=b;
+ const P=line.geometry.attributes.position,v=new V3();
+ if(open){const q=el[0]*(1-el[1]),h=ORB_N/2; // open path: out to 80 AU from the Sun on both sides, points packed near the Sun
+  for(let j=0;j<ORB_N;j++){const t=Math.abs(j-h+.5)/(h-.5),r=q+(80-q)*t*t,H=Math.acosh(Math.max(1,(1-r/el[0])/el[1]))*(j<h?-1:1);toGame(...hypPos(el,H),v);P.setXYZ(j,v.x,v.y,v.z)}}
+ else for(let j=0;j<ORB_N;j++){toGame(...orbitPos(el,j/ORB_N*2*Math.PI),v);P.setXYZ(j,v.x,v.y,v.z)} // even steps in eccentric anomaly
+ P.needsUpdate=true;line.geometry.computeBoundingSphere()}
+function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot){if(orb){orb.loop.visible=orb.strip.visible=false}return}orbitTick();if(!met||met.l.parent!==S.sysRoot)initMeteors(S.sysRoot);
  const earth=S.bodies.find(b=>b.name==='Earth');if(!earth)return;const E=earth.obj.getWorldPosition(tmp),R=earth.r,near=cam.position.distanceTo(E)<R*14;
  met.acc+=dt*(near?1.2*met.boost:0);
  const P=met.l.geometry.attributes.position,C=met.l.geometry.attributes.color,HP=met.h.geometry.attributes.position,HC=met.h.geometry.attributes.color;
@@ -115,4 +215,57 @@ function solTick(dt,cam){if(!S.curSys||!S.curSys.sol||!S.sysRoot)return;if(!met|
    P.setXYZ(i*2,pA.x,pA.y,pA.z);P.setXYZ(i*2+1,pB.x,pB.y,pB.z);C.setXYZ(i*2,f,f*.95,f*.8);C.setXYZ(i*2+1,0,0,0)}else{C.setXYZ(i*2,0,0,0);C.setXYZ(i*2+1,0,0,0);HC.setXYZ(i,0,0,0)}}
  P.needsUpdate=true;C.needsUpdate=true;HP.needsUpdate=true;HC.needsUpdate=true}
 
+// Earth turns once a day at the real rate, set to the real time of day (so its night side, and city lights,
+// are where night is right now), and its axis leans the real way: the north pole tips toward ecliptic longitude
+// 90 degrees, so the north has winter in December and summer in June.
+const EARTH_SIGN=1,DAY=86400; // solar day, s (the Sun stays put in Sol)
+function realEarth(list){const E=list.find(b=>b.name==='Earth');if(!E||!E.body||!E.body.parent)return;
+ const tg=E.body.parent,p=E.obj.position,ang=Math.atan2(p.z,p.x),now=new Date(),h=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;
+ tg.rotation.set(23.44*D2R,0,0);E.body.rotation.y=Math.PI-ang+EARTH_SIGN*(h-12)/24*2*Math.PI;E.spin=EARTH_SIGN*2*Math.PI/DAY/.3;
+ E.fact+=' Day and night here match the real time on Earth right now.';aurora(E)}
+// Auroras: rings of glowing curtains around both poles, about 100 to 300 km up, where particles from the Sun hit the
+// upper air (green from oxygen low down, red higher up). Brightest on the night side. Centred on the geographic poles
+// for simplicity (the real ovals sit around the magnetic poles, a few degrees off).
+const AUR_VS=`varying vec2 vUv;varying vec3 vWP;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const AUR_FS=`uniform float uT;uniform vec3 uCen;varying vec2 vUv;varying vec3 vWP;
+void main(){float a=vUv.x*6.2831853,h=vUv.y;
+ float n=.5+.5*sin(a*9.+uT*.25+sin(a*3.-uT*.1)*2.);n*=.7+.3*sin(a*31.-uT*.6+sin(a*5.)*3.);n=pow(max(n,0.),1.2);
+ float v=smoothstep(0.,.18,h)*pow(1.-h,1.3);vec3 col=mix(vec3(.15,1.,.45),vec3(1.,.25,.45),smoothstep(.55,1.,h));
+ vec3 up=normalize(vWP-uCen),toSun=normalize(-uCen);float night=smoothstep(.2,-.3,dot(up,toSun));
+ gl_FragColor=vec4(col*n*v*(.12+.88*night)*1.35,1.);}`;
+function aurora(E){const R=E.r,g=new T.Group();
+ for(const sgn of [1,-1]){const lat=67*D2R,rr=R*1.035*Math.cos(lat),hh=R*.1,geo=new T.CylinderGeometry(rr,rr*1.04,hh,160,1,true);
+  const m=new T.ShaderMaterial({uniforms:{uT:{value:0},uCen:{value:new V3()}},vertexShader:AUR_VS,fragmentShader:AUR_FS,transparent:true,blending:ADD,depthWrite:false,side:T.DoubleSide});
+  const ring=new T.Mesh(geo,m);ring.position.y=sgn*(R*1.035*Math.sin(lat)+hh*.2);if(sgn<0)ring.rotation.x=Math.PI;
+  ring.onBeforeRender=()=>{m.uniforms.uT.value=performance.now()/1000;E.obj.getWorldPosition(m.uniforms.uCen.value)};g.add(ring)}
+ E.body.add(g);E.fact+=' Green auroras glow around both poles, where particles from the Sun hit the upper air.'}
+// The Moon sits at its real place around Earth today (low-precision lunar theory, good to about a degree),
+// moving at its real rate, so its phase seen from Earth is tonight's phase. Its card names the phase.
+const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+function moonNow(date){const d=(date-Date.UTC(2000,0,1,12))/864e5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*D2R,F=(93.272+13.22935*d)*D2R;
+ return{lon:(L+6.289*Math.sin(M))*D2R,lat:5.128*Math.sin(F)*D2R}}
+function realMoon(list){const m=list.find(b=>b.name==='The Moon'),E=list.find(b=>b.name==='Earth');if(!m||!m.moon||!E)return;
+ const now=new Date(),{lon}=moonNow(now),q=planetPos('Earth',now),sunLon=Math.atan2(-q[1],-q[0]);
+ m.moon.a=lon;m.moon.s=2*Math.PI/(27.32*86400);
+ const el=((lon-sunLon)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ const days=Math.round((el/(2*Math.PI))*29.53*10)/10;
+ m.fact+=' Tonight it is a '+ph.toLowerCase()+(/moon$/i.test(ph)?'':' moon')+', '+lit+'% lit ('+days+' days since new moon). It sits where it really is around Earth right now.';
+ m.phase={name:ph,lit}}
+// ----- Tonight's sky, as seen from Earth -----
+// Which naked-eye planets are up in the evening or morning (by their angle from the Sun), the Moon's phase and next
+// full moon, and the next meteor shower peak. Used by the directory in Sol.
+const NAKED=['Mercury','Venus','Mars','Jupiter','Saturn'];
+// The major yearly meteor showers: [name, peak month, day, meteors an hour at best] (International Meteor Organization).
+const MAJOR=[['Quadrantids',1,3,110],['Lyrids',4,22,18],['Eta Aquariids',5,6,50],['Southern Delta Aquariids',7,30,25],['Perseids',8,12,100],['Orionids',10,21,20],['Leonids',11,17,15],['Geminids',12,14,150],['Ursids',12,22,10]];
+const wrap=a=>((a%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;
+function moonEl(date){const q=planetPos('Earth',date);return((moonNow(date).lon-Math.atan2(-q[1],-q[0]))%(2*Math.PI)+2*Math.PI)%(2*Math.PI)}
+function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan2(-E[1],-E[0]),up=[];
+ for(const n of NAKED){const q=planetPos(n,now),g=[q[0]-E[0],q[1]-E[1]],d=wrap(Math.atan2(g[1],g[0])-sun),el=Math.abs(d)*180/Math.PI;
+  const min=n==='Mercury'?18:n==='Venus'?15:20;if(el<min){up.push({n,when:'hidden in the Sun\'s glare',el,vis:false});continue}
+  up.push({n,el,vis:true,when:el>145?'up all night':d>0?'evening sky, '+(el>90?'high after dark':'in the west after sunset'):'morning sky, '+(el>90?'high before dawn':'in the east before sunrise')})}
+ const el=moonEl(now),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ let full=null,prev=el;for(let h=6;h<24*31;h+=6){const t=new Date(+now+h*36e5),e=moonEl(t);if(prev<Math.PI&&e>=Math.PI){full=t;break}prev=e}
+ const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
+ return{planets:up,moon:{ph,lit,full},shower:pk}}
+export {skyTonight,planetPos};
 export {addSol,solAngle,solTick,toGame};

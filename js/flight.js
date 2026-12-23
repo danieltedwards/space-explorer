@@ -7,7 +7,7 @@ import {clamp,dz,held,mx,my,steer,tBoost,tStick} from './input.js';
 
 // ===== Flight =====
 function fly(dt){let pi=0,yi=0;
- if(steer){pi=-dz((my-innerHeight/2)/(innerHeight/2));yi=-dz((mx-innerWidth/2)/(innerWidth/2))}
+ if(steer&&!S.looking){pi=-dz((my-innerHeight/2)/(innerHeight/2));yi=-dz((mx-innerWidth/2)/(innerWidth/2))}
  pi+=(held('pitchUp')?1:0)-(held('pitchDown')?1:0)-tStick.y;yi+=(held('turnLeft')?1:0)-(held('turnRight')?1:0)-tStick.x;
  if(S.lock){if(Math.abs(pi)+Math.abs(yi)>.6)setLock(null);else{autopilot(dt);return}}
  if(held('throttleUp'))st.thr=Math.min(1,st.thr+dt*.7);if(held('throttleDown'))st.thr=Math.max(0,st.thr-dt*.7);
@@ -26,6 +26,9 @@ function autopilot(dt){const tb=S.lock.body,tp=S.lock.sys?S.lock.sys.pos:tb.obj.
   // In the galaxy everything scales with the local scale k (densityK in galaxy.js).
  const gal=S.mode==='galaxy',k=gal?S.gk:1,stop=gal?6*k:tb.r*(tb.sun?2.2:2.4)+4*SHIP_S,vmax=(gal?260:130)*k,cruise=(gal?45:24)*k,brake=(gal?70:30)*k,x=Math.max(0,d-stop);
  const prof=Math.min(vmax,Math.sqrt(2*brake*x),x*(gal?3:1.5)+.6*k),target=prof*Math.max(.12,Math.cos(Math.min(err,1.5)));
+ // Time left on the autopilot: integrate dx/v over the braking profile still ahead (for the HUD; smoothed so it counts down steadily).
+ {let t=0;const n=40,h=x/n,c=gal?3:1.5;for(let i=0;i<n;i++){const xi=(i+.5)*h;t+=h/Math.max(.05,Math.min(vmax,Math.sqrt(2*brake*xi),xi*c+.6*k))}
+  if(!S.apEta||S.apEta.lock!==S.lock)S.apEta={lock:S.lock,t,x:d};else{S.apEta.t+=(t-S.apEta.t)*Math.min(1,dt*1.5);S.apEta.x=d}}
  st.speed+=(target-st.speed)*(1-Math.exp(-dt*2.2));st.speed=Math.min(st.speed,prof);st.boost=st.speed>cruise*1.05;st.thr=Math.min(1,st.speed/cruise);
  if(gal&&d<9*k){const t=S.lock.sys;S.lock=null;startTrans('enter',t)}else if(!gal&&d<stop+1.5){S.lock=null;st.thr=0;st.speed*=.3;st.boost=false}}
 function orient(){ship.quaternion.setFromEuler(eul.set(st.pitch,st.yaw,0,'YXZ'))}

@@ -1,0 +1,105 @@
+// System directory: a list of everything in the current star system (B, rebindable, or the Directory button),
+// grouped into star, planets, moons, dwarf planets, asteroids, comets, spacecraft and meteor streams, with the
+// distance and a tick for each one you have scanned. Pick one and the autopilot flies you there. The search box
+// (or / while the list is open) narrows the list by name, kind or group; Enter flies to the first match.
+import {$,isTouch} from './core.js';
+import {AU,S} from './state.js';
+import {ship} from './ship.js';
+import {setLock} from './labels.js';
+import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
+import {tourEnd,tourTheme,tourThemes} from './tour.js';
+import {isScanned} from './scan.js';
+import {V3} from './core.js';
+import {skyTonight} from './solar.js';
+import {nextEclipses,nextSeason} from './skycal.js';
+import {beamStart} from './sunbeam.js';
+import {hzInfo,hzShown,hzToggle} from './hz.js';
+
+const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
+const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
+pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
+document.body.appendChild(pan);
+for(const el of [btn,pan])for(const e of ['pointerdown','click','wheel','touchstart'])el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
+
+const GROUPS=[['Star',b=>b.sun],['Spacecraft',b=>b.craft],['Moons',b=>!!b.moon||/^Moon/.test(b.type||'')],['Dwarf and minor planets',b=>/dwarf|kuiper|minor planet/i.test(b.type||'')],
+ ['Interstellar visitors',b=>/interstellar/i.test(b.type||'')],['Asteroids',b=>/asteroid/i.test(b.type||'')],['Comets',b=>/comet/i.test(b.type||'')],['Meteor showers',b=>/meteor/i.test(b.type||'')],['Planets',()=>true]];
+const ORDER=['Star','Planets','Moons','Dwarf and minor planets','Asteroids','Comets','Interstellar visitors','Spacecraft','Meteor showers'];
+const groupOf=b=>GROUPS.find(([,f])=>f(b))[0];
+let open=false,rows=[],heads=[],acc=0;const wp=new V3();
+const dist=b=>Math.max(0,b.obj.getWorldPosition(wp).distanceTo(ship.position)-b.r)/AU;
+const fmt=d=>d<.01?'here':d<10?d.toFixed(2)+' AU':Math.round(d)+' AU';
+const avail=()=>S.started&&S.mode==='system'&&!S.trans&&!S.gOpen&&!S.mapOpen&&S.bodies.length>1;
+
+// In Sol: what's up in Earth's sky tonight, at the top of the list. Planet names fly you to the planet.
+const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function tonight(L){const k=skyTonight(),box=document.createElement('div');box.id='dirSky';
+ const h=document.createElement('h3');h.textContent="Tonight's sky from Earth";box.append(h);
+ const line=(t,lab)=>{const p=document.createElement('p');if(lab){const b=document.createElement('b');b.textContent=lab+' ';p.append(b)}p.append(t);box.append(p);return p};
+ line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.full&&k.moon.lit<99?' · full on '+fmtD(k.moon.full):''),'Moon');
+ for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
+  a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
+ if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
+ // seasons and eclipses (js/skycal.js)
+ const s=nextSeason(),sd=Math.round((new Date(s.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+ line(sd<=0?'today: '+s.say+'.':fmtD(s.d)+', in '+sd+' day'+(sd>1?'s':''),sd<=0?s.n:'Next: '+s.n);
+ const fy=e=>e.d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+ nextEclipses().forEach((e,i)=>{const kind=e.t.toLowerCase()+' '+e.k+' eclipse',lab=i===0?'Next eclipse':'Next total '+e.k;
+  line(fy(e)+(i===0?', '+kind:'')+(e.dur?', '+(e.k==='solar'?'up to ':'')+e.dur:'')+(e.k==='solar'?', seen from '+e.w:', seen wherever the Moon is up'),lab)});
+ const bb=document.createElement('button');bb.id='beamB';bb.textContent='☀ Race a sunbeam to Neptune';bb.addEventListener('click',()=>{close();beamStart()});box.append(bb);
+ L.append(box)}
+// Habitable zone of this star (js/hz.js): its edges in AU, which planets sit inside, and a button to draw it.
+const au=a=>a<.1?a.toFixed(3):a<10?a.toFixed(2):Math.round(a).toString();
+function habZone(L){const h=hzInfo();if(!h)return;const box=document.createElement('div');box.id='dirHz';
+ const t=document.createElement('h3');t.textContent='Habitable zone';const p=document.createElement('p');
+ p.textContent=au(h.ai)+' to '+au(h.ao)+' AU from the star, where a rocky planet with air could keep liquid water on its surface. '+
+  (h.inside.length?'Inside it: '+h.inside.join(', ')+'.':'No known planet orbits inside it.');
+ const b=document.createElement('button');b.id='hzB';const lab=()=>{b.textContent=hzShown()?'Hide the zone':'Show the zone';b.setAttribute('aria-pressed',hzShown())};lab();
+ b.addEventListener('click',()=>{hzToggle();lab()});box.append(t,p,b);L.append(box)}
+// In Sol: themed guided tours (js/tour.js), each flown stop to stop with a scan at every one.
+function themed(L){const box=document.createElement('div');box.id='dirTours';const h=document.createElement('h3');h.textContent='Themed tours';box.append(h);
+ for(const t of tourThemes()){if(t.n<2)continue;const b=document.createElement('button');b.className='tbtn'+(t.done?' ok':'');b.textContent=(t.done?'✓ ':'')+t.title+' · '+t.n+' stops';
+  b.addEventListener('click',()=>{close();tourTheme(t.id)});box.append(b)}
+ L.append(box)}
+function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+ let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
+  if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
+  const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);const hd={h,g,rows:[]};heads.push(hd);
+  for(const b of list){const r=document.createElement('button');r.className='drow';const nm=document.createElement('b'),ty=document.createElement('span'),d=document.createElement('i');
+   const sc=isScanned(b);if(sc)n++;nm.textContent=(sc?'✓ ':'')+b.name;r.classList.toggle('ok',sc);ty.textContent=b.type||'';d.textContent=fmt(dist(b));
+   r.append(nm,ty,d);r.title=(b.fact||'').slice(0,200);r.addEventListener('click',()=>go(b));L.append(r);const row={b,d,r,g,key:norm(b.name+' '+(b.type||'')+' '+g+' '+initials(b.name))};rows.push(row);hd.rows.push(row)}}
+ const none=document.createElement('p');none.id='dirNone';none.textContent='Nothing here matches.';L.append(none);filter()
+ $('dirT').textContent=S.curSys.name;$('dirS').textContent=S.bodies.length+' objects · '+n+' scanned'}
+// Search: letters and digits only, so "swift tuttle" finds 109P/Swift-Tuttle and "67p" finds 67P/Churyumov-Gerasimenko.
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'');
+const initials=n=>n.split(/\s+/).length>2?n.split(/\s+/).map(w=>w[0]).join(''):''; // "jwst" finds the James Webb Space Telescope
+const q=$('dirQ');
+function filter(){const t=norm(q.value);let any=0;
+ for(const r of rows){const on=!t||r.key.includes(t);r.r.style.display=on?'':'none';if(on)any++}
+ for(const h of heads){const k=h.rows.filter(r=>r.r.style.display!=='none').length;h.h.style.display=k?'':'none';h.h.textContent=h.g+(k>1?' · '+k:'')}
+ for(const id of ['dirSky','dirHz','dirTours']){const el=$(id);if(el)el.style.display=t?'none':''}
+ const n=$('dirNone');if(n)n.style.display=t&&!any?'block':'none'}
+q.addEventListener('input',filter);
+q.addEventListener('keydown',e=>{e.stopPropagation();
+ if(e.key==='Escape'){e.preventDefault();if(q.value){q.value='';filter()}else{q.blur();close()}}
+ else if(e.key==='Enter'){e.preventDefault();const r=rows.find(r=>r.r.style.display!=='none');if(r)go(r.b)}
+ else if(e.key==='ArrowDown'){e.preventDefault();const r=rows.find(r=>r.r.style.display!=='none');if(r)r.r.focus()}});
+function go(b){close();tourEnd();setLock({body:b})}
+function show(){if(!avail())return;open=true;q.value='';render();pan.classList.add('open');btn.setAttribute('aria-expanded','true');const f=pan.querySelector('.drow');if(f&&!isTouch)f.focus({preventScroll:true})}
+function close(){if(!open)return;open=false;if(document.activeElement===q)q.blur();pan.classList.remove('open');btn.setAttribute('aria-expanded','false')}
+const toggle=()=>open?close():show();
+const txt=()=>{btn.textContent=isTouch?'Directory':'Directory ('+keyLabel('dir')+')'};
+btn.addEventListener('click',toggle);$('dirX').addEventListener('click',close);onBindsChange(txt);txt();
+addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||(e.target&&e.target.tagName==='INPUT'))return;
+ if(open&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+ if(open&&e.key==='/'){e.preventDefault();e.stopImmediatePropagation();q.focus();return}
+ if(S.gOpen||S.mapOpen)return;if(actionOf(e.code)==='dir'){e.preventDefault();toggle()}},{capture:true});
+
+// Sits in the right-hand column under the top bar, below the tour, constellation and home buttons when those show.
+function tick(now){requestAnimationFrame(tick);const a=avail()&&!document.body.classList.contains('photo');btn.style.display=a?'block':'none';if(!a){close();return}
+ let top=$('hudTR').getBoundingClientRect().bottom+12;for(const id of ['tourUI','constB','homeB']){const el=$(id);if(el&&getComputedStyle(el).display!=='none'){const r=el.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+8)}}
+ btn.style.top=top+'px';
+ // phones are short: the panel covers the right-hand column from just under the top bar (it has its own close button)
+ pan.style.top=(isTouch||innerHeight<560?$('hudTR').getBoundingClientRect().bottom+8:top+btn.offsetHeight+8)+'px';
+ if(open){acc+=1/60;if(acc>.5){acc=0;for(const r of rows)r.d.textContent=fmt(dist(r.b))}}}
+requestAnimationFrame(tick);
+export {show as dirOpen,close as dirClose};

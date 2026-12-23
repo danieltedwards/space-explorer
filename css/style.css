@@ -26,7 +26,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .bar{height:5px;border-radius:3px;background:rgba(127,227,255,.15);overflow:hidden;margin:4px 0}
 .bar i{display:block;height:100%;width:0;background:var(--hud)}.bar i.boost{background:var(--amber)}
 #hint{font-size:12px;color:var(--dim)}
-#act{position:fixed;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));transform:translateX(-50%);z-index:4;display:none;border-color:var(--amber);color:var(--amber);font-weight:500;min-height:48px;padding:0 20px;white-space:nowrap}
+#act{font-variant-numeric:tabular-nums;position:fixed;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));transform:translateX(-50%);z-index:4;display:none;border-color:var(--amber);color:var(--amber);font-weight:500;min-height:48px;padding:0 20px;white-space:nowrap}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2}
 .bcn{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;color:var(--hud);text-shadow:0 1px 4px #000;display:none;pointer-events:auto;cursor:pointer;padding:8px 10px;margin:-8px -10px}
 .bcn.lm{color:#ffb8f2}.bcn.tgt{color:var(--amber);font-weight:700}
@@ -98,6 +98,8 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 70% 30%,rgba(40,70,140,.35),transparent 60%),rgba(2,4,10,.9);overflow:auto}
 #start.hide{display:none}
+/* short (phone landscape) screens: Launch and the other buttons come before the long controls list, so they show without scrolling */
+@media (max-height:560px){#start .card{display:flex;flex-direction:column}#start .card>.sbtns{order:1;margin:4px 0 10px}#start .card>.ctl{order:2}}
 .card{max-width:600px;width:100%}
 .card h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:700}
 .card .sub{color:var(--hud);margin:0 0 16px}
@@ -105,6 +107,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .ctl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0}.ctl b{font-weight:500;color:var(--hud);text-align:right}
 #go{background:var(--amber);color:#1a0e00;border:0;font-weight:700;font-size:17px;padding:0 28px;min-height:52px}
 .sbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#bResume{border-color:var(--hud);color:var(--hud)} /* js/resume.js */
 .touch #bKeys{display:none}#bThumbs{display:none}.touch #bThumbs{display:inline-block}
 
 #keys{position:fixed;inset:0;z-index:10;display:none;padding:20px;background:rgba(2,4,10,.94);overflow:auto}
@@ -192,3 +195,82 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 @media (max-height:500px){#goals .kcard{max-width:900px}#goals h2{font-size:20px}#glist{grid-template-columns:1fr 1fr 1fr;gap:2px 12px;margin-bottom:10px}.goal{padding:2px 0 5px}.goal b{font-size:13px}.goal span{font-size:11px;line-height:1.25;display:block}}
 /* Frame-rate readout (js/gfx.js) */
 #fpsM{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:5;display:none;font:12px/1.2 ui-monospace,monospace;color:var(--hud);background:rgba(2,4,10,.6);padding:3px 6px;border-radius:6px;pointer-events:none}
+/* System directory (js/directory.js) */
+#dirB{position:fixed;right:max(16px,env(safe-area-inset-right));top:110px;z-index:4;display:none;min-height:36px;padding:0 14px;border-color:var(--line);color:var(--hud)}
+#dirB[aria-expanded=true]{border-color:var(--hud)}
+.touch #dirB{min-height:32px;font-size:12px}
+#dirP{position:fixed;right:max(16px,env(safe-area-inset-right));top:160px;bottom:max(16px,env(safe-area-inset-bottom));width:min(340px,42vw);z-index:6;display:none;flex-direction:column;
+ background:rgba(6,12,24,.88);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#dirP.open{display:flex}
+#dirP header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+#dirP header b{display:block;font-size:15px}#dirP header span{font-size:12px;opacity:.7}
+#dirX{min-height:30px;padding:0 10px;border-color:var(--line)}
+#dirF{padding:8px 10px 2px}#dirQ{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:inherit;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+#dirQ:focus{outline:none;border-color:var(--hud)}#dirNone{display:none;margin:12px 8px;font-size:13px;color:var(--dim)}
+.touch #dirQ{font-size:16px;min-height:32px;padding:4px 10px}
+#dirL{overflow-y:auto;padding:4px 6px 10px;-webkit-overflow-scrolling:touch}
+#dirL h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:10px 6px 4px;font-weight:600}
+.drow{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;width:100%;text-align:left;min-height:0;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;gap:0 8px;cursor:pointer}
+.drow:hover,.drow:focus-visible{background:rgba(120,190,255,.12)}
+.drow b{font-weight:500;font-size:13px}.drow.ok b{color:var(--hud)}
+.drow span{grid-column:1;font-size:11px;opacity:.6}.drow i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;opacity:.8}
+.touch #dirP{width:min(300px,40vw)}.touch .drow{padding:5px 8px}
+.photo #dirB,.photo #dirP,.gopen #dirB{visibility:hidden}
+/* Size next to Earth on the data sheet (js/scan.js) */
+#pcmp{display:none;margin-top:8px;align-items:center;gap:10px;font-size:11px;color:#cfe6ff;line-height:1.35}
+#pcmp svg{flex:none;max-width:60%}#pcmp p{margin:0;font-size:11px;color:#cfe6ff}#pcmp i{font-style:normal;font-weight:600;color:var(--hud)}
+.touch #pcard:not(.open) #pcmp{display:none!important}
+#dirSky{margin:2px 2px 6px;padding:2px 6px 8px;border-bottom:1px solid var(--line)}
+#dirSky p{margin:3px 0;font-size:12px;line-height:1.35;color:#cfe6ff}#dirSky b{font-weight:600;color:var(--hud)}
+.skyp{min-height:0;padding:0;border:0;background:none;color:var(--hud);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline dotted}
+.skyp.dim{color:#8aa0b8;font-weight:500}
+.touch #dirSky p{font-size:11px}
+/* Tips for new explorers (js/tips.js) */
+#tipT{position:fixed;left:max(16px,env(safe-area-inset-left));top:80px;z-index:5;max-width:min(320px,40vw);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--hud);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.4;color:#e8f4ff;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
+#tipT.on{opacity:1;transform:none;pointer-events:auto}
+#tipT b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hud);margin-bottom:2px}
+#tipT div{display:flex;gap:8px;margin-top:6px}#tipT button{min-height:28px;padding:0 10px;font-size:12px;border-color:var(--line)}
+.touch #tipT{font-size:12px;max-width:min(280px,34vw)}.touch #tipT button{min-height:26px;font-size:11px}
+/* Race a sunbeam (js/sunbeam.js) */
+#beamB{margin-top:8px;min-height:30px;padding:0 10px;font-size:12px;border-color:var(--amber);color:var(--amber)}
+#beamT{position:fixed;left:50%;bottom:max(130px,calc(env(safe-area-inset-bottom) + 120px));transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:6px 8px 6px 14px;font-size:12px;color:#ffe9c4;width:min(560px,80vw);box-sizing:border-box;font-variant-numeric:tabular-nums}
+#beamT.on{display:flex}#beamT b{color:var(--amber);font-weight:600;white-space:nowrap}#beamT span{opacity:.9;flex:1}
+#beamX{min-height:26px;padding:0 8px;border-color:var(--line)}
+.photo #beamT,.gopen #beamT{visibility:hidden}
+.touch #beamT{bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));font-size:11px}
+/* Our Sun seen from other star systems (js/homestar.js): warm label, tap for the details line */
+#homeStar{color:#ffe3a0}#homeStar::before{border-radius:50%;transform:none;background:rgba(255,227,160,.35)}
+#homeStar i{display:none;font-style:normal;white-space:normal;width:230px;margin:5px 0 0 15px;padding:6px 9px;border-radius:8px;background:rgba(3,8,18,.78);text-shadow:none;color:#ffeccb;font-size:12px;line-height:1.35}
+#homeStar.open i{display:block}
+/* Under the autopilot button in the galaxy: how long Voyager 1 would take for the same trip */
+#apV{position:fixed;left:50%;transform:translateX(-50%);bottom:max(138px,calc(env(safe-area-inset-bottom) + 128px));z-index:4;display:none;pointer-events:none;font-size:12px;color:var(--dim);text-shadow:0 1px 4px #000;white-space:nowrap}
+.touch #apV{bottom:max(108px,calc(env(safe-area-inset-bottom) + 102px))}
+/* Habitable zone box at the top of the Directory (js/hz.js) */
+#dirTours{margin:0 2px 8px;padding:2px 6px 8px;border-bottom:1px solid var(--line)}#dirTours h3{margin:6px 0 6px}
+#dirTours .tbtn{display:block;width:100%;text-align:left;min-height:34px;margin:0 0 6px;padding:4px 10px;font-size:13px;border-color:var(--hud);color:var(--hud)}#dirTours .tbtn.ok{border-color:#6f6;color:#9f9}
+.touch #dirTours .tbtn{min-height:30px;font-size:12px}
+#dirHz{margin:0 0 10px;padding:8px 10px;border:1px solid rgba(80,240,120,.25);border-radius:10px;background:rgba(40,200,90,.06)}
+#dirHz h3{margin:0 0 4px;color:#7ff0a0}#dirHz p{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--dim)}
+#hzB{font-size:12px;padding:5px 12px;min-height:30px;border-color:rgba(80,240,120,.45);color:#9ff5b8}
+/* Offer to lower graphics quality when the frame rate stays low (js/gfx.js) */
+#gfxOffer{position:fixed;left:50%;top:max(118px,calc(env(safe-area-inset-top) + 108px));transform:translateX(-50%);z-index:6;display:none;width:min(440px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--hud);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.4;color:#dfefff}
+#gfxOffer.on{display:block}#gfxOffer div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#gfxOffer button{font-size:12px;padding:5px 12px;min-height:32px}#gfxGo{border-color:var(--amber);color:var(--amber)}
+.touch #gfxOffer{top:max(70px,calc(env(safe-area-inset-top) + 64px))}
+.gopen #gfxOffer{visibility:hidden}
+/* Today's target (js/daily.js): box at the top of Goals, and its toasts */
+#daily{border:1px solid var(--hud);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:rgba(120,200,255,.06)}
+#daily h3{margin:0 0 4px;font-size:15px;color:var(--hud)}#daily p{margin:4px 0 0;font-size:13px;color:var(--dim)}#daily .streak{color:var(--amber)}
+#daily dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:13px}#daily dt{color:var(--hud)}#daily dd{margin:0}
+#dailyT{position:fixed;left:50%;top:max(166px,calc(env(safe-area-inset-top) + 156px));transform:translate(-50%,-10px);z-index:5;background:var(--panel);border:1px solid var(--hud);border-radius:10px;padding:8px 16px;font-size:14px;color:#dfefff;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:min(560px,calc(100vw - 40px));text-align:center}
+#dailyT.on{opacity:1;transform:translate(-50%,0)}.gopen #dailyT,.photo #dailyT{visibility:hidden}
+.touch #dailyT{top:max(120px,calc(env(safe-area-inset-top) + 112px))}
+/* Quick quiz (js/quiz.js): box on the Goals screen under Today's target */
+#quiz{border:1px solid var(--hud);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:rgba(120,200,255,.04)}
+#quiz h3{margin:0 0 4px;font-size:15px;color:var(--hud)}#quiz p{margin:4px 0 0;font-size:13px}#quiz .qq{color:#dfefff;font-size:14px}
+#quiz .qa{color:var(--dim)}#quiz .qa:empty{display:none}#quiz .qs{color:var(--amber)}
+#quiz .qb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#quiz .qb button{min-height:36px;padding:6px 14px}
+#quiz .qb button.ok{border-color:#6f6;color:#9f9}#quiz .qb button.no{border-color:#f66;color:#f99}#quiz .qb button:disabled{opacity:1}
+#quiz .qb .qn{margin-left:auto}
+@media (max-height:500px){#quiz{padding:5px 10px;margin-bottom:8px}#quiz p{font-size:12px}#quiz .qb button{min-height:32px;padding:4px 12px}}
+@media (max-height:500px){#daily{padding:5px 10px;margin-bottom:8px}#daily dl,#daily p{font-size:12px}}
