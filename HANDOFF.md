@@ -151,6 +151,8 @@ Run 44 (goal-progress, spx-v75): Goals screen shows a progress bar and "3 / 8" u
 
 Run 45 (exoplanet-sheets, spx-v76): scanning a real star or known exoplanet outside Sol shows its catalogue figures (exoRows/starRows in js/scan.js): year found + method, year length, real orbit size in AU with a Sol comparison, orbit shape, width (marked estimated unless found by transit), mass ("at least" for radial velocity), temperature, distance and when its light left. Exoplanets with a radius get the size-next-to-Earth discs. Items carry ex (planet row) / st (star row) + ly from systems.js.
 
+Run 46 (temperate-worlds, spx-v77): star map "Temperate" filter chip (51 real systems + Sol) for known planets that are probably rocky (under 2 Earth widths, or under 10 Earth masses) with equilibrium temperature 180-310 K (isTemperate in js/systems.js). The selected system's info lists its temperate planets. New goal "Second Earths?": scan 3 of them (27 goals).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
