@@ -97,7 +97,7 @@ function realPlanets(s,sunR){const R=s.real,st=R[3][0],si=specInfo(st[1]),L=st[2
   else if(Re>1.6){kind=T>800?'lava':T<500?'icegiant':'rocky';tn=T<500?'Mini-Neptune or super-Earth':'Super-Earth'}
   else{kind=T>900?'lava':T>400?'rocky':T>=180?'rocky':'ice';tn=T>900?'Lava world':T>400?'Hot rocky planet':T>=180?'Rocky planet, temperate zone':'Frozen rocky planet'}
   const pals=kind==='gas'&&T>900?[PAL.gas[0]]:PAL[kind],orbit=Math.max(prev+(Re>6?60:40),a?270*Math.sqrt(a):prev+60);prev=orbit;
-  const d={name,kind,type:{rocky:0,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0,r:Math.max(2.2,Math.min(26,5.3*Re**.6)),tname:tn,band:kind==='icegiant'?.35:1,tilt:(r()-.5)*.3};
+  const d={ex:{q,a,aEst:!q[1]&&a!=null,T,tEst:!T0,rEst:!Re0,Re},name,kind,type:{rocky:0,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0,r:Math.max(2.2,Math.min(26,5.3*Re**.6)),tname:tn,band:kind==='icegiant'?.35:1,tilt:(r()-.5)*.3};
   if(kind==='gas'||kind==='icegiant')d.atm=d.pal[2];else if(kind==='lava')d.atm=[1,.4,.15];else if(kind==='rocky'&&T<400&&Re>1)d.atm=[.6,.75,1];
   const f=v=>v<10?v.toFixed(2):Math.round(v).toLocaleString();
   d.fact='Real planet, found '+(yr||'')+(m?' by '+(METHOD[m]||m):'')+'. '+(P?'Orbits in '+f(P)+' days':'Orbit')+(a?' at '+f(a)+' AU':'')+'. About '+f(Re)+' Earth radii'+(T0||a?', around '+Math.round(T-273)+' °C':'')+'. Colors are a guess.';
@@ -128,7 +128,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  S.sunMesh=new T.Mesh(new T.SphereGeometry(sunR,64,48),sunMat(cl.c));grp.add(S.sunMesh);S.suns.push(S.sunMesh);
  const glow=(sc,op,col)=>{const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...col),transparent:true,opacity:op,blending:ADD,depthWrite:false});const sp=new T.Sprite(m);sp.scale.set(sc,sc,1);grp.add(sp)};
  glow(sunR*7,.5,cl.c);glow(sunR*3.2,.55,[1,.97,.9]);sunLight.color.setRGB(...cl.c.map(v=>Math.min(1,v*1.1)));
- list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true});
+ list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true,st:s.real?s.real[3][0]:null,ly:s.real?s.real[1]:null});
  const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):realPlanets(s,sunR);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
   const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,...EARTH}:d));tg.add(body);
@@ -138,19 +138,19 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
   if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.045,48,32),atmMat(d.atm,d.type===2?.5:1.1)))}
   if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed,d.r,d.sat));rg.material.uniforms.uCen.value.copy(pg.position);rg.rotation.x=-Math.PI/2+(d.sat?0:.12);tg.add(rg)}
   const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:160},(_,i)=>new V3(Math.cos(i/160*6.283)*d.orbit,0,Math.sin(i/160*6.283)*d.orbit))),new T.LineBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.08}));grp.add(ol);
-  const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
+  const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,ex:d.ex,ly:s.real?s.real[1]:null,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
   for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);
    list.push({name:m.name,type:'Moon',fact:m.fact||'A moon of '+d.name+'.',obj:mg,body:mb,r:m.r,moon:{p:pg,d:m.d+d.r,a:mi*2.1+d.seed%5,s:.08/(1+mi*.5)},spin:.03})}}
  // Companion stars of real systems, placed beyond the planets (their real separations vary a lot).
  const outer=defs.length?defs[defs.length-1].orbit:sunR*4;
- if(s.real)s.real[3].slice(1).forEach(([nm,sp],k)=>{const ci=specInfo(sp),cc=CLS[ci.c],rr=cc.r*ci.k,dd=Math.max(outer*1.5,sunR*8)+k*rr*6+rr*3,a=2.2+k*2.4;
+ if(s.real)s.real[3].slice(1).forEach(([nm,sp,lum],k)=>{const ci=specInfo(sp),cc=CLS[ci.c],rr=cc.r*ci.k,dd=Math.max(outer*1.5,sunR*8)+k*rr*6+rr*3,a=2.2+k*2.4;
   const m=new T.Mesh(new T.SphereGeometry(rr,48,32),sunMat(cc.c));m.position.set(Math.cos(a)*dd,0,Math.sin(a)*dd);grp.add(m);S.suns.push(m);
   const g1=new T.Sprite(new T.SpriteMaterial({map:dotTex,color:new T.Color(...cc.c),transparent:true,opacity:.5,blending:ADD,depthWrite:false}));g1.scale.set(rr*7,rr*7,1);g1.position.copy(m.position);grp.add(g1);
-  list.push({name:nm,type:ci.n+(sp?' ('+sp+')':''),fact:'A companion star in the '+s.name+' system.',obj:m,r:rr,sun:true})});
+  list.push({name:nm,type:ci.n+(sp?' ('+sp+')':''),fact:'A companion star in the '+s.name+' system.',obj:m,r:rr,sun:true,st:[nm,sp,lum],ly:s.real[1]})});
  if(!defs.length){const st=new V3(sunR*2.4,sunR*.6,sunR*4.2);S.sysEdge=Math.max(sunR*10,list.length>1?list[list.length-1].obj.position.length()*1.3:0);return{grp,list,start:st,look:new V3()}}
  const first=s.sol?defs[2]:(defs.find(d=>d.orbit>200)||defs[0]),fp=new V3(Math.cos(first.ang)*first.orbit,0,Math.sin(first.ang)*first.orbit),out=fp.clone().normalize();
  // Start on the planet's sunlit side, at a three-quarter angle, so you see its day face (Earth's night side is the Pacific).
  const side=new V3(-out.z,0,out.x),view=out.clone().multiplyScalar(-.75).addScaledVector(side,.66).normalize();
  const start=fp.clone().addScaledVector(view,first.r*3.4+14).add(new V3(0,first.r*.6+3,0));
  S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol)S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);return{grp,list,start,look:fp}}
-export {CLS,LM,buildSystem,specInfo,sysFact,sysType};
+export {CLS,LM,METHOD,TEFF,buildSystem,specInfo,sysFact,sysType};

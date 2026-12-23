@@ -5,6 +5,7 @@ import {$,isTouch,load,save} from './core.js';
 import {S,AU} from './state.js';
 import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {SCAN_DATA,LM_DATA} from './scan-data.js';
+import {METHOD,TEFF,specInfo} from './systems.js';
 import {ship} from './ship.js';
 import {V3} from './core.js';
 import {sfx} from './audio.js';
@@ -18,7 +19,7 @@ const cmp=document.createElement('div');cmp.id='pcmp';$('pcard').insertBefore(cm
 const EARTH_KM=12756;
 function kmOf(b){const r=(SCAN_DATA[b.sun?'Sun':b.name]||[]).find(([k])=>/^(Diameter|Size|Nucleus)$/.test(k));if(!r)return 0;
  const m=r[1].replace(/,/g,'').match(/([\d.]+)[^a-z]*?(km|m)\b/);return m?+m[1]/(m[2]==='m'?1000:1):0} // small asteroids are given in meters
-function sizeCmp(b){if(!S.curSys||!S.curSys.sol||b.name==='Earth')return '';const km=kmOf(b);if(!km)return '';
+function sizeCmp(b){if(!S.curSys||b.name==='Earth')return '';const km=b.ex?(b.ex.q[3]?b.ex.q[3]*EARTH_KM:0):S.curSys.sol?kmOf(b):0;if(!km)return '';
  const k=km/EARTH_KM,big=Math.max(k,1),R=20,rb=Math.max(.8,R*k/big),re=Math.max(.8,R/big),W=rb*2+re*2+18;
  const words=k>=1.5?(k>=10?Math.round(k):k.toFixed(1))+' times as wide as Earth':k>.95?'About the size of Earth':k>=.1?Math.round(k*100)+'% of Earth\'s width':'1/'+Math.round(1/k).toLocaleString()+' of Earth\'s width';
  const col=b.sun?'#ffd27a':'#c9b8a0';
@@ -32,7 +33,26 @@ const keyOf=b=>sysKey()+':'+b.name,isScanned=b=>scans.has(keyOf(b));
 const count=()=>{let n=0;for(const b of S.bodies)if(isScanned(b))n++;return n};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // The data sheet for a body: real figures for Sol, otherwise what the game holds (type, size, distance from its star).
-function rows(b){const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
+// Real stars and their known planets: the catalogue figures (NASA Exoplanet Archive via the Open Exoplanet Catalogue, HYG for stars).
+const num=v=>v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1).replace(/\.0$/,''):v>=.1?v.toFixed(2).replace(/\.?0+$/,''):v.toPrecision(2);
+const NOW=new Date().getFullYear(),lightRow=ly=>ly<NOW-1?['Its light left','In '+(ly<1?'the last year':Math.round(NOW-ly)+', '+num(ly)+' years ago')]:['Its light left',Math.round(ly).toLocaleString()+' years ago'];
+function exoRows(b){const {q,a,aEst,T,tEst,Re,rEst}=b.ex,[,,P,R0,Me,,yr,m,e]=q,r=[['Type',b.type]];
+ if(yr||m)r.push(['Found',(yr||'')+(m?' by '+(METHOD[m]||m):'')]);
+ if(P)r.push(['Year',P<2?num(P*24)+' hours':P<730?num(P)+' days':num(P/365.25)+' Earth years']);
+ if(a)r.push(['Orbit size',(aEst?'About ':'')+num(a)+' AU'+(a<.39?', closer than Mercury is to the Sun':a<1.6&&a>.7?', about Earth\'s distance from the Sun':a>5&&a<40?', out where the Sun\'s giant planets are':'')]);
+ if(e!=null&&P)r.push(['Orbit shape',e<.05?'Nearly a circle':e<.3?'Slightly oval ('+e.toFixed(2)+')':'Very oval ('+e.toFixed(2)+')']);
+ const rG=rEst||m!=='transit'; // only planets seen crossing their star have a measured width
+ if(R0||Me)r.push(['Size',(rG?'Roughly ':'')+num(Re)+' times Earth\'s width'+(rG?' (estimated from its mass)':'')]);
+ if(Me)r.push(['Mass',(m==='RV'?'At least ':'')+num(Me)+' Earth masses'+(Me>=100?' ('+num(Me/317.8)+' Jupiters)':'')]);
+ r.push(['Temperature',(tEst?'Roughly ':'About ')+Math.round(T-273).toLocaleString()+' °C'+(tEst?' (estimated from its star)':' if it had no air')]);
+ if(b.ly!=null)r.push(['From Earth',num(b.ly)+' light-years']);
+ return r}
+function starRows(b){const [,sp,L]=b.st,si=specInfo(sp),r=[['Type',b.type]];
+ if(L>0)r.push(['Brightness',L>=1?num(L)+' times the Sun':'1/'+Math.round(1/L).toLocaleString()+' of the Sun']);
+ if(TEFF[si.c])r.push(['Surface',si.c==='D'?'White dwarf, very hot and tiny':'About '+(Math.round((TEFF[si.c]-273)/100)*100).toLocaleString()+' °C, typical for its type']);
+ if(b.ly!=null){r.push(['From Earth',num(b.ly)+' light-years']);r.push(lightRow(b.ly))}
+ return r}
+function rows(b){if(b.ex)return exoRows(b);if(b.st)return starRows(b);const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
  const r=[['Type',b.type]];
  if(!b.sun&&!b.moon&&b.body&&b.obj&&S.sunMesh){const d=b.obj.position.length();if(d>0&&!(S.curSys&&S.curSys.lm))r.push(['From its star','About '+((d/AU)**2).toFixed(d<AU?2:1)+' AU'])}
  return r}

@@ -149,6 +149,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Service worker `spx-v74`.
 Run 44 (goal-progress, spx-v75): Goals screen shows a progress bar and "3 / 8" under every counted goal that is started but not done (PROG map in js/goals.js). Three new goals: Mission control (6 spacecraft), Comet chaser (8 comets), From another star (3 interstellar visitors); 26 goals total.
 
+Run 45 (exoplanet-sheets, spx-v76): scanning a real star or known exoplanet outside Sol shows its catalogue figures (exoRows/starRows in js/scan.js): year found + method, year length, real orbit size in AU with a Sol comparison, orbit shape, width (marked estimated unless found by transit), mass ("at least" for radial velocity), temperature, distance and when its light left. Exoplanets with a radius get the size-next-to-Earth discs. Items carry ex (planet row) / st (star row) + ly from systems.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
