@@ -26,6 +26,7 @@ import './tour.js';
 import './photo.js';
 import './constsky.js';
 import './home.js';
+import './resume.js';
 import './goals.js';
 import './daily.js';
 import './quiz.js';
