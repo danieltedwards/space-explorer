@@ -153,6 +153,8 @@ Run 45 (exoplanet-sheets, spx-v76): scanning a real star or known exoplanet outs
 
 Run 46 (temperate-worlds, spx-v77): star map "Temperate" filter chip (51 real systems + Sol) for known planets that are probably rocky (under 2 Earth widths, or under 10 Earth masses) with equilibrium temperature 180-310 K (isTemperate in js/systems.js). The selected system's info lists its temperate planets. New goal "Second Earths?": scan 3 of them (27 goals).
 
+Run 47 (surprise-me, spx-v78): star map "Surprise me" button (#gRand, surprise() in js/galaxy-map.js) selects and focuses a random real system with known planets you haven't visited, inside the current filter (so Temperate + Surprise me picks a temperate world). Half the picks come from within 150 ly.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

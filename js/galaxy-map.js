@@ -172,6 +172,14 @@ function select(s){sel=s;const i=$('ginfo');if(!s){i.style.display='none';return
  else if(s.sol)rows.push(['Planets','8, plus dwarf planets and comets']);
  const dl=$('gdl');dl.innerHTML='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
  $('gf').textContent=sysFact(s);$('gWarp').disabled=here;$('gGo').disabled=here}
+// Surprise me: a real system with known planets you haven't visited, inside the current filter. Half the picks come from
+// within 150 light-years so nearby worlds turn up as often as the thousands of distant Kepler and TESS systems.
+let lastPick=null;
+function surprise(){const f=filter==='visited'?'all':filter,ok=s=>s.real&&s.real[4].length&&!vis(s)&&FILTERS[f](s)&&s!==lastPick&&!(S.mode==='system'&&S.curSys===s);
+ let pool=S.systems.filter(ok);if(!pool.length)pool=S.systems.filter(s=>s.real&&s.real[4].length&&FILTERS[f](s)&&s!==lastPick);if(!pool.length)return;
+ const near=pool.filter(s=>s.pos.distanceTo(shipG())*S.lyU<150);if(near.length&&Math.random()<.5)pool=near;
+ const s=pool[(Math.random()*pool.length)|0];lastPick=s;if(filter==='visited'){filter='all';for(const c of document.querySelectorAll('#gchips .chip'))c.classList.toggle('on',c.dataset.f==='all');filt()}
+ hidePick();select(s);focus(s)}
 function warp(){if(!sel||S.trans||(S.mode==='system'&&S.curSys===sel))return;const t=sel;if(S.mode==='galaxy')face(ship.position,t.pos);toggleG();startTrans('warp',t)}
 function setCourse(){if(!sel)return;const t=sel;toggleG();if(S.mode==='system'){if(S.curSys===t)return;S.pendLock=t;startTrans('leave')}else setLock({sys:t})}
 $('gWarp').addEventListener('click',warp);$('gGo').addEventListener('click',setCourse);$('gFocus').addEventListener('click',()=>sel&&focus(sel));
@@ -251,7 +259,7 @@ function overlay(step){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelR
   if(e.type==='pointerup'&&moved<8&&ps.size===0){const now=performance.now(),dbl=now-lastTap<320;lastTap=dbl?0:now;tap(e.clientX,e.clientY,dbl)}};
  gc.addEventListener('pointerup',up);gc.addEventListener('pointercancel',up);gc.addEventListener('pointerleave',()=>{if(!ps.size)hov=null});
  gc.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.pow(1.0015,e.deltaY*(e.deltaMode?40:1)),e.clientX,e.clientY)},{passive:false})}
-$('gzIn').addEventListener('click',()=>zoomAt(1/1.6));$('gzOut').addEventListener('click',()=>zoomAt(1.6));$('gFit').addEventListener('click',fitAll);$('gYou').addEventListener('click',()=>followYou(Math.min(cv.d,S.cur.R*.22)));
+$('gzIn').addEventListener('click',()=>zoomAt(1/1.6));$('gzOut').addEventListener('click',()=>zoomAt(1.6));$('gFit').addEventListener('click',fitAll);$('gRand').addEventListener('click',surprise);$('gYou').addEventListener('click',()=>followYou(Math.min(cv.d,S.cur.R*.22)));
 $('gClose').addEventListener('click',toggleG);$('gUni').addEventListener('click',()=>{toggleG();toggleMap()});
 function holoKey(e){if(!S.gOpen)return false;if(e.code==='Escape'&&pick.style.display==='block'){hidePick();return true}return false}
 export {drawG,holoKey,holoRender,toggleG,warp};
