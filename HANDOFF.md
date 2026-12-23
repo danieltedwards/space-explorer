@@ -19,7 +19,7 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 - **Universe map:** 8 real galaxies (Milky Way, Large and Small Magellanic Clouds, Andromeda, Triangulum, M81, Whirlpool, Sombrero) on a log-scale map, with a light-speed jump between them (hyperspace streaks and a flash).
 - **Galaxy view:**
   - Procedural star field shaped by galaxy type.
-  - About 1,400 visitable star systems in the Milky Way (900 on mobile); other galaxies have 700 (450 on mobile).
+  - Visitable star systems are all real (see 10g).
   - Systems are drawn with a custom point shader that clamps size in pixels; rings mark unvisited, visited and landmark systems.
 - **Milky Way landmarks**, placed by real galactic coordinates and rounded distances from Sol: Sagittarius A* (black hole with an accretion disk), Betelgeuse, Rigel, Polaris, Antares, Deneb, the Pleiades, and the Orion, Eagle (Pillars of Creation), Carina and Crab nebulae.
 - **Galaxy map overlay** (M): pan, pinch or wheel to zoom, tap a star, then "Set course."
@@ -142,6 +142,11 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
 
 - Run 43 (2026-12-22, SW spx-v73): Resume your trip (js/resume.js). The last Milky Way system or landmark you were inside (not Sol) is saved in spx_last. The start screen shows 'Back to <name>', which launches and warps there (startTrans('warp')). Short screens (phones, max-height 560px) now show the start buttons above the long controls list, so Launch is visible without scrolling.
 
+10g. **Real stars only (Dec 2026):** Dan chose to drop everything made up. The ~1,400 generated Milky Way systems (900 on phones) with invented names and random planets, and the 700 per other galaxy, are gone, along with `genPlanets`/`genName`.
+   - The Milky Way's visitable systems are Sol plus `js/near-stars.js`: every system within 20 ly, every named star within 1,500 ly, and every known planet host at any distance (5,187 systems, 6,448 planets; Kepler's field toward Cygnus, microlensing planets toward the bulge out to ~28,000 ly). Far hosts use the exoplanet catalog's distance (Gaia) instead of Hipparcos. Planet colors are still guesses (the info card says so).
+   - Other galaxies have only their real landmarks (Andromeda currently has none to enter).
+   - Real-star save keys are now `mw:r:<name>` (row numbers shifted with the new data), so earlier visited marks on real stars reset; landmark keys are unchanged.
+   - Service worker `spx-v74`.
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
