@@ -147,6 +147,8 @@ A space-exploration web game in the spirit of No Man's Sky, with a "mini model" 
    - Other galaxies have only their real landmarks (Andromeda currently has none to enter).
    - Real-star save keys are now `mw:r:<name>` (row numbers shifted with the new data), so earlier visited marks on real stars reset; landmark keys are unchanged.
    - Service worker `spx-v74`.
+Run 44 (goal-progress, spx-v75): Goals screen shows a progress bar and "3 / 8" under every counted goal that is started but not done (PROG map in js/goals.js). Three new goals: Mission control (6 spacecraft), Comet chaser (8 comets), From another star (3 interstellar visitors); 26 goals total.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

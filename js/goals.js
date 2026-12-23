@@ -29,11 +29,22 @@ const GOALS=[
  ['samples','Sample return','Scan Bennu, Ryugu and Itokawa, the asteroids spacecraft brought pieces home from.',()=>['Bennu','Ryugu','Itokawa'].every(has)],
  ['quiz','Quiz whiz','Get 10 answers in a row right in the quick quiz on this screen.',()=>(S.quizBest||0)>=10],
  ['themes','Tour guide','Finish all three themed tours of Sol: spacecraft, comets and asteroids, and dwarf planets (Directory in Sol).',()=>(S.toursDone||0)>=3],
+ ['craft','Mission control','Scan the six spacecraft at work among the planets: Parker, Europa Clipper, JUICE, Lucy, Psyche and Hera.',()=>CRAFT.every(has)],
+ ['comets','Comet chaser','Scan 8 different comets.',()=>COMETS.filter(has).length>=8],
+ ['interstellar','From another star','Scan all three interstellar visitors: \'Oumuamua, Borisov and 3I/ATLAS.',()=>ALIENS.every(has)],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
 const MOONS=['The Moon','Phobos','Deimos','Io','Europa','Ganymede','Callisto','Mimas','Enceladus','Tethys','Dione','Rhea','Titan','Iapetus','Miranda','Ariel','Umbriel','Titania','Oberon','Triton','Charon'];
 const DWARFS=['Ceres','Pluto','Eris','Makemake','Haumea'];
+const CRAFT=['Parker Solar Probe','Europa Clipper','JUICE','Lucy','Psyche spacecraft','Hera'];
+const COMETS=['1P/Halley','109P/Swift-Tuttle','67P/Churyumov-Gerasimenko','2P/Encke','55P/Tempel-Tuttle','12P/Pons-Brooks','Hale-Bopp','2I/Borisov','3I/ATLAS'];
+const ALIENS=["1I/'Oumuamua",'2I/Borisov','3I/ATLAS'];
+// How far along each counted goal is: [have, need]. Shown as "3 / 8" with a bar on the Goals screen.
+const cnt=list=>list.filter(has).length;
+const PROG={planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
+ samples:()=>[cnt(['Bennu','Ryugu','Itokawa']),3],themes:()=>[S.toursDone||0,3],quiz:()=>[S.quizBest||0,10],craft:()=>[cnt(CRAFT),6],comets:()=>[cnt(COMETS),8],
+ interstellar:()=>[cnt(ALIENS),3],scan100:()=>[scans.size,100]};
 function has(n){for(const k of scans)if(k.endsWith(':'+n))return true;return false}
 const visits=new Set(load('spx_visits',[]));
 const done=new Set(load('spx_goals',[]));
@@ -44,7 +55,8 @@ sec.innerHTML='<div class="kcard"><h2>Explorer goals</h2><p class="ksub">Real pl
 document.body.appendChild(sec);
 const gb=document.createElement('button');gb.id='bGoals';{const k=$('bKeys');k.parentNode.insertBefore(gb,k)}
 const label=()=>{gb.textContent='Goals '+done.size+'/'+GOALS.length};label();
-function render(){$('glist').innerHTML=GOALS.map(([id,t,d])=>'<div class="goal'+(done.has(id)?' ok':'')+'"><i>'+(done.has(id)?'✓':'')+'</i><div><b>'+t+'</b><span>'+d+'</span></div></div>').join('')}
+function bar(id){const f=PROG[id];if(!f||done.has(id))return'';let [n,k]=f();n=Math.min(n,k);if(!n)return'';return'<em class="gp"><u style="width:'+Math.round(100*n/k)+'%"></u></em><small class="gn">'+n+' / '+k+'</small>'}
+function render(){$('glist').innerHTML=GOALS.map(([id,t,d])=>'<div class="goal'+(done.has(id)?' ok':'')+'"><i>'+(done.has(id)?'✓':'')+'</i><div><b>'+t+'</b><span>'+d+'</span>'+bar(id)+'</div></div>').join('')}
 let prevCred=false;
 function open(){prevCred=!!S.credOpen;S.credOpen=true;render();sec.classList.add('open');$('goalsDone').focus()}
 function close(){S.credOpen=prevCred;sec.classList.remove('open');gb.focus()}
