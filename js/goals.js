@@ -3,6 +3,8 @@
 import {$,load,save} from './core.js';
 import {S} from './state.js';
 import {scans} from './scan.js';
+import {isTemperate} from './systems.js';
+import {NEAR} from './near-stars.js';
 import {sfx} from './audio.js';
 
 const PLANETS=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
@@ -32,6 +34,7 @@ const GOALS=[
  ['craft','Mission control','Scan the six spacecraft at work among the planets: Parker, Europa Clipper, JUICE, Lucy, Psyche and Hera.',()=>CRAFT.every(has)],
  ['comets','Comet chaser','Scan 8 different comets.',()=>COMETS.filter(has).length>=8],
  ['interstellar','From another star','Scan all three interstellar visitors: \'Oumuamua, Borisov and 3I/ATLAS.',()=>ALIENS.every(has)],
+ ['temperate','Second Earths?','Scan 3 known planets with Earth-like temperatures (Temperate on the star map), such as Proxima Cen b or TRAPPIST-1 e.',()=>tempN()>=3],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
@@ -42,9 +45,10 @@ const COMETS=['1P/Halley','109P/Swift-Tuttle','67P/Churyumov-Gerasimenko','2P/En
 const ALIENS=["1I/'Oumuamua",'2I/Borisov','3I/ATLAS'];
 // How far along each counted goal is: [have, need]. Shown as "3 / 8" with a bar on the Goals screen.
 const cnt=list=>list.filter(has).length;
+let TEMP=null;const tempN=()=>{TEMP??=new Set(NEAR.flatMap(R=>R[4].filter(isTemperate).map(p=>p[0])));let n=0;for(const k of scans){const i=k.lastIndexOf(':');if(k.startsWith('mw:r')&&TEMP.has(k.slice(i+1)))n++}return n};
 const PROG={planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
  samples:()=>[cnt(['Bennu','Ryugu','Itokawa']),3],themes:()=>[S.toursDone||0,3],quiz:()=>[S.quizBest||0,10],craft:()=>[cnt(CRAFT),6],comets:()=>[cnt(COMETS),8],
- interstellar:()=>[cnt(ALIENS),3],scan100:()=>[scans.size,100]};
+ interstellar:()=>[cnt(ALIENS),3],temperate:()=>[tempN(),3],scan100:()=>[scans.size,100]};
 function has(n){for(const k of scans)if(k.endsWith(':'+n))return true;return false}
 const visits=new Set(load('spx_visits',[]));
 const done=new Set(load('spx_goals',[]));
