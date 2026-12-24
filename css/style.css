@@ -29,7 +29,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #act{font-variant-numeric:tabular-nums;position:fixed;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));transform:translateX(-50%);z-index:4;display:none;border-color:var(--amber);color:var(--amber);font-weight:500;min-height:48px;padding:0 20px;white-space:nowrap}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2}
 .bcn{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;color:var(--hud);text-shadow:0 1px 4px #000;display:none;pointer-events:auto;cursor:pointer;padding:8px 10px;margin:-8px -10px}
-.bcn.lm{color:#ffb8f2}.bcn.tgt{color:var(--amber);font-weight:700}
+.bcn.pl{color:#c4f5d4}.bcn.lm{color:#ffb8f2}.bcn.tgt{color:var(--amber);font-weight:700}
 .bcn::before{content:'';display:inline-block;width:8px;height:8px;border:1.5px solid currentColor;transform:rotate(45deg);margin-right:7px}
 .bcn span{color:var(--dim);margin-left:6px}.bcn.near{color:var(--amber)}.bcn.tgt::before{background:var(--amber)}
 #pcard{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;width:min(300px,34vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none;pointer-events:none}
