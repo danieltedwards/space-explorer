@@ -157,6 +157,8 @@ Run 47 (surprise-me, spx-v78): star map "Surprise me" button (#gRand, surprise()
 
 Run 48 (size-lineup, spx-v79): Directory "Sizes to scale" box (lineup() in js/directory.js): the system's planets side by side at true relative width (Sol from the NASA sheets, exoplanets from the catalogue via widthE() in js/scan.js), Earth outlined for scale outside Sol, estimated widths faded, tap a planet to fly there.
 
+Run 49 (on-this-day, spx-v80): js/history.js shows "On this day in <year>: ..." under the start screen title from a list of 49 real space events (sorted by MM-DD, local date); on other days it shows the next one coming up. onThisDay(date) exported for tests.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

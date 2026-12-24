@@ -276,3 +276,6 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #quiz .qb .qn{margin-left:auto}
 @media (max-height:500px){#quiz{padding:5px 10px;margin-bottom:8px}#quiz p{font-size:12px}#quiz .qb button{min-height:32px;padding:4px 12px}}
 @media (max-height:500px){#daily{padding:5px 10px;margin-bottom:8px}#daily dl,#daily p{font-size:12px}}
+
+#otd{margin:-4px 0 14px;font-size:13px;line-height:1.45;color:var(--dim);max-width:620px}#otd b{color:var(--amber);font-weight:500}
+@media (max-height:560px){#otd{font-size:12px;margin:-6px 0 8px}}
