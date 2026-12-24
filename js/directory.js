@@ -8,7 +8,7 @@ import {ship} from './ship.js';
 import {setLock} from './labels.js';
 import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {tourEnd,tourTheme,tourThemes} from './tour.js';
-import {isScanned} from './scan.js';
+import {isScanned,widthE} from './scan.js';
 import {V3} from './core.js';
 import {skyTonight} from './solar.js';
 import {nextEclipses,nextSeason} from './skycal.js';
@@ -55,12 +55,24 @@ function habZone(L){const h=hzInfo();if(!h)return;const box=document.createEleme
   (h.inside.length?'Inside it: '+h.inside.join(', ')+'.':'No known planet orbits inside it.');
  const b=document.createElement('button');b.id='hzB';const lab=()=>{b.textContent=hzShown()?'Hide the zone':'Show the zone';b.setAttribute('aria-pressed',hzShown())};lab();
  b.addEventListener('click',()=>{hzToggle();lab()});box.append(t,p,b);L.append(box)}
+// The system's planets side by side at true relative size, with Earth for scale (outlined). Tap a planet to fly to it.
+const SVGNS='http://www.w3.org/2000/svg';
+function lineup(L){const pl=S.bodies.filter(b=>groupOf(b)==='Planets').map(b=>({b,w:widthE(b)})).filter(p=>p.w);if(!pl.length)return;
+ const sol=S.curSys.sol,list=sol?pl:[...pl,{b:null,w:[1,false]}];const W=300,gap=6,tot=list.reduce((s,p)=>s+p.w[0],0),k=Math.min(56/Math.max(...list.map(p=>p.w[0])),(W-gap*(list.length-1))/tot);
+ const box=document.createElement('div');box.id='dirSize';const h=document.createElement('h3');h.textContent='Sizes to scale';box.append(h);
+ const H=Math.max(...list.map(p=>p.w[0]))*k+4,svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H.toFixed(1));svg.setAttribute('width','100%');svg.setAttribute('role','img');
+ let x=0;const used=list.reduce((s,p)=>s+p.w[0]*k,0)+gap*(list.length-1);x=(W-used)/2;
+ for(const p of list){const r=Math.max(.9,p.w[0]*k/2),c=document.createElementNS(SVGNS,'circle');c.setAttribute('cx',(x+r).toFixed(1));c.setAttribute('cy',(H-2-r).toFixed(1));c.setAttribute('r',r.toFixed(2));
+  if(p.b){c.setAttribute('fill',p.b.name==='Earth'?'#4f8fe0':p.w[1]?'rgba(201,184,160,.55)':'#c9b8a0');c.style.cursor='pointer';c.addEventListener('click',()=>go(p.b))}else{c.setAttribute('fill','none');c.setAttribute('stroke','#4f8fe0');c.setAttribute('stroke-width','1.2')}
+  const t=document.createElementNS(SVGNS,'title');t.textContent=(p.b?p.b.name:'Earth, for scale')+': '+(p.w[0]>=10?Math.round(p.w[0]):p.w[0].toFixed(2))+' times Earth\'s width'+(p.w[1]?' (estimated)':'');c.append(t);svg.append(c);x+=p.w[0]*k+gap}
+ box.append(svg);const n=document.createElement('p');const est=pl.some(p=>p.w[1]);
+ n.textContent=(sol?'Mercury to Neptune, in order from the Sun.':'In order from the star; the outlined circle is Earth.')+(est?' Faded ones are estimated from mass.':'')+' The biggest is '+pl.reduce((a,p)=>p.w[0]>a.w[0]?p:a).b.name+'.';box.append(n);L.append(box)}
 // In Sol: themed guided tours (js/tour.js), each flown stop to stop with a scan at every one.
 function themed(L){const box=document.createElement('div');box.id='dirTours';const h=document.createElement('h3');h.textContent='Themed tours';box.append(h);
  for(const t of tourThemes()){if(t.n<2)continue;const b=document.createElement('button');b.className='tbtn'+(t.done?' ok':'');b.textContent=(t.done?'✓ ':'')+t.title+' · '+t.n+' stops';
   b.addEventListener('click',()=>{close();tourTheme(t.id)});box.append(b)}
  L.append(box)}
-function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}try{lineup(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
   const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);const hd={h,g,rows:[]};heads.push(hd);
@@ -76,7 +88,7 @@ const q=$('dirQ');
 function filter(){const t=norm(q.value);let any=0;
  for(const r of rows){const on=!t||r.key.includes(t);r.r.style.display=on?'':'none';if(on)any++}
  for(const h of heads){const k=h.rows.filter(r=>r.r.style.display!=='none').length;h.h.style.display=k?'':'none';h.h.textContent=h.g+(k>1?' · '+k:'')}
- for(const id of ['dirSky','dirHz','dirTours']){const el=$(id);if(el)el.style.display=t?'none':''}
+ for(const id of ['dirSky','dirHz','dirTours','dirSize']){const el=$(id);if(el)el.style.display=t?'none':''}
  const n=$('dirNone');if(n)n.style.display=t&&!any?'block':'none'}
 q.addEventListener('input',filter);
 q.addEventListener('keydown',e=>{e.stopPropagation();

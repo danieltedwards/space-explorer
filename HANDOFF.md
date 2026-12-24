@@ -155,6 +155,8 @@ Run 46 (temperate-worlds, spx-v77): star map "Temperate" filter chip (51 real sy
 
 Run 47 (surprise-me, spx-v78): star map "Surprise me" button (#gRand, surprise() in js/galaxy-map.js) selects and focuses a random real system with known planets you haven't visited, inside the current filter (so Temperate + Surprise me picks a temperate world). Half the picks come from within 150 ly.
 
+Run 48 (size-lineup, spx-v79): Directory "Sizes to scale" box (lineup() in js/directory.js): the system's planets side by side at true relative width (Sol from the NASA sheets, exoplanets from the catalogue via widthE() in js/scan.js), Earth outlined for scale outside Sol, estimated widths faded, tap a planet to fly there.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
