@@ -161,6 +161,8 @@ Run 49 (on-this-day, spx-v80): js/history.js shows "On this day in <year>: ..." 
 
 Run 50 (galaxy-labels, spx-v81): in galaxy flight, star labels add the known planet count and how many are temperate (plTag in js/labels.js), and planet hosts get a pale green label (.bcn.pl) so you can spot worlds worth dropping into.
 
+Run 51 (planet-hunter, spx-v82): goal "Planet hunter" (28 goals): scan a planet found by each of the 5 discovery methods (RV, transit, imaging, timing, microlensing; methN() in js/goals.js maps planet names to NEAR method). Goal progress bars now sit on their own line (.goal span display:block).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
