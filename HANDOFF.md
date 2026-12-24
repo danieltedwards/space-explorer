@@ -163,6 +163,8 @@ Run 50 (galaxy-labels, spx-v81): in galaxy flight, star labels add the known pla
 
 Run 51 (planet-hunter, spx-v82): goal "Planet hunter" (28 goals): scan a planet found by each of the 5 discovery methods (RV, transit, imaging, timing, microlensing; methN() in js/goals.js maps planet names to NEAR method). Goal progress bars now sit on their own line (.goal span display:block).
 
+Run 52 (heliopause, spx-v83): js/helio.js draws the heliopause in Sol as a faint bubble at 120 AU (game scale 270*sqrt(AU), radius ~2,958) that glows as you near it and shows a rim from outside; crossing it either way shows a message (Voyager 1 crossed in 2012). Shape simplified to a sphere (stated in the file header).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
