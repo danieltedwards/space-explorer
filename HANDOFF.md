@@ -159,6 +159,8 @@ Run 48 (size-lineup, spx-v79): Directory "Sizes to scale" box (lineup() in js/di
 
 Run 49 (on-this-day, spx-v80): js/history.js shows "On this day in <year>: ..." under the start screen title from a list of 49 real space events (sorted by MM-DD, local date); on other days it shows the next one coming up. onThisDay(date) exported for tests.
 
+Run 50 (galaxy-labels, spx-v81): in galaxy flight, star labels add the known planet count and how many are temperate (plTag in js/labels.js), and planet hosts get a pale green label (.bcn.pl) so you can spot worlds worth dropping into.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

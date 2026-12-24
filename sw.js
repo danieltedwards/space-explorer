@@ -1,4 +1,4 @@
-const C='spx-v80';
+const C='spx-v81';
 const ASSETS=[
  './',
  './index.html',
