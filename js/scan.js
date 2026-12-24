@@ -81,4 +81,8 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1
  if(want!==shownFor){shownFor=want;sheet.innerHTML=want?rows(want).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'<dt class="sc">Scanned</dt><dd class="sc">'+count()+' of '+S.bodies.length+' in '+esc(S.curSys.name)+'</dd>':'';sheet.style.display=want?'':'none';const c=want?sizeCmp(want):'';cmp.innerHTML=c;cmp.style.display=c?'flex':'none'}
  if(toastT>0){toastT-=dt;if(toastT<=0)toast.classList.remove('on')}}
 requestAnimationFrame(tick);
-export {isScanned,scans,start as scanStart};
+// A body's width in Earth widths, and whether that is an estimate: Sol from the NASA sheet, exoplanets from the catalogue
+// (measured only for planets found crossing their star; otherwise worked out from the mass).
+function widthE(b){if(b.ex){const {q,Re,rEst}=b.ex;return Re?[Re,rEst||!q[3]||q[7]!=='transit']:null}
+ if(S.curSys&&S.curSys.sol){const km=kmOf(b);return km?[km/EARTH_KM,false]:null}return null}
+export {isScanned,scans,start as scanStart,widthE};
