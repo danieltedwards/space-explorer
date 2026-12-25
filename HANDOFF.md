@@ -167,6 +167,8 @@ Run 52 (heliopause, spx-v83): js/helio.js draws the heliopause in Sol as a faint
 
 Run 53 (more-dwarfs, spx-v84): js/tno-data.js adds Gonggong, Orcus and Varuna (JPL Horizons elements for 2026-12-25) through the VISITED loop in solar.js, scan sheets, and Orcus + Gonggong in the dwarf planet tour (11 stops). Sol now has 81 objects. Heliopause glow band narrowed (R*.12) so the Kuiper belt sky isn't hazy.
 
+Run 54 (heliopause-goal, spx-v86): goal "Interstellar space" (29 goals) for flying out past the heliopause; helio.js sets S.helioOut on an outward crossing. PR 72 (galaxy star cluster fix, another thread) holds spx-v85.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
