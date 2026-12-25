@@ -206,6 +206,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #dirP header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
 #dirP header b{display:block;font-size:15px}#dirP header span{font-size:12px;opacity:.7}
 #dirX{min-height:30px;padding:0 10px;border-color:var(--line)}
+#dirNext{display:block;margin:6px 0 0;min-height:30px;padding:2px 10px;font-size:12px;border-radius:15px;color:var(--hud)}
 #dirF{padding:8px 10px 2px}#dirQ{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:inherit;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
 #dirQ:focus{outline:none;border-color:var(--hud)}#dirNone{display:none;margin:12px 8px;font-size:13px;color:var(--dim)}
 .touch #dirQ{font-size:16px;min-height:32px;padding:4px 10px}
