@@ -10,6 +10,7 @@ import {addCraft,addLagrange,probe} from './spacecraft.js';
 import {stepK} from './gfx.js';
 import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
 import {VISITED} from './visited-data.js';
+import {MORE_TNO} from './tno-data.js';
 import {MORE_COMETS} from './comet-data.js';
 import {CRUISE} from './cruise-data.js';
 import {INTERSTELLAR} from './interstellar-data.js';
@@ -136,9 +137,9 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
  for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
   const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){it.el=c.el;const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
  // Small worlds explored by spacecraft, at today's real positions from their orbital elements.
- for(const v of [...VISITED,...MORE_COMETS]){const[a,e,i,O,w,M0]=v.el,elAt=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;return orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))};
+ for(const v of [...VISITED,...MORE_COMETS,...MORE_TNO]){const[a,e,i,O,w,M0]=v.el,elAt=t=>{const days=(t-(v.jd-2440587.5)*864e5)/864e5,M=(M0+360*days/(365.25*a**1.5))*D2R;return orbitPos([a,e,i,O,w],kepler(M%(2*Math.PI),e))};
   const q=elAt(solDate()),p=toGame(...q),rr=Math.max(.6,Math.min(1.6,.6+.25*Math.log10(1+v.d)*2)),pal=v.comet?[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]]:[[.42,.38,.34],[.3,.27,.25],[.56,.52,.47]];
-  const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);it.visited=true;far=Math.max(far,p.length());
+  const it=rockBody(grp,list,v.n,v.k,v.f,p,rr,pal,false,(v.n.length*613)%9999);it.el=[a,e,i,O,w];if(v.sc)it.body.scale.set(...v.sc);it.visited=VISITED.includes(v);far=Math.max(far,p.length());
   if(MORE_COMETS.includes(v))todayComet(it,q);
   if(v.comet){const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.3,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(5,5,1);it.obj.add(sp);
    cometTail(it,q,toGame(...elAt(solDate().getTime()+864e5)).sub(p))}}
