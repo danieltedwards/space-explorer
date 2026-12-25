@@ -19,6 +19,6 @@ function tick(){requestAnimationFrame(tick);
  if(!sol){side=0;return}
  if(root!==S.sysRoot){root=S.sysRoot;mesh=new T.Mesh(new T.SphereGeometry(R,96,64),mat);mesh.renderOrder=-1;mesh.frustumCulled=false;root.add(mesh);side=0}
  const d=ship.position.length(),near=Math.max(0,1-Math.abs(d-R)/(R*.12));mat.uniforms.uA.value=Math.max(near,d>R?.35:0);mat.uniforms.uN.value=near*near; // the wall itself shows only up close
- const s=d>R?1:-1;if(side&&s!==side&&!S.trans)say(s>0?'You crossed the heliopause, about 120 AU out: the Sun\'s wind ends and interstellar space begins. Voyager 1 did this in 2012.':'Back inside the heliopause, in the bubble of the Sun\'s wind.');side=s}
+ const s=d>R?1:-1;if(side&&s!==side&&!S.trans)if(s>0)S.helioOut=true;say(s>0?'You crossed the heliopause, about 120 AU out: the Sun\'s wind ends and interstellar space begins. Voyager 1 did this in 2012.':'Back inside the heliopause, in the bubble of the Sun\'s wind.');side=s}
 requestAnimationFrame(tick);
 export {R as helioR};
