@@ -36,7 +36,8 @@ import './look.js';
 import './directory.js';
 import './tips.js';
 import './homestar.js';
-import {$,isTouch} from './core.js';
+import {$,V3,isTouch} from './core.js';
+const moonV=new V3(); // a moon's offset from its planet, tipped into the planet's equator
 import {visSys} from './catalog.js';
 import {PR,bloom,cam,composer,ren,scene} from './renderer.js';
 import {starMats} from './shaders.js';
@@ -81,7 +82,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
   if(ud&&ud.tick)ud.tick(dt,time,cam)
   solTick(dt,cam);
-  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position;b.obj.position.set(pp.x+Math.cos(b.moon.a)*b.moon.d,pp.y+Math.sin(b.moon.a*.7)*b.moon.d*.08,pp.z+Math.sin(b.moon.a)*b.moon.d)}
+  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position,m=b.moon;moonV.set(Math.cos(m.a)*m.d,Math.sin(m.a*.7)*m.d*.08,Math.sin(m.a)*m.d);if(m.q)moonV.applyQuaternion(m.q);b.obj.position.copy(pp).add(moonV)}
    if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
 }
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
