@@ -171,6 +171,8 @@ Run 54 (heliopause-goal, spx-v86): goal "Interstellar space" (29 goals) for flyi
 
 Run 55 (nearest-unscanned, spx-v88): Directory header "Nearest unscanned →" button (#dirNext) flies to the closest object you haven't scanned; hidden once all are scanned. FIX: run 54 left an unbraced if in helio.js so the heliopause message re-fired every frame in Sol (hiding scan toasts); braces restored, and a one-frame jump (arrival/teleport) no longer counts as a crossing. PR 72 (another thread) holds spx-v87.
 
+Run 56 (data-credits, spx-v89): regression sweep of 11 earlier features (tours, Directory search, photo, fly home, sunbeam, daily target, resume, look around, orbit lines, tour) all clean. Credits screen (OTHER in js/settings.js) and CREDITS.md now name every data source: Standish planet elements, JPL Horizons, SBDB, NASA fact sheets, d3-celestial (BSD), Kopparapu 2014, Meeus/NASA eclipses, OEC distances for far hosts.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

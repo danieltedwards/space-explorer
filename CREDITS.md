@@ -39,3 +39,11 @@ Earth's surface (`assets/earth-day.jpg`) is NASA's Blue Marble, and its city lig
 
 ## Constellation figures
 The constellation stick figures and names come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, used under its BSD 3-clause licence (Copyright (c) 2015, Olaf Frohn). Converted to galactic coordinates by `tools/build-constellations.py`.
+
+## Data
+- Real stars: [HYG database](https://github.com/astronexus/HYG-Database) v4.1 (CC BY-SA 4.0). Known exoplanets and far planet hosts' distances: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) via the [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/oec_gzip) (MIT).
+- Planets at today's positions: JPL [Keplerian Elements for Approximate Positions of the Major Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (E. M. Standish).
+- Working spacecraft, Gonggong, Orcus, Varuna and the interstellar visitors: orbital elements from [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) (December 2026). Explored small worlds: JPL Small-Body Database elements as given on Wikipedia.
+- Scan data sheets: rounded figures from the [NASA planetary and lunar fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) and NASA/JPL mission pages.
+- Habitable zone: Kopparapu et al. 2014 ([ApJL 787, L29](https://doi.org/10.1088/2041-8205/787/2/L29)), conservative limits.
+- Seasons: Meeus, *Astronomical Algorithms*, table 27.a. Eclipses: NASA eclipse lists.
