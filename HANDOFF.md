@@ -167,6 +167,8 @@ Run 52 (heliopause, spx-v83): js/helio.js draws the heliopause in Sol as a faint
 
 Run 53 (more-dwarfs, spx-v84): js/tno-data.js adds Gonggong, Orcus and Varuna (JPL Horizons elements for 2026-12-25) through the VISITED loop in solar.js, scan sheets, and Orcus + Gonggong in the dwarf planet tour (11 stops). Sol now has 81 objects. Heliopause glow band narrowed (R*.12) so the Kuiper belt sky isn't hazy.
 
+Survey-cone fix (spx-v85): the catalogued systems are spread the way telescopes have looked (a ball around the Sun plus the Kepler telescope's narrow cone toward Cygnus), so drawing all 5,187 at once in galaxy flight made an unnatural clump with a cone. Now a catalogued star shows only when the ship is close to it (sysRanges in js/galaxy.js, uFade in starMat; tighter clumps need you closer, luminous stars carry further; labelled, targeted and landmark ones always show). js/starfield.js adds the ordinary background stars: a camera-centered wrapping tile of unnamed points with the real disk's thickness and falloff. They are scenery only and can't be targeted or visited. The star map still shows the full catalog.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
