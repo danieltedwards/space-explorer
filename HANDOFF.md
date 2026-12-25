@@ -169,6 +169,8 @@ Run 53 (more-dwarfs, spx-v84): js/tno-data.js adds Gonggong, Orcus and Varuna (J
 
 Run 54 (heliopause-goal, spx-v86): goal "Interstellar space" (29 goals) for flying out past the heliopause; helio.js sets S.helioOut on an outward crossing. PR 72 (galaxy star cluster fix, another thread) holds spx-v85.
 
+Run 55 (nearest-unscanned, spx-v88): Directory header "Nearest unscanned →" button (#dirNext) flies to the closest object you haven't scanned; hidden once all are scanned. FIX: run 54 left an unbraced if in helio.js so the heliopause message re-fired every frame in Sol (hiding scan toasts); braces restored, and a one-frame jump (arrival/teleport) no longer counts as a crossing. PR 72 (another thread) holds spx-v87.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
