@@ -87,6 +87,11 @@ const TYPEN={rocky:'Rocky world',ice:'Frozen world',lava:'Lava world',terran:'Oc
 // ----- Real stars (js/near-stars.js) -----
 const realFact=R=>{const n=R[4].length,k=R[3].length;return 'Real star, '+R[1].toLocaleString()+' light-years from the Sun.'+(k>1?' '+k+' stars.':'')+(n?' '+n+' known planet'+(n>1?'s':'')+'.':' No planets confirmed yet.')};
 const METHOD={RV:'radial velocity',transit:'transit',imaging:'direct imaging',microlensing:'microlensing',timing:'timing'};
+// Sol's planets spin about their real north poles (IAU WGCCRE 2015, J2000 RA/Dec in degrees), so Saturn's rings open
+// toward Earth by the right amount for today and Uranus rolls on its side facing the right way. Earth is set in solar.js.
+const POLE={Mercury:[281.01,61.41],Venus:[272.76,67.16],Mars:[317.68,52.89],Jupiter:[268.06,64.50],Saturn:[40.59,83.54],Uranus:[257.31,-15.18],Neptune:[299.36,43.46]};
+function poleVec(ra,dec){const r=Math.PI/180,e=23.4393*r,x=Math.cos(dec*r)*Math.cos(ra*r),y=Math.cos(dec*r)*Math.sin(ra*r),z=Math.sin(dec*r);
+ return new V3(x,-y*Math.sin(e)+z*Math.cos(e),y*Math.cos(e)+z*Math.sin(e)).normalize()} // equatorial -> ecliptic -> game (x, ecliptic z, ecliptic y)
 // Known planets become game planets: real order, sizes and temperatures; orbits squeezed like Sol's (270 * sqrt(AU)); colors are a guess.
 function realPlanets(s,sunR){const R=s.real,st=R[3][0],si=specInfo(st[1]),L=st[2]||{O:1e5,B:1e3,A:20,F:3,G:1,K:.3,M:.01,D:.003}[si.c],Ts=TEFF[si.c],Ms=Math.max(.08,Math.min(20,L**(1/3.5)));
  const Rs=Math.sqrt(L)*(5772/Ts)**2*.00465,r=rng(s.seed),out=[];let prev=sunR*1.8+10;
@@ -131,12 +136,12 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  list.push({name:s.real?s.real[3][0][0]:s.name,type:si?si.n+(s.real[3][0][1]?' ('+s.real[3][0][1]+')':''):cl.n,fact:s.sol?'Our star. A yellow dwarf about 4.6 billion years old.':s.real?'A real star, '+s.real[1].toLocaleString()+' light-years from the Sun.':'The star at the heart of this system.',obj:S.sunMesh,r:sunR,sun:true,st:s.real?s.real[3][0]:null,ly:s.real?s.real[1]:null});
  const defs=s.sol?SOL.map((d,i)=>({...d,ang:solAngle(d.name),seed:i*131+7,tname:d.tn})):realPlanets(s,sunR);
  for(const d of defs){const pg=new T.Group();pg.position.set(Math.cos(d.ang)*d.orbit,0,Math.sin(d.ang)*d.orbit);grp.add(pg);
-  const tg=new T.Group();tg.rotation.z=d.tilt||0;pg.add(tg);const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,...EARTH}:d));tg.add(body);
+  const tg=new T.Group(),pole=s.sol&&!d.earth&&POLE[d.name];if(pole)tg.quaternion.setFromUnitVectors(new V3(0,1,0),poleVec(...pole));else tg.rotation.z=d.tilt||0;pg.add(tg);if(pole)pg.userData.poleQ=tg.quaternion;const geo=new T.SphereGeometry(d.r,64,48),body=new T.Mesh(geo,planetMat(d.earth?{...d,...EARTH}:d));tg.add(body);
   if(d.earth)body.rotation.y=Math.PI-d.ang; // noon over Greenwich on 1 Jan 2000: Africa and Europe face the Sun
   body.add(new T.Mesh(geo,outlineMat(d.r*.025)));
   if(d.clouds){const cm=new T.Mesh(new T.SphereGeometry(d.r*1.02,64,48),cloudMat(d.seed));tg.add(cm);body.userData.clouds=cm}
   if(d.atm){tg.add(new T.Mesh(new T.SphereGeometry(d.r*1.045,48,32),atmMat(d.atm,d.type===2?.5:1.1)))}
-  if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed,d.r,d.sat));rg.material.uniforms.uCen.value.copy(pg.position);rg.rotation.x=-Math.PI/2+(d.sat?0:.12);tg.add(rg)}
+  if(d.ring){const rg=new T.Mesh(new T.RingGeometry(d.r*d.ring[0],d.r*d.ring[1],160,1),ringMat(d.ring[2],d.r*d.ring[0],d.r*d.ring[1],d.seed,d.r,d.sat));rg.material.uniforms.uCen.value.copy(pg.position);rg.rotation.x=-Math.PI/2+(d.sat||pole?0:.12);tg.add(rg)}
   const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:160},(_,i)=>new V3(Math.cos(i/160*6.283)*d.orbit,0,Math.sin(i/160*6.283)*d.orbit))),new T.LineBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.08}));grp.add(ol);
   const item={name:d.name,type:d.tname||TYPEN[d.kind],fact:d.fact,ex:d.ex,ly:s.real?s.real[1]:null,obj:pg,body,r:d.r,spin:.05+((d.seed%7)/40)};list.push(item);
   for(const[mi,m]of(d.moons||[]).entries()){const md={type:0,pal:PAL.rocky[0].map(c=>c.map(v=>v*.9+.08)),seed:d.seed+mi*17,atm:null};const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(m.r,32,24),planetMat(md));mb.add(new T.Mesh(mb.geometry,outlineMat(m.r*.03)));mg.add(mb);grp.add(mg);
@@ -152,7 +157,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  // Start on the planet's sunlit side, at a three-quarter angle, so you see its day face (Earth's night side is the Pacific).
  const side=new V3(-out.z,0,out.x),view=out.clone().multiplyScalar(-.75).addScaledVector(side,.66).normalize();
  const start=fp.clone().addScaledVector(view,first.r*3.4+14).add(new V3(0,first.r*.6+3,0));
- S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol)S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);return{grp,list,start,look:fp}}
+ S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol){S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);for(const it of list)if(it.moon&&it.moon.p.userData.poleQ)it.moon.q=it.moon.p.userData.poleQ/* moons circle in their planet's equator */}return{grp,list,start,look:fp}}
 // A known planet with an Earth-like temperature (equilibrium 180 to 310 K, roughly -90 to 40 °C) that is probably rocky
 // (under 2 Earth widths, or under 10 Earth masses when its width is unknown). Says nothing about air or water.
 const isTemperate=p=>p[5]>=180&&p[5]<=310&&(p[3]?p[3]<=2:p[4]>0&&p[4]<=10);

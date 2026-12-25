@@ -173,6 +173,8 @@ Run 55 (nearest-unscanned, spx-v88): Directory header "Nearest unscanned →" bu
 
 Run 56 (data-credits, spx-v89): regression sweep of 11 earlier features (tours, Directory search, photo, fly home, sunbeam, daily target, resume, look around, orbit lines, tour) all clean. Credits screen (OTHER in js/settings.js) and CREDITS.md now name every data source: Standish planet elements, JPL Horizons, SBDB, NASA fact sheets, d3-celestial (BSD), Kopparapu 2014, Meeus/NASA eclipses, OEC distances for far hosts.
 
+Run 57 (real-poles, spx-v90): Sol's planets (not Earth, which solar.js sets) spin about their real IAU north poles (POLE/poleVec in js/systems.js, RA/Dec J2000 -> ecliptic -> game). Rings lie in the equator; moons of those planets orbit in the planet's equator (moon.q, applied in main.js loop). Saturn's rings open ~11 deg toward the Sun today, Uranus shows its pole.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
