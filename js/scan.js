@@ -28,7 +28,13 @@ function sizeCmp(b){if(!S.curSys||b.name==='Earth')return '';const km=b.ex?(b.ex
   '<circle cx="'+(rb*2+12+re).toFixed(2)+'" cy="'+(R+1)+'" r="'+re.toFixed(2)+'" fill="#4f8fe0"/></svg>'+
   '<p><i>'+esc(b.name)+'</i> and <i>Earth</i> to scale<br>'+words+'</p>'}
 let job=null,shownFor=null,toastT=0;
-const sysKey=()=>S.cur&&S.curSys?S.cur.id+':'+(S.curSys.real?'r'+S.curSys.name:S.curSys.lm?'l'+S.curSys.name:S.curSys.i!=null?S.curSys.i:S.curSys.name):'';
+const keyFor=(sys,g=S.cur)=>g&&sys?g.id+':'+(sys.real?'r'+sys.name:sys.lm?'l'+sys.name:sys.i!=null?sys.i:sys.name):'';
+const sysKey=()=>keyFor(S.curSys);
+// Star map: how many objects you've scanned in any system. The total is saved the first time you scan there (spx_scanN);
+// for a real system you haven't scanned yet it's the known stars plus planets.
+const scanN=load('spx_scanN',{});let perSys=null,perSize=-1;
+function scanInfo(sys,g=S.cur){if(perSize!==scans.size){perSys={};perSize=scans.size;for(const k of scans){const i=k.lastIndexOf(':'),sk=k.slice(0,i);perSys[sk]=(perSys[sk]||0)+1}}
+ const k=keyFor(sys,g),n=perSys[k]||0,N=scanN[k]||(sys.real?sys.real[3].length+sys.real[4].length:0);return {n,N:Math.max(N,n)}}
 const keyOf=b=>sysKey()+':'+b.name,isScanned=b=>scans.has(keyOf(b));
 const count=()=>{let n=0;for(const b of S.bodies)if(isScanned(b))n++;return n};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -60,7 +66,7 @@ function label(){const n=S.nearBody;btn.firstChild.textContent=n?(isScanned(n)?'
 // Scan the nearest body, or a given one (the guided tour passes its stop, which may not be the nearest: Earth's Moon).
 const P=new V3(),inRange=b=>S.bodies.includes(b)&&b.obj.getWorldPosition(P).distanceTo(ship.position)-b.r<b.r*4+20;
 function start(b=S.nearBody){if(!b||!inRange(b)||job||S.mode!=='system'||S.trans||isScanned(b))return;job={b,t:0,stop:sfx('scan',DUR)};btn.classList.add('busy')}
-function finish(b){scans.add(keyOf(b));save('spx_scans',[...scans]);const n=count(),N=S.bodies.length;
+function finish(b){scans.add(keyOf(b));save('spx_scans',[...scans]);const n=count(),N=S.bodies.length;scanN[sysKey()]=N;save('spx_scanN',scanN);
  toast.textContent='Scan complete: '+b.name+'  ·  '+S.curSys.name+' '+n+' of '+N+(n===N?'  ·  System fully scanned!':'');toast.classList.add('on');toastT=n===N?6:3.5;shownFor=null;sfx(n===N?'system':'scanned')}
 btn.addEventListener('click',e=>{e.stopPropagation();start()});
 btn.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -85,4 +91,4 @@ requestAnimationFrame(tick);
 // (measured only for planets found crossing their star; otherwise worked out from the mass).
 function widthE(b){if(b.ex){const {q,Re,rEst}=b.ex;return Re?[Re,rEst||!q[3]||q[7]!=='transit']:null}
  if(S.curSys&&S.curSys.sol){const km=kmOf(b);return km?[km/EARTH_KM,false]:null}return null}
-export {isScanned,scans,start as scanStart,widthE};
+export {isScanned,scanInfo,scans,start as scanStart,widthE};
