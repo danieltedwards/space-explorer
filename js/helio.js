@@ -12,13 +12,14 @@ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:ADD,s
  vertexShader:'varying vec3 vN,vV,vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=cameraPosition-w.xyz;vP=position;gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:'uniform float uA,uN;varying vec3 vN,vV,vP;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float b=.6+.4*sin(vP.y*.012+sin(vP.x*.007)*2.)*sin(vP.z*.009);'+
   'float a=uA*(.04*b+.5*pow(f,3.))+uN*.35*b*b;gl_FragColor=vec4(vec3(.35,.7,1.)*a,1.);}'});
-let mesh=null,root=null,side=0,tm=0;
+let mesh=null,root=null,side=0,tm=0,lastD=0;
 function say(t){const x=$('scanT');if(!x)return;x.textContent=t;x.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>x.classList.remove('on'),7000)}
 function tick(){requestAnimationFrame(tick);
  const sol=S.mode==='system'&&S.curSys&&S.curSys.sol&&S.sysRoot;
  if(!sol){side=0;return}
  if(root!==S.sysRoot){root=S.sysRoot;mesh=new T.Mesh(new T.SphereGeometry(R,96,64),mat);mesh.renderOrder=-1;mesh.frustumCulled=false;root.add(mesh);side=0}
  const d=ship.position.length(),near=Math.max(0,1-Math.abs(d-R)/(R*.12));mat.uniforms.uA.value=Math.max(near,d>R?.35:0);mat.uniforms.uN.value=near*near; // the wall itself shows only up close
- const s=d>R?1:-1;if(side&&s!==side&&!S.trans)if(s>0)S.helioOut=true;say(s>0?'You crossed the heliopause, about 120 AU out: the Sun\'s wind ends and interstellar space begins. Voyager 1 did this in 2012.':'Back inside the heliopause, in the bubble of the Sun\'s wind.');side=s}
+ // A big jump in one frame is an arrival or teleport (entering Sol starts the ship out in galaxy coordinates), not a crossing.
+ const s=d>R?1:-1,jump=Math.abs(d-lastD)>R*.3;lastD=d;if(side&&s!==side&&!S.trans&&!jump){if(s>0)S.helioOut=true;say(s>0?'You crossed the heliopause, about 120 AU out: the Sun\'s wind ends and interstellar space begins. Voyager 1 did this in 2012.':'Back inside the heliopause, in the bubble of the Sun\'s wind.')}side=s}
 requestAnimationFrame(tick);
 export {R as helioR};

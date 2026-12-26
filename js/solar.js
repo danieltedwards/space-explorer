@@ -128,7 +128,7 @@ function todayComet(it,q){const E=planetPos('Earth',solDate()),r=Math.hypot(...q
  it.fact+=' Today: '+r.toFixed(2)+' AU from the Sun and '+(de*AU_KM/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' million km from Earth.'}
 
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
-function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
+function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);placeGalilean(list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
  const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
@@ -260,6 +260,23 @@ const NAKED=['Mercury','Venus','Mars','Jupiter','Saturn'];
 const MAJOR=[['Quadrantids',1,3,110],['Lyrids',4,22,18],['Eta Aquariids',5,6,50],['Southern Delta Aquariids',7,30,25],['Perseids',8,12,100],['Orionids',10,21,20],['Leonids',11,17,15],['Geminids',12,14,150],['Ursids',12,22,10]];
 const wrap=a=>((a%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;
 function moonEl(date){const q=planetPos('Earth',date);return((moonNow(date).lon-Math.atan2(-q[1],-q[0]))%(2*Math.PI)+2*Math.PI)%(2*Math.PI)}
+// Jupiter's four big moons where they really are (Meeus, Astronomical Algorithms ch. 44, low-accuracy method: good to
+// a few hundredths of Jupiter's width). u is each moon's angle around Jupiter from the point nearest Earth, counted
+// the way the moons go; X is how far it sits from Jupiter as Earth sees it, in Jupiter radii, plus to the west.
+const GAL=[['Io',163.8069,203.4058646,5.9057],['Europa',358.414,101.2916335,9.3966],['Ganymede',5.7176,50.234518,14.9883],['Callisto',224.8092,21.48798,26.3627]];
+function galilean(now=new Date()){const d=(now-Date.UTC(2000,0,1,12))/864e5,sn=x=>Math.sin(x*D2R),cs=x=>Math.cos(x*D2R);
+ const V=172.74+.00111588*d,M=357.529+.9856003*d,N=20.02+.0830853*d+.329*sn(V),J=66.115+.9025179*d-.329*sn(V);
+ const A=1.915*sn(M)+.02*sn(2*M),B=5.555*sn(N)+.168*sn(2*N),K=J+A-B,R=1.00014-.01671*cs(M)-.00014*cs(2*M),r=5.20872-.25208*cs(N)-.00611*cs(2*N);
+ const De=Math.sqrt(r*r+R*R-2*r*R*cs(K)),psi=Math.asin(R/De*sn(K))/D2R,t=d-De/173;
+ const u=GAL.map(([,u0,w])=>u0+w*t+psi-B),G=331.18+50.310482*t,H=87.45+21.569231*t;
+ u[0]+=.473*sn(2*(u[0]-u[1]));u[1]+=1.065*sn(2*(u[1]-u[2]));u[2]+=.165*sn(G);u[3]+=.843*sn(H);
+ return GAL.map(([n,,w,a],i)=>{const X=a*sn(u[i]),c=cs(u[i]);return{n,u:u[i]*D2R,X,w:w*D2R/86400,hid:Math.abs(X)<1?(c>0?'in front of Jupiter':'behind Jupiter'):''}})}
+// Put the game's Galilean moons at those angles (in Jupiter's equator, real rates, so they barely move while you watch).
+function placeGalilean(list,now=new Date()){const Jb=list.find(b=>b.name==='Jupiter');if(!Jb)return;
+ const E=planetPos('Earth',now),Jp=planetPos('Jupiter',now),ex=E[0]-Jp[0],ey=E[1]-Jp[1],el=Math.hypot(ex,ey),e=[ex/el,ey/el];
+ for(const g of galilean(now)){const b=list.find(x=>x.name===g.n&&x.moon);if(!b)continue;
+  const v=new T.Vector3(Math.cos(g.u)*e[0]-Math.sin(g.u)*e[1],0,Math.cos(g.u)*e[1]+Math.sin(g.u)*e[0]); // ecliptic (x,y) -> game (x,z)
+  const q=b.moon.p.userData.poleQ;if(q)v.applyQuaternion(q.clone().invert());b.moon.a=Math.atan2(v.z,v.x);b.moon.s=g.w;b.moon.real=1}}
 function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan2(-E[1],-E[0]),up=[];
  for(const n of NAKED){const q=planetPos(n,now),g=[q[0]-E[0],q[1]-E[1]],d=wrap(Math.atan2(g[1],g[0])-sun),el=Math.abs(d)*180/Math.PI;
   const min=n==='Mercury'?18:n==='Venus'?15:20;if(el<min){up.push({n,when:'hidden in the Sun\'s glare',el,vis:false});continue}
@@ -268,5 +285,5 @@ function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan
  let full=null,prev=el;for(let h=6;h<24*31;h+=6){const t=new Date(+now+h*36e5),e=moonEl(t);if(prev<Math.PI&&e>=Math.PI){full=t;break}prev=e}
  const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
  return{planets:up,moon:{ph,lit,full},shower:pk}}
-export {skyTonight,planetPos};
+export {skyTonight,planetPos,galilean};
 export {addSol,solAngle,solTick,toGame};

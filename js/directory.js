@@ -10,14 +10,14 @@ import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {tourEnd,tourTheme,tourThemes} from './tour.js';
 import {isScanned,widthE} from './scan.js';
 import {V3} from './core.js';
-import {skyTonight} from './solar.js';
+import {galilean,skyTonight} from './solar.js';
 import {nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
 const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
-pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
+pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span><button id="dirNext" title="Fly to the closest object you have not scanned yet">Nearest unscanned →</button></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
 document.body.appendChild(pan);
 for(const el of [btn,pan])for(const e of ['pointerdown','click','wheel','touchstart'])el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
 
@@ -38,6 +38,11 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.full&&k.moon.lit<99?' · full on '+fmtD(k.moon.full):''),'Moon');
  for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
   a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
+ // Jupiter's big moons as binoculars or a small telescope show them tonight: east on the left, west on the right.
+ const jp=k.planets.find(p=>p.n==='Jupiter');if(jp&&jp.vis){const g=galilean(),side=g.filter(m=>!m.hid).sort((a,b)=>a.X-b.X),hid=g.filter(m=>m.hid);
+  const p=line('','Jupiter\'s moons');p.classList.add('jm');const row=document.createElement('span');row.className='jrow';
+  const L=side.filter(m=>m.X<0),Rt=side.filter(m=>m.X>0),nm=m=>m.n+' '+Math.abs(m.X).toFixed(0);
+  row.textContent=(L.map(nm).join(' · ')||'none')+'  ●  '+(Rt.map(nm).join(' · ')||'none');p.append(row,document.createElement('br'),'In binoculars, north up: east left, west right. Numbers: distance in Jupiter radii'+(hid.length?'. Hidden: '+hid.map(m=>m.n+' ('+m.hid+')').join(', '):''))}
  if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
  // seasons and eclipses (js/skycal.js)
  const s=nextSeason(),sd=Math.round((new Date(s.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
@@ -80,7 +85,7 @@ function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZon
    const sc=isScanned(b);if(sc)n++;nm.textContent=(sc?'✓ ':'')+b.name;r.classList.toggle('ok',sc);ty.textContent=b.type||'';d.textContent=fmt(dist(b));
    r.append(nm,ty,d);r.title=(b.fact||'').slice(0,200);r.addEventListener('click',()=>go(b));L.append(r);const row={b,d,r,g,key:norm(b.name+' '+(b.type||'')+' '+g+' '+initials(b.name))};rows.push(row);hd.rows.push(row)}}
  const none=document.createElement('p');none.id='dirNone';none.textContent='Nothing here matches.';L.append(none);filter()
- $('dirT').textContent=S.curSys.name;$('dirS').textContent=S.bodies.length+' objects · '+n+' scanned'}
+ $('dirT').textContent=S.curSys.name;$('dirS').textContent=S.bodies.length+' objects · '+n+' scanned';const nb=$('dirNext');nb.style.display=n<S.bodies.length?'':'none'}
 // Search: letters and digits only, so "swift tuttle" finds 109P/Swift-Tuttle and "67p" finds 67P/Churyumov-Gerasimenko.
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'');
 const initials=n=>n.split(/\s+/).length>2?n.split(/\s+/).map(w=>w[0]).join(''):''; // "jwst" finds the James Webb Space Telescope
@@ -100,7 +105,10 @@ function show(){if(!avail())return;open=true;q.value='';render();pan.classList.a
 function close(){if(!open)return;open=false;if(document.activeElement===q)q.blur();pan.classList.remove('open');btn.setAttribute('aria-expanded','false')}
 const toggle=()=>open?close():show();
 const txt=()=>{btn.textContent=isTouch?'Directory':'Directory ('+keyLabel('dir')+')'};
-btn.addEventListener('click',toggle);$('dirX').addEventListener('click',close);onBindsChange(txt);txt();
+btn.addEventListener('click',toggle);$('dirX').addEventListener('click',close);
+// Nearest unscanned: the closest object here you have not scanned yet, so finishing a system's catalogue is one tap at a time.
+const nextB=()=>{let best=null,bd=1/0;for(const b of S.bodies){if(isScanned(b))continue;const d=dist(b);if(d<bd){bd=d;best=b}}return best};
+$('dirNext').addEventListener('click',()=>{const b=nextB();if(b)go(b)});onBindsChange(txt);txt();
 addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||(e.target&&e.target.tagName==='INPUT'))return;
  if(open&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
  if(open&&e.key==='/'){e.preventDefault();e.stopImmediatePropagation();q.focus();return}
