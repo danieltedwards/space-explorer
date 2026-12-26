@@ -229,7 +229,7 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .skyp.dim{color:#8aa0b8;font-weight:500}
 .touch #dirSky p{font-size:11px}
 /* Tips for new explorers (js/tips.js) */
-#tipT{position:fixed;left:max(16px,env(safe-area-inset-left));top:80px;z-index:5;max-width:min(320px,40vw);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--hud);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.4;color:#e8f4ff;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
+#tipT{position:fixed;left:max(16px,env(safe-area-inset-left));top:120px;z-index:5;max-width:min(320px,40vw);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--hud);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.4;color:#e8f4ff;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
 #tipT.on{opacity:1;transform:none;pointer-events:auto}
 #tipT b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hud);margin-bottom:2px}
 #tipT div{display:flex;gap:8px;margin-top:6px}#tipT button{min-height:28px;padding:0 10px;font-size:12px;border-color:var(--line)}
@@ -281,3 +281,5 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 
 #otd{margin:-4px 0 14px;font-size:13px;line-height:1.45;color:var(--dim);max-width:620px}#otd b{color:var(--amber);font-weight:500}
 @media (max-height:560px){#otd{font-size:12px;margin:-6px 0 8px}}
+#timeB{display:none;pointer-events:auto;margin-top:8px;min-height:32px;padding:0 12px;border-radius:16px;font-size:13px;color:var(--dim)}
+#timeB.on{color:#02121a;background:var(--hud);border-color:var(--hud);font-weight:500}

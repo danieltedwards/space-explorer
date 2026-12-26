@@ -36,6 +36,7 @@ import './look.js';
 import './directory.js';
 import './tips.js';
 import './homestar.js';
+import './timewarp.js';
 import {$,V3,isTouch} from './core.js';
 const moonV=new V3(); // a moon's offset from its planet, tipped into the planet's equator
 import {visSys} from './catalog.js';
@@ -82,8 +83,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
   if(ud&&ud.tick)ud.tick(dt,time,cam)
   solTick(dt,cam);
-  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position,m=b.moon;moonV.set(Math.cos(m.a)*m.d,m.real?0:Math.sin(m.a*.7)*m.d*.08,Math.sin(m.a)*m.d);if(m.q)moonV.applyQuaternion(m.q);b.obj.position.copy(pp).add(moonV)}
-   if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
+  const wk=S.curSys&&S.curSys.sol?S.timeK||1:1,wdt=dt*wk; // time speed (js/timewarp.js) for Sol's real spins and orbits
+  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*wdt;const pp=b.moon.p.position,m=b.moon;moonV.set(Math.cos(m.a)*m.d,m.real?0:Math.sin(m.a*.7)*m.d*.08,Math.sin(m.a)*m.d);if(m.q)moonV.applyQuaternion(m.q);b.obj.position.copy(pp).add(moonV)}
+   if(b.body){b.body.rotation.y+=b.spin*wdt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*wdt*.4}}
   for(const b of S.bodies)if(b.occ){const u=b.body.material.uniforms.uOcc.value;for(let i=0;i<4;i++){const o=b.occ[i];if(o){o.obj.getWorldPosition(moonV);u[i].set(moonV.x,moonV.y,moonV.z,o.name==='The Moon'?-o.r:o.r)}else u[i].w=0}}
 }
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}
