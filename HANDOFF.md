@@ -177,6 +177,8 @@ Run 57 (real-poles, spx-v90): Sol's planets (not Earth, which solar.js sets) spi
 
 Run 58 (scan-map, spx-v91): star map shows your scans. scanInfo(sys) in js/scan.js counts saved scans per system (key prefix via keyFor); totals saved on first scan (spx_scanN), real systems fall back to stars+planets. Info card row 'Your scans n of N', new 'Scanned' filter chip; phone chips use short labels (.cl/.cs spans: Real, Planets).
 
+Run 59 (jupiter-moons, spx-v92): Io, Europa, Ganymede, Callisto at their real places around Jupiter (galilean() in js/solar.js, Meeus ch. 44 low accuracy, checked against JPL Horizons sat-primary offsets to 0.02 Jupiter radii) and real orbital rates (placeGalilean, moon.real skips the fake wobble). Sol Directory 'Tonight's sky' shows the binocular view line (east left, west right, hidden ones named).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
