@@ -175,6 +175,8 @@ Run 56 (data-credits, spx-v89): regression sweep of 11 earlier features (tours, 
 
 Run 57 (real-poles, spx-v90): Sol's planets (not Earth, which solar.js sets) spin about their real IAU north poles (POLE/poleVec in js/systems.js, RA/Dec J2000 -> ecliptic -> game). Rings lie in the equator; moons of those planets orbit in the planet's equator (moon.q, applied in main.js loop). Saturn's rings open ~11 deg toward the Sun today, Uranus shows its pole.
 
+Run 58 (scan-map, spx-v91): star map shows your scans. scanInfo(sys) in js/scan.js counts saved scans per system (key prefix via keyFor); totals saved on first scan (spx_scanN), real systems fall back to stars+planets. Info card row 'Your scans n of N', new 'Scanned' filter chip; phone chips use short labels (.cl/.cs spans: Real, Planets).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

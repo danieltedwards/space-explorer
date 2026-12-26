@@ -9,6 +9,7 @@ import {thumbTex} from './credits.js';
 import {ship} from './ship.js';
 import {S} from './state.js';
 import {CLS,isTemperate,sysFact,sysType} from './systems.js';
+import {scanInfo} from './scan.js';
 import {startTrans} from './world.js';
 import {setLock} from './labels.js';
 import {setSteer} from './input.js';
@@ -114,7 +115,7 @@ function marks(){const m=sysGeo.attributes.mk.array;S.systems.forEach((s,i)=>{m[
 
 // ===== Filters and search =====
 const temps=s=>s.real?s.real[4].filter(isTemperate):[];
-const FILTERS={all:()=>true,lm:s=>!!s.lm,real:s=>!!(s.real||s.sol),planets:hasPlanets,temp:s=>s.sol||temps(s).length>0,visited:vis};
+const FILTERS={all:()=>true,lm:s=>!!s.lm,real:s=>!!(s.real||s.sol),planets:hasPlanets,temp:s=>s.sol||temps(s).length>0,visited:vis,scanned:s=>scanInfo(s).n>0};
 let filter='all';const passes=s=>FILTERS[filter](s);
 function filt(){const on=sysGeo.attributes.on.array;S.systems.forEach((s,i)=>{on[i]=passes(s)?1:0});sysGeo.attributes.on.needsUpdate=true}
 function chipCounts(){for(const b of document.querySelectorAll('#gchips .chip')){const f=b.dataset.f,n=f==='all'?S.systems.length:S.systems.filter(FILTERS[f]).length;b.querySelector('i').textContent=n.toLocaleString()}}
@@ -170,6 +171,7 @@ function select(s){sel=s;const i=$('ginfo');if(!s){i.style.display='none';return
  const here=S.mode==='system'&&S.curSys===s,rows=[['Distance',here?'You are here':ly(s)+' from you']];
  if(s.real){const st=s.real[3];rows.push(['Stars',st.length+' · '+st.map(x=>x[1]).filter(Boolean).slice(0,2).join(', ')],['Known planets',String(s.real[4].length||'none')]);const t=temps(s);if(t.length)rows.push(['Temperate',t.map(p=>p[0]).join(', ')])}
  else if(s.sol)rows.push(['Planets','8, plus dwarf planets and comets']);
+ const si=scanInfo(s);if(si.n)rows.push(['Your scans',si.n+(si.N?' of '+si.N:'')+(si.N&&si.n>=si.N?' · all done':'')]);
  const dl=$('gdl');dl.innerHTML='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
  $('gf').textContent=sysFact(s);$('gWarp').disabled=here;$('gGo').disabled=here}
 // Surprise me: a real system with known planets you haven't visited, inside the current filter. Half the picks come from
