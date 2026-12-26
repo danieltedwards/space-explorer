@@ -37,6 +37,7 @@ const GOALS=[
  ['temperate','Second Earths?','Scan 3 known planets with Earth-like temperatures (Temperate on the star map), such as Proxima Cen b or TRAPPIST-1 e.',()=>tempN()>=3],
  ['methods','Planet hunter','Scan a planet found each of the five ways astronomers find them: wobble (radial velocity), transit, direct imaging, timing and microlensing. AU Mic has three in one system; HR 8799\'s planets were photographed.',()=>methN()>=5],
  ['helio','Interstellar space','Fly out of Sol past the heliopause, about 120 AU from the Sun, where Voyager 1 crossed in 2012.',()=>!!S.helioOut],
+ ['shadow','Shadow play','Near Jupiter, watch one of its big moons cast a shadow on the planet, or slip into Jupiter\'s shadow. Tip: speed up time in Sol.',()=>!!S.shadowSeen],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.

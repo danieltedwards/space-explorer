@@ -185,6 +185,8 @@ Run 60 (moon-shadows, spx-v94): moons cast shadows on their planets and planets 
 
 Run 61 (time-speed, spx-v95): Sol time speed button under the system name (js/timewarp.js, #timeB: Live, x1,000, x10,000, x100,000; S.timeK scales moon orbits and planet spins in main.js loop). Sol planets now spin and Sol moons orbit at real rates (SPIN_D/MONTH_D, realRates in solar.js); Live calls syncNow (Earth turn, Moon, Galilean moons back to now). Resets when you leave Sol. Tip box moved to top:120px.
 
+Run 62 (shadow-play, spx-v96): js/transits.js announces Galilean shadow transits and eclipses near Jupiter (within 18 Jupiter radii; message in #scanT) and sets S.shadowSeen for goal 'Shadow play' (30 goals). Game moon distances are squeezed, so in-game transits are more frequent and longer than real ones.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

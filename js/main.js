@@ -37,6 +37,7 @@ import './directory.js';
 import './tips.js';
 import './homestar.js';
 import './timewarp.js';
+import './transits.js';
 import {$,V3,isTouch} from './core.js';
 const moonV=new V3(); // a moon's offset from its planet, tipped into the planet's equator
 import {visSys} from './catalog.js';
