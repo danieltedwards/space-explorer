@@ -9,11 +9,12 @@ import {NEAR} from './near-stars.js';
 import {thumbTex} from './credits.js';
 import {jet} from './exotic.js';
 import {R0,kpcUnits,mwClouds} from './milkyway.js';
+import {starField} from './starfield.js';
 
 // ----- Galaxy (miniature) -----
 function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0,0],mw=g.id==='mw',kpc=kpcUnits(g);
  // The Milky Way gets its real shape (milkyway.js): stars plus glow and dust clouds, which carry the arms and lanes.
- if(mw){const c=mwClouds(rng(hash('mwc')),kpc,isTouch?2600:6500,isTouch?1500:3400,innerHeight*PR*.3);grp.add(c.glow,c.dust);for(const p of [c.glow,c.dust])starMats.push(p.material);grp.userData.mwc={glow:c.glow.material,dust:c.dust.material,kpc}}
+ if(mw){const c=mwClouds(rng(hash('mwc')),kpc,isTouch?2600:6500,isTouch?1500:3400,innerHeight*PR*.3);grp.add(c.glow,c.dust,starField(kpc));for(const p of [c.glow,c.dust])starMats.push(p.material);grp.userData.mwc={glow:c.glow.material,dust:c.dust.material,kpc}}
  const N=mw?(isTouch?26000:52000):isTouch?16000:28000,p=new Float32Array(N*3),c=new Float32Array(N*3),z=new Float32Array(N);
  for(let i=0;i<N;i++){starPos(g,r,o);p.set([o[0],o[1],o[2]],i*3);const k=starCol(g,r,o[3]),f=o[3]<.05?.34:.6;c.set([k[0]*f,k[1]*f,k[2]*f],i*3);z[i]=.8+r()*1.1}
  grp.add(new T.Points(pointsGeo(p,c,z),starMat(1,2.4,0)));
@@ -47,16 +48,30 @@ function buildGalaxy(g){const grp=new T.Group(),r=rng(hash(g.id)),R=g.R,o=[0,0,0
  // System stars use "over" blending (premultiplied), so a dense clump can never add up past its brightest star.
  // hl marks the few systems that carry a label right now; only those (and landmarks) draw a ring.
  const sg=pointsGeo(sp,sc,ssz,smk);sg.setAttribute('hl',new T.BufferAttribute(new Float32Array(n),1));sys.forEach((s,i)=>s.gi=i);
- const sm=starMat(3,24,1,0,true);grp.add(new T.Points(sg,sm));grp.userData.sysGeo=sg;grp.userData.sysMat=sm;
+ if(mw){const f=sysRanges(sys);sg.setAttribute('rg',new T.BufferAttribute(f.rg,1));sg.setAttribute('ks',new T.BufferAttribute(f.ks,1))}
+ const sm=starMat(3,24,1,0,true);sm.uniforms.uFade.value=mw?1:0;grp.add(new T.Points(sg,sm));grp.userData.sysGeo=sg;grp.userData.sysMat=sm;
  return{grp,sys}}
+
+// How far away each catalogued star can be seen in flight. The catalog's overall shape is where telescopes have looked
+// (a ball around the Sun and Kepler's cone toward Cygnus), not where the stars are, so a star shows only within 70 times
+// the local scale (densityK) of its own surroundings or the ship's, whichever is smaller: the tighter the clump, the closer
+// you must be. Luminous stars carry up to 4 times further. starfield.js draws the ordinary stars; landmarks always show.
+// Returns the ranges in units of the star's own local scale (rg) and that scale (ks).
+function sysRanges(sys){const n=sys.length,o=sys.map((s,i)=>i).sort((a,b)=>sys[a].pos.x-sys[b].pos.x),rg=new Float32Array(n),ks=new Float32Array(n);
+ // 6th-nearest neighbor by sweeping outward in x until no closer star is possible
+ for(let a=0;a<n;a++){const s=sys[o[a]],p=s.pos,b=[1e9,1e9,1e9,1e9,1e9,1e9];
+  for(const dir of [-1,1])for(let c=a+dir;c>=0&&c<n;c+=dir){const q=sys[o[c]].pos,dx=q.x-p.x;if(dx*dx>b[5])break;
+   const d=q.distanceToSquared(p);if(d<b[5]){let i=5;while(i>0&&b[i-1]>d){b[i]=b[i-1];i--}b[i]=d}}
+  const L=s.real&&s.real[3][0][2];ks[o[a]]=scaleK(b[5]);rg[o[a]]=70*(L?Math.min(4,Math.max(1,Math.pow(L,.2))):1)}
+ return{rg,ks}}
 
 // Local scale. Real star neighborhoods (the Sun's) are packed far tighter than the galaxy at large: stars a few
 // light-years apart are a tenth of the ship's length at the galaxy's normal scale. So the ship, camera, speeds and
 // ranges shrink by k where systems are dense, set from the distance to the 6th-nearest system: about 15 units
 // (1 where systems are sparse), down to 0.03 inside the Sun's neighborhood. Stars then sit many ship lengths apart.
-const K_MIN=.03;
+const K_MIN=.03,scaleK=d2=>Math.min(1,Math.max(K_MIN,Math.sqrt(d2)/15));
 function densityK(systems,pos){const b=[1e9,1e9,1e9,1e9,1e9,1e9];
  for(const s of systems){const d=s.pos.distanceToSquared(pos);if(d<b[5]){let i=5;while(i>0&&b[i-1]>d){b[i]=b[i-1];i--}b[i]=d}}
- return Math.min(1,Math.max(K_MIN,Math.sqrt(b[5])/15))}
+ return scaleK(b[5])}
 
 export {buildGalaxy,densityK};
