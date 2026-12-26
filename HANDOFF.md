@@ -181,6 +181,8 @@ Run 58 (scan-map, spx-v91): star map shows your scans. scanInfo(sys) in js/scan.
 
 Run 59 (jupiter-moons, spx-v92): Io, Europa, Ganymede, Callisto at their real places around Jupiter (galilean() in js/solar.js, Meeus ch. 44 low accuracy, checked against JPL Horizons sat-primary offsets to 0.02 Jupiter radii) and real orbital rates (placeGalilean, moon.real skips the fake wobble). Sol Directory 'Tonight's sky' shows the binocular view line (east left, west right, hidden ones named).
 
+Run 60 (moon-shadows, spx-v94): moons cast shadows on their planets and planets on their moons (eclipses). planetMat has uOcc[4] (xyz, radius; negative radius = soft mostly-penumbra shadow, used for Earth's Moon); systems.js sets it.occ (planet: 4 biggest moons; moon: its planet); main.js loop fills the uniforms each frame. With run 59's real Galilean positions, Jupiter's shadow transits happen at real times.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

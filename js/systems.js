@@ -157,7 +157,12 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  // Start on the planet's sunlit side, at a three-quarter angle, so you see its day face (Earth's night side is the Pacific).
  const side=new V3(-out.z,0,out.x),view=out.clone().multiplyScalar(-.75).addScaledVector(side,.66).normalize();
  const start=fp.clone().addScaledVector(view,first.r*3.4+14).add(new V3(0,first.r*.6+3,0));
- S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol){S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);for(const it of list)if(it.moon&&it.moon.p.userData.poleQ)it.moon.q=it.moon.p.userData.poleQ/* moons circle in their planet's equator */}return{grp,list,start,look:fp}}
+ S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol){S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);for(const it of list)if(it.moon&&it.moon.p.userData.poleQ)it.moon.q=it.moon.p.userData.poleQ/* moons circle in their planet's equator */}
+ // Shadows (main.js loop fills uOcc each frame): a planet takes its four biggest moons, a moon takes its planet.
+ const hasOcc=b=>b.body&&b.body.material.uniforms&&b.body.material.uniforms.uOcc;
+ for(const it of list)if(!it.moon&&hasOcc(it)){const ms=list.filter(m=>m.moon&&m.moon.p===it.obj).sort((a,b)=>b.r-a.r).slice(0,4);if(ms.length)it.occ=ms;
+  for(const m of list)if(m.moon&&m.moon.p===it.obj&&hasOcc(m))m.occ=[it]}
+ return{grp,list,start,look:fp}}
 // A known planet with an Earth-like temperature (equilibrium 180 to 310 K, roughly -90 to 40 °C) that is probably rocky
 // (under 2 Earth widths, or under 10 Earth masses when its width is unknown). Says nothing about air or water.
 const isTemperate=p=>p[5]>=180&&p[5]<=310&&(p[3]?p[3]<=2:p[4]>0&&p[4]<=10);
