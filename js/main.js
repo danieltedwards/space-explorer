@@ -82,7 +82,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(S.mode==='system'){for(const m of S.suns)m.material.uniforms.uTime.value=time;const ud=S.sysRoot&&S.sysRoot.userData;
   if(ud&&ud.tick)ud.tick(dt,time,cam)
   solTick(dt,cam);
-  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position,m=b.moon;moonV.set(Math.cos(m.a)*m.d,Math.sin(m.a*.7)*m.d*.08,Math.sin(m.a)*m.d);if(m.q)moonV.applyQuaternion(m.q);b.obj.position.copy(pp).add(moonV)}
+  for(const b of S.bodies){if(b.moon){b.moon.a+=b.moon.s*dt;const pp=b.moon.p.position,m=b.moon;moonV.set(Math.cos(m.a)*m.d,m.real?0:Math.sin(m.a*.7)*m.d*.08,Math.sin(m.a)*m.d);if(m.q)moonV.applyQuaternion(m.q);b.obj.position.copy(pp).add(moonV)}
    if(b.body){b.body.rotation.y+=b.spin*dt*.3;if(b.body.userData.clouds)b.body.userData.clouds.rotation.y+=b.spin*dt*.4}}
 }
  if(bloom){const gm=S.mode==='galaxy';bloom.strength=gm?.35:.7;bloom.threshold=gm?.75:.88;if(bloom.highPassUniforms)bloom.highPassUniforms.luminosityThreshold.value=bloom.threshold}

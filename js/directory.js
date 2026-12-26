@@ -10,7 +10,7 @@ import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {tourEnd,tourTheme,tourThemes} from './tour.js';
 import {isScanned,widthE} from './scan.js';
 import {V3} from './core.js';
-import {skyTonight} from './solar.js';
+import {galilean,skyTonight} from './solar.js';
 import {nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
@@ -38,6 +38,11 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.full&&k.moon.lit<99?' · full on '+fmtD(k.moon.full):''),'Moon');
  for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
   a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
+ // Jupiter's big moons as binoculars or a small telescope show them tonight: east on the left, west on the right.
+ const jp=k.planets.find(p=>p.n==='Jupiter');if(jp&&jp.vis){const g=galilean(),side=g.filter(m=>!m.hid).sort((a,b)=>a.X-b.X),hid=g.filter(m=>m.hid);
+  const p=line('','Jupiter\'s moons');p.classList.add('jm');const row=document.createElement('span');row.className='jrow';
+  const L=side.filter(m=>m.X<0),Rt=side.filter(m=>m.X>0),nm=m=>m.n+' '+Math.abs(m.X).toFixed(0);
+  row.textContent=(L.map(nm).join(' · ')||'none')+'  ●  '+(Rt.map(nm).join(' · ')||'none');p.append(row,document.createElement('br'),'In binoculars, north up: east left, west right. Numbers: distance in Jupiter radii'+(hid.length?'. Hidden: '+hid.map(m=>m.n+' ('+m.hid+')').join(', '):''))}
  if(k.shower){const days=Math.round((k.shower.d-new Date())/864e5);line((days<=0?'peaking now':'peaks '+fmtD(k.shower.d))+', up to '+k.shower.zhr+' an hour','Meteors: '+k.shower.n)}
  // seasons and eclipses (js/skycal.js)
  const s=nextSeason(),sd=Math.round((new Date(s.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
