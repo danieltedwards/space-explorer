@@ -133,7 +133,11 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
-   list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:.05},spin:.02})}}
+   list.push({name:'Charon',type:'Moon of Pluto',fact:"Pluto's largest moon, half Pluto's size. The two always keep the same faces toward each other, turning together once every 6.4 days.",obj:mg,body:mb,r:rr*.5,moon:{p:it.obj,d:rr*3.2,a:0,s:2*Math.PI/(6.38723*86400)},spin:.02});
+   // Pluto's real spin axis (IAU 2015 pole RA 132.99, Dec -6.16: tipped about 120 degrees to its orbit), one turn in 6.39 days; Charon circles in its equator.
+   const q=new T.Quaternion().setFromUnitVectors(new V3(0,1,0),poleGame(132.993,-6.163)),tg=new T.Group();tg.quaternion.copy(q);it.obj.add(tg);tg.add(it.body);it.obj.userData.poleQ=tg.quaternion;
+   it.spin=EARTH_SIGN*2*Math.PI/(6.38723*86400)/.3;it.fact+=' It spins tipped over by about 120 degrees, so Charon circles it almost on end.'}}
+ placeMoons(list); // again, now that Charon exists
  for(const c of COMETS){const p=toGame(...(c.el?cometNow(c.el,c.p,yrs):spinOn(...c.p,yrs))),it=rockBody(grp,list,c.n,c.k,c.f,p,.8,[[.3,.3,.3],[.2,.2,.2],[.45,.45,.45]],false,5);
   const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(.6,.8,1),transparent:true,opacity:.35,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(6,6,1);it.obj.add(sp);if(c.el){it.el=c.el;const q=cometNow(c.el,c.p,yrs);cometTail(it,q,toGame(...cometNow(c.el,c.p,yrs+1/365.25)).sub(p))}}
  // Small worlds explored by spacecraft, at today's real positions from their orbital elements.
@@ -246,18 +250,21 @@ const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Ful
 function moonNow(date){const d=(date-Date.UTC(2000,0,1,12))/864e5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*D2R,F=(93.272+13.22935*d)*D2R;
  return{lon:(L+6.289*Math.sin(M))*D2R,lat:5.128*Math.sin(F)*D2R}}
 // Real rates for the time-speed control (js/timewarp.js): planet days and moon months (sidereal, in Earth days; minus =
-// backwards). Charon is the only moon left at a made-up angle.
+// backwards).
 const SPIN_D={Mercury:58.646,Venus:-243.02,Mars:1.026,Jupiter:.4135,Saturn:.444,Uranus:-.7183,Neptune:.6713};
 const MONTH_D={Phobos:.31891023,Deimos:1.26244,Titan:15.945421,Mimas:.942422,Enceladus:1.370218,Tethys:1.887802,Dione:2.736915,Rhea:4.518212,Iapetus:79.3215,
  Miranda:1.413479,Ariel:2.520379,Umbriel:4.144177,Titania:8.705872,Oberon:13.463239,Triton:-5.876854,Charon:6.387};
-// Where the moons of Mars, Saturn, Uranus and Neptune really were on 1 Jan 2027 00:00 TDB, from NASA JPL Horizons
+// Where the moons of Mars, Saturn, Uranus, Neptune and Pluto really were on 1 Jan 2027 00:00 TDB, from NASA JPL Horizons
 // (km from the planet's center, ecliptic J2000). The game turns each into an angle in the planet's equator and runs it
 // forward at the real month above, so they sit in their real places today (to within a few degrees a year).
-const MOON_EPOCH=Date.UTC(2027,0,1,0,0,-69),MOON_EPH={Phobos:[1260.4,9182.6,-145.7],Deimos:[-5086.7,22588,3712.2],
+const MOON_EPOCH=Date.UTC(2027,0,1,0,0,-69),MOON_EPH={Charon:[-1865.1,-11742.9,-15578.7],Phobos:[1260.4,9182.6,-145.7],Deimos:[-5086.7,22588,3712.2],
  Mimas:[-71830.6,-149413.6,91048.4],Enceladus:[188523.5,-134899.4,52437.8],Tethys:[-106772,-238429.8,136282.7],Dione:[376081,-19708.8,-25972.3],
  Rhea:[-510961.3,129816.1,-20785.4],Titan:[572658.6,-958198.9,437090.9],Iapetus:[2880606.1,-1961410.3,-127618.6],
  Miranda:[66508.6,-34992.1,-106099],Ariel:[11282.9,23783.5,189202.2],Umbriel:[69536.9,20262.1,255261.9],Titania:[424560.1,-96525.8,-25254.6],
  Oberon:[537023.3,-87274.7,209252.1],Triton:[-158057.4,158572.9,275130.2]};
+// A north pole (J2000 RA/Dec, degrees) as a game direction: equatorial -> ecliptic -> game (x, ecliptic z, ecliptic y).
+function poleGame(ra,dec){const r=D2R,e=23.4393*r,x=Math.cos(dec*r)*Math.cos(ra*r),y=Math.cos(dec*r)*Math.sin(ra*r),z=Math.sin(dec*r);
+ return new V3(x,-y*Math.sin(e)+z*Math.cos(e),y*Math.cos(e)+z*Math.sin(e)).normalize()}
 function placeMoons(list,now=new Date()){const dt=(now-MOON_EPOCH)/1000;
  for(const [n,e] of Object.entries(MOON_EPH)){const b=list.find(x=>x.name===n&&x.moon);if(!b)continue;
   const v=new T.Vector3(e[0],e[2],e[1]).normalize(),q=b.moon.p.userData.poleQ;if(q)v.applyQuaternion(q.clone().invert()); // ecliptic (x,y,z) -> game (x,z,y)
