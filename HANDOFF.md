@@ -193,6 +193,8 @@ Run 64 (light-left, spx-v98): star map info card row 'Light we see left' (lightR
 
 Run 65 (recent-systems, spx-v99): star map search box shows 'Recently visited' (spx_recent, galaxy id|name, newest first, 8 kept, 6 shown) while empty and focused; #gbar z-index 3 so search results open over the info card (phone bug: results were hidden under it).
 
+Run 66 (real-moons, spx-v100): moons of Mars, Saturn, Uranus and Neptune start where they really are (MOON_EPH: JPL Horizons vectors at 2027-01-01 00:00 TDB, placeMoons in solar.js, run forward at refined sidereal months). Only Charon is still at a made-up angle (Pluto has no pole in POLE).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
