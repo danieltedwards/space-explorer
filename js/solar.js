@@ -129,7 +129,7 @@ function todayComet(it,q){const E=planetPos('Earth',solDate()),r=Math.hypot(...q
 
 // Adds everything to Sol's scene. Returns the farthest distance used, for the system edge.
 function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,list);placeGalilean(list);far=addCraft(grp,list,toGame);addLagrange(grp,list);
- const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);realRates(list);
+ const yrs=sinceSnap();todayFacts(list);realEarth(list);realMoon(list);realRates(list);placeMoons(list);
  for(const d of DWARFS){const p=toGame(...spinOn(...d.p,yrs)),rr=Math.max(.9,3*(d.d/4879)**.6),it=rockBody(grp,list,d.n,d.k,d.f,p,rr,PALS[d.n]||PALS.Ceres,d.p[0]**2+d.p[1]**2>100,(d.n.length*977)%9999);
   if(d.n==='Haumea')it.body.scale.set(1.5,.8,1);far=Math.max(far,p.length());
   if(d.n==='Pluto'){const mg=new T.Group(),mb=new T.Mesh(new T.SphereGeometry(rr*.5,24,16),planetMat({type:3,pal:[[.6,.58,.56],[.45,.43,.42],[.72,.7,.68]],seed:7,r:rr*.5}));mg.add(mb);grp.add(mg);
@@ -246,16 +246,27 @@ const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Ful
 function moonNow(date){const d=(date-Date.UTC(2000,0,1,12))/864e5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*D2R,F=(93.272+13.22935*d)*D2R;
  return{lon:(L+6.289*Math.sin(M))*D2R,lat:5.128*Math.sin(F)*D2R}}
 // Real rates for the time-speed control (js/timewarp.js): planet days and moon months (sidereal, in Earth days; minus =
-// backwards). Sol's other moons keep the starting angles the game gives them (only the four Galilean moons and our Moon
-// are placed for today), but all of them go round at their real speeds.
+// backwards). Charon is the only moon left at a made-up angle.
 const SPIN_D={Mercury:58.646,Venus:-243.02,Mars:1.026,Jupiter:.4135,Saturn:.444,Uranus:-.7183,Neptune:.6713};
-const MONTH_D={Phobos:.3189,Deimos:1.2624,Titan:15.945,Mimas:.9424,Enceladus:1.3702,Tethys:1.8878,Dione:2.7369,Rhea:4.5182,Iapetus:79.33,
- Miranda:1.4135,Ariel:2.5204,Umbriel:4.1442,Titania:8.7059,Oberon:13.4632,Triton:-5.877,Charon:6.387};
+const MONTH_D={Phobos:.31891023,Deimos:1.26244,Titan:15.945421,Mimas:.942422,Enceladus:1.370218,Tethys:1.887802,Dione:2.736915,Rhea:4.518212,Iapetus:79.3215,
+ Miranda:1.413479,Ariel:2.520379,Umbriel:4.144177,Titania:8.705872,Oberon:13.463239,Triton:-5.876854,Charon:6.387};
+// Where the moons of Mars, Saturn, Uranus and Neptune really were on 1 Jan 2027 00:00 TDB, from NASA JPL Horizons
+// (km from the planet's center, ecliptic J2000). The game turns each into an angle in the planet's equator and runs it
+// forward at the real month above, so they sit in their real places today (to within a few degrees a year).
+const MOON_EPOCH=Date.UTC(2027,0,1,0,0,-69),MOON_EPH={Phobos:[1260.4,9182.6,-145.7],Deimos:[-5086.7,22588,3712.2],
+ Mimas:[-71830.6,-149413.6,91048.4],Enceladus:[188523.5,-134899.4,52437.8],Tethys:[-106772,-238429.8,136282.7],Dione:[376081,-19708.8,-25972.3],
+ Rhea:[-510961.3,129816.1,-20785.4],Titan:[572658.6,-958198.9,437090.9],Iapetus:[2880606.1,-1961410.3,-127618.6],
+ Miranda:[66508.6,-34992.1,-106099],Ariel:[11282.9,23783.5,189202.2],Umbriel:[69536.9,20262.1,255261.9],Titania:[424560.1,-96525.8,-25254.6],
+ Oberon:[537023.3,-87274.7,209252.1],Triton:[-158057.4,158572.9,275130.2]};
+function placeMoons(list,now=new Date()){const dt=(now-MOON_EPOCH)/1000;
+ for(const [n,e] of Object.entries(MOON_EPH)){const b=list.find(x=>x.name===n&&x.moon);if(!b)continue;
+  const v=new T.Vector3(e[0],e[2],e[1]).normalize(),q=b.moon.p.userData.poleQ;if(q)v.applyQuaternion(q.clone().invert()); // ecliptic (x,y,z) -> game (x,z,y)
+  b.moon.a=Math.atan2(v.z,v.x)+b.moon.s*dt;b.moon.real=1}}
 function realRates(list){for(const b of list){const P=SPIN_D[b.name];if(P&&!b.moon)b.spin=EARTH_SIGN*2*Math.PI/(P*86400)/.3;
  const M=MONTH_D[b.name];if(M&&b.moon){b.moon.s=2*Math.PI/(M*86400);if(M<0)b.moon.s=-Math.abs(b.moon.s)}}}
 // Back to live after speeding time up: Earth's turn, our Moon and Jupiter's moons return to where they are right now.
 function syncNow(list){const E=list.find(b=>b.name==='Earth');if(E&&E.body){const p=E.obj.position,ang=Math.atan2(p.z,p.x),now=new Date(),h=now.getUTCHours()+now.getUTCMinutes()/60+now.getUTCSeconds()/3600;E.body.rotation.y=Math.PI-ang+EARTH_SIGN*(h-12)/24*2*Math.PI}
- const m=list.find(b=>b.name==='The Moon');if(m&&m.moon)m.moon.a=moonNow(new Date()).lon;placeGalilean(list)}
+ const m=list.find(b=>b.name==='The Moon');if(m&&m.moon)m.moon.a=moonNow(new Date()).lon;placeGalilean(list);placeMoons(list)}
 function realMoon(list){const m=list.find(b=>b.name==='The Moon'),E=list.find(b=>b.name==='Earth');if(!m||!m.moon||!E)return;
  const now=new Date(),{lon}=moonNow(now),q=planetPos('Earth',now),sunLon=Math.atan2(-q[1],-q[0]);
  m.moon.a=lon;m.moon.s=2*Math.PI/(27.32*86400);
@@ -297,4 +308,4 @@ function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan
  const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
  return{planets:up,moon:{ph,lit,full},shower:pk}}
 export {skyTonight,planetPos,galilean};
-export {addSol,solAngle,solTick,syncNow,toGame};
+export {addSol,placeMoons,solAngle,solTick,syncNow,toGame};
