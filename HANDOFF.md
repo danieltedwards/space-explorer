@@ -191,6 +191,8 @@ Run 63 (orbits-everywhere, spx-v97): time speed button also in real systems with
 
 Run 64 (light-left, spx-v98): star map info card row 'Light we see left' (lightRow exported from scan.js; real systems use R[1], landmarks lm.d; Milky Way only).
 
+Run 65 (recent-systems, spx-v99): star map search box shows 'Recently visited' (spx_recent, galaxy id|name, newest first, 8 kept, 6 shown) while empty and focused; #gbar z-index 3 so search results open over the info card (phone bug: results were hidden under it).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
