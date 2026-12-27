@@ -187,6 +187,8 @@ Run 61 (time-speed, spx-v95): Sol time speed button under the system name (js/ti
 
 Run 62 (shadow-play, spx-v96): js/transits.js announces Galilean shadow transits and eclipses near Jupiter (within 18 Jupiter radii; message in #scanT) and sets S.shadowSeen for goal 'Shadow play' (30 goals). Game moon distances are squeezed, so in-game transits are more frequent and longer than real ones.
 
+Run 63 (orbits-everywhere, spx-v97): time speed button also in real systems with known periods; planets orbit their star at real periods (orbits() in js/timewarp.js moves it.obj.position around Y). Starting angles stay made up (phases not in the data).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
