@@ -195,6 +195,8 @@ Run 65 (recent-systems, spx-v99): star map search box shows 'Recently visited' (
 
 Run 66 (real-moons, spx-v100): moons of Mars, Saturn, Uranus and Neptune start where they really are (MOON_EPH: JPL Horizons vectors at 2027-01-01 00:00 TDB, placeMoons in solar.js, run forward at refined sidereal months). Only Charon is still at a made-up angle (Pluto has no pole in POLE).
 
+Run 67 (pluto-charon, spx-v101): Pluto spins about its real IAU pole (tilt group inside its rockBody, poleGame in solar.js, 6.387 d) and Charon starts at its JPL position (MOON_EPH) in Pluto's equator. Every moon in Sol is now at its real position.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
