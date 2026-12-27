@@ -1,7 +1,7 @@
 // Holographic star map (M): a 3D hologram of the current galaxy, like a projector table on the ship's bridge.
 // Turn it, zoom into any neighborhood, filter and search, tap a system to inspect it, then fast travel or set a course.
 // While it's open the main renderer draws the hologram scene instead of the flight view (see holoRender in main.js).
-import {$,ADD,T,V3,hash,isTouch,rng} from './core.js';
+import {$,ADD,T,V3,hash,isTouch,load,rng,save} from './core.js';
 import {starCol,starPos,visSys} from './catalog.js';
 import {PR,ren} from './renderer.js';
 import {cloudTex,dotTex} from './textures.js';
@@ -121,13 +121,22 @@ function filt(){const on=sysGeo.attributes.on.array;S.systems.forEach((s,i)=>{on
 function chipCounts(){for(const b of document.querySelectorAll('#gchips .chip')){const f=b.dataset.f,n=f==='all'?S.systems.length:S.systems.filter(FILTERS[f]).length;b.querySelector('i').textContent=n.toLocaleString()}}
 for(const b of document.querySelectorAll('#gchips .chip'))b.addEventListener('click',()=>{filter=b.dataset.f;for(const c of document.querySelectorAll('#gchips .chip'))c.classList.toggle('on',c===b);filt();hidePick();if(sel&&!passes(sel)&&filter!=='all')select(null)});
 const q=$('gq'),res=$('gres');
-function search(){const t=q.value.trim().toLowerCase();res.innerHTML='';if(!t){res.style.display='none';return}
+// Recently visited systems (spx_recent, newest first): shown in the search list while the box is empty, so going back
+// somewhere is one tap.
+const recent=load('spx_recent',[]);let lastSys=null;
+setInterval(()=>{const c=S.mode==='system'&&!S.trans&&S.curSys&&S.cur;if(!c||S.curSys===lastSys)return;lastSys=S.curSys;const k=S.cur.id+'|'+S.curSys.name;
+ const i=recent.indexOf(k);if(i>=0)recent.splice(i,1);recent.unshift(k);recent.length=Math.min(recent.length,8);save('spx_recent',recent)},1000);
+function showRecent(){const list=recent.filter(k=>k.startsWith(S.cur.id+'|')).map(k=>S.systems.find(s=>s.name===k.slice(k.indexOf('|')+1))).filter(Boolean).slice(0,6);
+ if(!list.length){res.style.display='none';return}const h=document.createElement('div');h.className='none';h.textContent='Recently visited';res.append(h);
+ for(const s of list)res.append(pickBtn(s,()=>{q.blur();res.style.display='none';select(s);focus(s)}));res.style.display='block'}
+function search(){const t=q.value.trim().toLowerCase();res.innerHTML='';if(!t){if(document.activeElement===q)showRecent();else res.style.display='none';return}
  // names first, then type words, so "black hole", "pulsar" or "red dwarf" work too
  const sc=s=>{const n=s.name.toLowerCase();return n.startsWith(t)?3:n.includes(t)?2:sysType(s).toLowerCase().includes(t)?1:0};
  const hits=S.systems.filter(s=>sc(s)>0).sort((a,b)=>(sc(b)-sc(a))||(!!b.lm-!!a.lm)||(!!(b.real||b.sol)-!!(a.real||a.sol))||a.name.localeCompare(b.name)).slice(0,8);
  if(!hits.length){const d=document.createElement('div');d.className='none';d.textContent='Nothing by that name in '+S.cur.name;res.append(d)}
  for(const s of hits)res.append(pickBtn(s,()=>{q.value='';search();q.blur();select(s);focus(s)}));res.style.display='block'}
 q.addEventListener('input',search);
+q.addEventListener('focus',search);q.addEventListener('blur',()=>setTimeout(()=>{if(!q.value.trim()&&document.activeElement!==q)res.style.display='none'},200));
 q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){q.value='';search();q.blur()}else if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}});
 function pickBtn(s,go){const b=document.createElement('button');b.className='pk';const n=document.createElement('b');n.textContent=s.name;const t=document.createElement('span');t.textContent=sysType(s)+' · '+ly(s);b.append(n,t);
  b.addEventListener('click',go);b.addEventListener('pointerenter',()=>{hov=s});b.addEventListener('pointerleave',()=>{if(hov===s)hov=null});return b}
