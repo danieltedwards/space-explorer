@@ -20,6 +20,9 @@ const TIPS=[
  ['scan',()=>S.mode==='system'&&!!S.nearBody&&scans.size===0,()=>isTouch?'Tap Scan to read real data about what you\'re near.':'Press '+keyLabel('scan')+' to scan what you\'re near and read its real data.'],
  ['photo',()=>scans.size>=2,()=>isTouch?'Tap the camera for photo mode and save a picture.':'Press '+keyLabel('photo')+' for photo mode and save a picture.'],
  ['look',()=>on>40,()=>isTouch?'Put two fingers on the same side of the screen and drag to look around; pinch them to move the camera in or out.':'Hold the right mouse button and drag to look around. Ctrl + scroll moves the camera in or out.'],
+ ['time',()=>S.mode==='system'&&sys>20&&!!document.getElementById('timeB')&&document.getElementById('timeB').style.display!=='none',()=>(isTouch?'Tap':'Press '+keyLabel('time')+' or click')+' the ⏱ Live time button to speed up time: planets spin and moons go round at their real speeds.'],
+ ['jupiter',()=>S.mode==='system'&&S.curSys&&S.curSys.sol&&!!S.nearBody&&['Jupiter','Io','Europa','Ganymede','Callisto'].includes(S.nearBody.name),()=>'Jupiter\'s four big moons are where they really are tonight. Speed up time to watch their shadows cross the planet.'],
+ ['goals',()=>scans.size>=4,()=>'Your Explorer goals and a quick quiz are on the help screen (?). They tick off as you play.'],
  ['home',()=>S.mode==='galaxy'&&S.cur&&S.cur.id==='mw'&&on>60,()=>'Lost? Fly home to the Sun'+k('home')+' from anywhere in the Milky Way.']];
 let on=0,sys=0,cool=6,shown=null,left=0,off=!!load('spx_tips_off',false);
 function show(t){shown=t[0];seen.add(t[0]);save('spx_tips',[...seen]);box.querySelector('span').textContent=t[2]();box.classList.add('on');left=10}
