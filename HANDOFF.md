@@ -201,6 +201,8 @@ Run 68 (quiz-exoplanets, spx-v102): quiz has 3 exoplanet question types (src:'ex
 
 Run 69 (time-key, spx-v103): regression sweep (tours, directory search, photo, look, goals, daily target, comet tails, time speed: all clean); time speed gets a rebindable key (action 'time', default Y).
 
+Run 70 (ring-shadow, spx-v104): rings cast their shadow on the planet globe (planetMat uRingN/uRingC/uRingR, set in systems.js from the ring mesh; Saturn uses ringMat's C/B/A density so the Cassini division shows as a light line in the shadow).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
