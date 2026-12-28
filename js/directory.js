@@ -10,6 +10,7 @@ import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 import {tourEnd,tourTheme,tourThemes} from './tour.js';
 import {isScanned,widthE} from './scan.js';
 import {V3} from './core.js';
+import {fmtAU,realAU} from './realdist.js';
 import {galilean,skyTonight} from './solar.js';
 import {nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
@@ -26,8 +27,8 @@ const GROUPS=[['Star',b=>b.sun],['Spacecraft',b=>b.craft],['Moons',b=>!!b.moon||
 const ORDER=['Star','Planets','Moons','Dwarf and minor planets','Asteroids','Comets','Interstellar visitors','Spacecraft','Meteor showers'];
 const groupOf=b=>GROUPS.find(([,f])=>f(b))[0];
 let open=false,rows=[],heads=[],acc=0;const wp=new V3();
-const dist=b=>Math.max(0,b.obj.getWorldPosition(wp).distanceTo(ship.position)-b.r)/AU;
-const fmt=d=>d<.01?'here':d<10?d.toFixed(2)+' AU':Math.round(d)+' AU';
+const dist=b=>realAU(b);
+const fmt=d=>fmtAU(d);
 const avail=()=>S.started&&S.mode==='system'&&!S.trans&&!S.gOpen&&!S.mapOpen&&S.bodies.length>1;
 
 // In Sol: what's up in Earth's sky tonight, at the top of the list. Planet names fly you to the planet.

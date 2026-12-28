@@ -51,6 +51,7 @@ import {CAM_BACK,SHIP_G,SHIP_S,AU,S,camQ,fwd,off,pv,st,tmp,tmp3,v2} from './stat
 import {sysFact,sysType} from './systems.js';
 import {enterGalaxy,enterSystem,leaveSystem} from './world.js';
 import {LP,assignLabels} from './labels.js';
+import {fmtAU,realAU} from './realdist.js';
 import {fly,move} from './flight.js';
 import {drawMap} from './universe-map.js';
 import {holoRender} from './galaxy-map.js';
@@ -118,7 +119,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else{let bd=1e9;for(const b of S.bodies){const d=b.obj.getWorldPosition(tmp).distanceTo(ship.position)-b.r;if(d<b.r*4+20&&d<bd){bd=d;S.nearBody=b}}}
   S.cand=null;if(!S.lock){let bs=1e9;const gal=S.mode==='galaxy';for(const s of gal?S.systems:S.bodies){const p=gal?s.pos:s.obj.getWorldPosition(tmp3);tmp.copy(p).sub(ship.position);const d=tmp.length();if(d>(gal?1100:2200)||d<(s.r||0)+(gal?2*S.gk:2))continue;const c=tmp.dot(fwd)/d;if(c<.94)continue;const sc=d*(1+(1-c)*30)*(s.lm?.5:1);if(sc<bs){bs=sc;S.cand=s}}if(S.cand===S.nearSys||S.cand===S.nearBody)S.cand=null}
   // distance and time left on the autopilot, e.g. " · 0.52 AU · 14 s"
-  const apLeft=()=>{const e=S.apEta;if(!e||e.lock!==S.lock)return '';const ly=e.x*S.lyU,dist=S.mode==='galaxy'?(ly<10?ly.toFixed(1):Math.round(ly).toLocaleString())+' ly':(e.x/AU<.01?'<0.01':(e.x/AU).toFixed(2))+' AU',t=Math.ceil(e.t);return ' · '+dist+' · '+(t<60?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':''))};
+  const apLeft=()=>{const e=S.apEta;if(!e||e.lock!==S.lock)return '';const ly=e.x*S.lyU,dist=S.mode==='galaxy'?(ly<10?ly.toFixed(1):Math.round(ly).toLocaleString())+' ly':S.lock.body?fmtAU(realAU(S.lock.body)):(e.x/AU).toFixed(2)+' AU',t=Math.ceil(e.t);return ' · '+dist+' · '+(t<60?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':''))};
   const act=$('act'),out=S.mode==='system'&&ship.position.length()>S.sysEdge,K=a=>isTouch?'':'  ('+keyLabel(a)+')';S.actState=null;
   if(S.mode==='galaxy'&&S.nearSys&&!S.lock){S.actState='enter';act.textContent=(S.nearSys.lm?'Explore ':'Enter the ')+S.nearSys.name+(S.nearSys.lm?'':' system')+K('enter')}
   else if(out&&!S.lock){S.actState='leave';act.textContent='Leave this '+(S.curSys.lm?'area':'system')+K('leave')}

@@ -91,4 +91,4 @@ requestAnimationFrame(tick);
 // (measured only for planets found crossing their star; otherwise worked out from the mass).
 function widthE(b){if(b.ex){const {q,Re,rEst}=b.ex;return Re?[Re,rEst||!q[3]||q[7]!=='transit']:null}
  if(S.curSys&&S.curSys.sol){const km=kmOf(b);return km?[km/EARTH_KM,false]:null}return null}
-export {isScanned,lightRow,scanInfo,scans,start as scanStart,widthE};
+export {isScanned,kmOf,lightRow,scanInfo,scans,start as scanStart,widthE};

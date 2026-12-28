@@ -63,5 +63,5 @@ function model(kind){const g=new T.Group();
 function addLagrange(grp,list){const E=list.find(b=>b.name==='Earth');if(!E)return;const ep=E.obj.position,out=ep.clone().normalize(),up=new V3(0,1,0),side=new V3().crossVectors(out,up).normalize();
  for(const [n,pt,[ox,oy,oz],kind,type,fact] of LPT){const pg=new T.Group();pg.position.copy(ep).addScaledVector(out,pt==='L2'?LD:-LD).addScaledVector(up,oy).addScaledVector(side,oz);grp.add(pg);
   const body=model(kind);body.lookAt(pg.position.clone().sub(pg.position.clone().normalize()));pg.add(body); // +z toward the Sun
-  list.push({name:n,type,fact:fact+' It orbits the Sun-Earth '+pt+' point, about 1.5 million km '+(pt==='L2'?'beyond Earth, away from':'from Earth toward')+' the Sun.',obj:pg,r:.8,craft:true,spin:0})}}
+  list.push({name:n,type,fact:fact+' It orbits the Sun-Earth '+pt+' point, about 1.5 million km '+(pt==='L2'?'beyond Earth, away from':'from Earth toward')+' the Sun.',obj:pg,r:.8,craft:true,spin:0,lag:{from:E.obj}})}}
 export {probe,CRAFT,addCraft,addLagrange};
