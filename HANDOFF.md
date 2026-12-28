@@ -205,6 +205,8 @@ Run 70 (ring-shadow, spx-v104): rings cast their shadow on the planet globe (pla
 
 Run 71 (more-tips, spx-v105): one-time tips for newer features: 'time' (time speed button), 'jupiter' (near Jupiter or a Galilean moon: real positions + shadows), 'goals' (after 4 scans: goals and quiz on the help screen).
 
+Run 72 (real-distances, spx-v106): labels, Directory and the autopilot button show real distances (js/realdist.js). Game units /270 was wrong because systems are squeezed (Uranus read ~3 AU from Earth). Sol planets count at today's real distance from the Sun (planetPos) along their game direction; other objects undo 270*sqrt(AU); moons use real orbit size (moonKm in solar.js); L1/L2 craft 0.01 AU from Earth; near a body, distances use its real radius and fade into open-space values from 1 to 4 zones (8 r) out. Landmark systems keep the old scale.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
