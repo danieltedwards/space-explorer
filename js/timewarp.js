@@ -5,12 +5,16 @@
 import {$} from './core.js';
 import {S} from './state.js';
 import {syncNow} from './solar.js';
+import {actionOf,keyLabel,onBindsChange} from './keybinds.js';
 
 const STEPS=[1,1e3,1e4,1e5];let k=0,wasSol=false;
 const b=document.createElement('button');b.id='timeB';b.title='Speed up time: planets spin, moons and planets orbit at their real speeds';
 $('gsub').after(b);
 function show(){S.timeK=STEPS[k];b.textContent=k?'⏱ Time ×'+STEPS[k].toLocaleString()+(k===STEPS.length-1?' · tap for live':''):'⏱ Live time';b.classList.toggle('on',k>0)}
-b.addEventListener('click',e=>{e.stopPropagation();k=(k+1)%STEPS.length;if(!k&&S.bodies&&S.curSys&&S.curSys.sol)syncNow(S.bodies);show()});
+function step(){k=(k+1)%STEPS.length;if(!k&&S.bodies&&S.curSys&&S.curSys.sol)syncNow(S.bodies);show()}
+b.addEventListener('click',e=>{e.stopPropagation();step()});
+addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||S.gOpen||S.mapOpen||(e.target&&e.target.tagName==='INPUT'))return;if(actionOf(e.code)==='time'&&b.style.display!=='none')step()});
+const tip=()=>{b.title='Speed up time: planets spin, moons and planets orbit at their real speeds (key '+keyLabel('time')+')'};tip();onBindsChange(tip);
 b.addEventListener('pointerdown',e=>e.stopPropagation());
 show();
 // In real star systems the known planets go round their star at their real periods (TRAPPIST-1 b in 1.5 days, so
