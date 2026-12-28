@@ -197,6 +197,8 @@ Run 66 (real-moons, spx-v100): moons of Mars, Saturn, Uranus and Neptune start w
 
 Run 67 (pluto-charon, spx-v101): Pluto spins about its real IAU pole (tilt group inside its rockBody, poleGame in solar.js, 6.387 d) and Charon starts at its JPL position (MOON_EPH) in Pluto's equator. Every moon in Sol is now at its real position.
 
+Run 68 (quiz-exoplanets, spx-v102): quiz has 3 exoplanet question types (src:'exo' in quiz.js: shorter year, closer star, wider planet [transit radii only]; NEAR systems within 100 ly: 331 stars, 538 periods, 111 radii).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

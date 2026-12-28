@@ -5,6 +5,7 @@ import {$,load,save} from './core.js';
 import {S} from './state.js';
 import {LM_DATA,SCAN_DATA} from './scan-data.js';
 import {sfx} from './audio.js';
+import {NEAR} from './near-stars.js';
 
 const num=s=>{const m=String(s).replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
 // Average distance: a range "30 to 49 AU" (closest and farthest) averages to the size of the orbit.
@@ -29,8 +30,19 @@ const Q=[
  {rows:['Distance'],src:'lm',q:'Which is farther away from us?',f:big,min:1.2},
  {rows:['Mass'],src:'lm',q:'Which is heavier?',f:big,min:1.2},
  {rows:['Surface'],src:'both',q:'Which star has the hotter surface?',f:s=>{const v=degC(s);return v>2000?v:NaN},min:1.15},
- {rows:['Spin'],src:'lm',q:'Which spins faster?',f:hz,min:1.2}];
-function facts(Qi){const out=[],src=Qi.src||'sol',sets=src==='both'?[SCAN_DATA,LM_DATA]:[src==='lm'?LM_DATA:SCAN_DATA];
+ {rows:['Spin'],src:'lm',q:'Which spins faster?',f:hz,min:1.2},
+ // Real exoplanets and their stars (NASA Exoplanet Archive numbers, as on the star map), kept to within 100 light-years.
+ {src:'exo',k:'year',q:'Which planet has the shorter year?',min:1.3,low:true},
+ {src:'exo',k:'near',q:'Which star is closer to us?',min:1.3,low:true},
+ {src:'exo',k:'size',q:'Which planet is wider?',min:1.3}];
+const fmt=v=>v<10?v.toFixed(1):Math.round(v).toLocaleString();
+let EXO=null;
+function exo(k){if(!EXO){EXO={year:[],near:[],size:[]};for(const R of NEAR){if(!(R[1]<=100))continue;const pl=R[4];if(!pl||!pl.length)continue;
+  EXO.near.push({n:R[3][0][0]||R[0],v:R[1],txt:fmt(R[1])+' light-years away'});
+  for(const p of pl){if(p[2]>0)EXO.year.push({n:p[0],v:p[2],txt:'A year of '+(p[2]<730?fmt(p[2])+' days':fmt(p[2]/365.25)+' years')});
+   if(p[3]>0&&p[7]==='transit')EXO.size.push({n:p[0],v:p[3],txt:Math.abs(p[3]-1)<.06?'About as wide as Earth':fmt(p[3])+' times as wide as Earth'})}}}
+ return EXO[k]}
+function facts(Qi){if(Qi.src==='exo')return exo(Qi.k);const out=[],src=Qi.src||'sol',sets=src==='both'?[SCAN_DATA,LM_DATA]:[src==='lm'?LM_DATA:SCAN_DATA];
  for(const D of sets)for(const [n,rows] of Object.entries(D)){const r=rows.find(x=>Qi.rows.includes(x[0]));if(!r)continue;const v=Qi.f(r[1]);if(isFinite(v))out.push({n,v,txt:r[1]})}return out}
 const pick=a=>a[Math.random()*a.length|0];
 function make(){for(let i=0;i<60;i++){const Qi=pick(Q),list=facts(Qi);if(list.length<2)continue;
