@@ -44,7 +44,7 @@ function realOf(bd,out){
 // the body the ship is close to (its planet, if it is a moon), or null in open space
 let aT=-1,aB=null;const anchor=()=>{const t=performance.now();if(t-aT>100){aT=t;aB=findAnchor()}return aB};
 function findAnchor(){let best=null,bd=1e9;for(const x of S.bodies){if(x.sun)continue;const d=x.obj.getWorldPosition(a).distanceTo(ship.position)-x.r;if(d<bd){bd=d;best=x}}
- if(!best)return null;const P=root(best),z=zoneOf(P),d=P.obj.getWorldPosition(a).distanceTo(ship.position)-P.r;return d<4*z?{P,t:Math.max(0,Math.min(1,(d-z)/(3*z)))}:null}
+ if(!best)return null;const P=root(best),z=zoneOf(P),d=P.obj.getWorldPosition(a).distanceTo(ship.position)-P.r;return d<4*z?{P,near:best,t:Math.max(0,Math.min(1,(d-z)/(3*z)))}:null}
 // close to a planet, distances use its real size; from 1 to 4 zones out they fade into open-space distances
 const zoneOf=P=>Math.max(8*P.r,40);
 const surf=bd=>Math.max(0,bd.obj.getWorldPosition(a).distanceTo(ship.position)-bd.r);
@@ -55,8 +55,13 @@ function realAU(bd){
  // open space: undo the squeeze at the ship, shifted so the nearest planet sits at its real place
  const open=()=>{realAt(ship.position,sh);if(A)sh.add(realOf(A,b)).sub(realAt(A.obj.getWorldPosition(c),c));return Math.max(0,sh.distanceTo(realOf(bd,b))-radKm(bd)/KM)};
  if(A&&R===A){ // close by: the planet itself, or one of its moons
-  const k=radKm(A)/A.r; // km per game unit near this body
-  const mk=bd!==A&&sol()?(bd.lag?.01*KM:moonKm(bd.name)):0,near=mk?mk/KM:k?surf(bd)*k/KM:surf(bd)*.007;
+  // km frame centred on the planet: moons at their real orbit size along their game direction,
+  // the ship placed by the real size of whatever it is closest to (the planet or one of its moons)
+  const kA=radKm(A)/A.r||KM*.007,kOf=x=>x===A?kA:radKm(x)/x.r||kA,pA=A.obj.getWorldPosition(new V3());
+  const offK=(x,out)=>{if(x===A)return out.set(0,0,0);const g=x.obj.getWorldPosition(out).sub(pA),mk=sol()?(x.lag?.01*KM:moonKm(x.name)):0;return mk?g.setLength(mk):g.multiplyScalar(kA)};
+  const M=An.near&&root(An.near)===A?An.near:A,so=offK(M,new V3()),gm=ship.position.clone().sub(M.obj.getWorldPosition(new V3()));
+  so.addScaledVector(gm,kOf(M)); // ship offset in km from the planet's centre
+  const near=Math.max(0,so.distanceTo(offK(bd,new V3()))-radKm(bd))/KM;
   return t>0?near+(open()-near)*t:near}
  if(A&&t<1){realOf(A,sh);const d0=Math.max(0,sh.distanceTo(realOf(bd,b))-radKm(bd)/KM);return t>0?d0+(open()-d0)*t:d0}
  return open()}

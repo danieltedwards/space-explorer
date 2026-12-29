@@ -211,6 +211,8 @@ Run 73 (star-from-planet, spx-v107): exoplanet scan sheets get 'Its star from he
 
 Run 74 (sun-from-here, spx-v108): Sol scan sheets get 'The Sun from here' (sunFrom in scan.js, sunAU in realdist.js): today's sunlight vs Earth, the Sun's width vs from Earth, and beyond 4 AU how much brighter than the full Moon (Sun = 400,000 full Moons). Skipped for Earth/Moon. lightPhrase() is shared with the exoplanet row.
 
+Run 75 (moon-goals, spx-v109): goals 'Galileo's moons' (Io, Europa, Ganymede, Callisto) and 'Ocean worlds' (Europa, Ganymede, Enceladus, Titan), with progress bars; 32 goals. Fix in realdist.js: near a planet, distances use a km frame centred on it (moons at real orbit size along their game direction, ship scaled by the real size of the nearest body), so a moon you are next to no longer shows its distance from the planet.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
