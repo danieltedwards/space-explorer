@@ -15,9 +15,10 @@ import {galilean,skyTonight} from './solar.js';
 import {nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
+import {isTemperate,sysType} from './systems.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
-const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','System directory');
+const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Directory');
 pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span><button id="dirNext" title="Fly to the closest object you have not scanned yet">Nearest unscanned →</button></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
 document.body.appendChild(pan);
 for(const el of [btn,pan])for(const e of ['pointerdown','click','wheel','touchstart'])el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
@@ -29,7 +30,8 @@ const groupOf=b=>GROUPS.find(([,f])=>f(b))[0];
 let open=false,rows=[],heads=[],acc=0;const wp=new V3();
 const dist=b=>realAU(b);
 const fmt=d=>fmtAU(d);
-const avail=()=>S.started&&S.mode==='system'&&!S.trans&&!S.gOpen&&!S.mapOpen&&S.bodies.length>1;
+const gal=()=>S.mode==='galaxy';
+const avail=()=>S.started&&!S.trans&&!S.gOpen&&!S.mapOpen&&(S.mode==='system'?S.bodies.length>1:gal()&&S.systems&&S.systems.length>1);
 
 // In Sol: what's up in Earth's sky tonight, at the top of the list. Planet names fly you to the planet.
 const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -78,7 +80,22 @@ function themed(L){const box=document.createElement('div');box.id='dirTours';con
  for(const t of tourThemes()){if(t.n<2)continue;const b=document.createElement('button');b.className='tbtn'+(t.done?' ok':'');b.textContent=(t.done?'✓ ':'')+t.title+' · '+t.n+' stops';
   b.addEventListener('click',()=>{close();tourTheme(t.id)});box.append(b)}
  L.append(box)}
-function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];try{habZone(L)}catch(e){}try{lineup(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
+// In flight between the stars: the nearest real stars and landmarks from where you are, with their planets.
+// Picking one sets the autopilot, like tapping its label.
+const lyTo=s=>s.pos.distanceTo(ship.position)*S.lyU;
+const fmtLy=d=>(d<10?d.toFixed(1):Math.round(d).toLocaleString())+' ly';
+function renderGal(L){const all=S.systems.map(s=>({s,d:lyTo(s)})).sort((a,b)=>a.d-b.d);
+ const pl=s=>s.real?s.real[4].length:s.sol?8:0;
+ const groups=[['Nearest stars',all.filter(x=>!x.s.lm).slice(0,20)],['Nearest with known planets',all.filter(x=>!x.s.lm&&pl(x.s)).slice(0,12)],['Nearest landmarks',all.filter(x=>x.s.lm).slice(0,6)]];
+ for(const [g,list] of groups){if(!list.length)continue;const h=document.createElement('h3');h.textContent=g;L.append(h);const hd={h,g,rows:[]};heads.push(hd);
+  for(const {s} of list){const r=document.createElement('button');r.className='drow';const nm=document.createElement('b'),ty=document.createElement('span'),d=document.createElement('i');
+   const n=pl(s),t=s.real?s.real[4].filter(isTemperate).length:0;nm.textContent=s.name;
+   let ty0='';try{ty0=sysType(s)}catch(e){}ty.textContent=ty0+(n?' · '+n+' planet'+(n>1?'s':'')+(t?', '+t+' temperate':''):'');d.textContent=fmtLy(lyTo(s));
+   r.append(nm,ty,d);r.addEventListener('click',()=>{close();tourEnd();setLock({sys:s})});L.append(r);
+   const row={s,d,r,g,key:norm(s.name+' '+ty.textContent+' '+g)};rows.push(row);hd.rows.push(row)}}
+ const none=document.createElement('p');none.id='dirNone';none.textContent='Nothing here matches.';L.append(none);filter();
+ $('dirT').textContent='Nearby stars';$('dirS').textContent='Closest to you now · real distances';$('dirNext').style.display='none'}
+function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];q.placeholder=gal()?'Filter this list (the star map finds any star)':'Find by name or kind';if(gal()){renderGal(L);return}try{habZone(L)}catch(e){}try{lineup(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
   const h=document.createElement('h3');h.textContent=g+(list.length>1?' · '+list.length:'');L.append(h);const hd={h,g,rows:[]};heads.push(hd);
@@ -99,13 +116,13 @@ function filter(){const t=norm(q.value);let any=0;
 q.addEventListener('input',filter);
 q.addEventListener('keydown',e=>{e.stopPropagation();
  if(e.key==='Escape'){e.preventDefault();if(q.value){q.value='';filter()}else{q.blur();close()}}
- else if(e.key==='Enter'){e.preventDefault();const r=rows.find(r=>r.r.style.display!=='none');if(r)go(r.b)}
+ else if(e.key==='Enter'){e.preventDefault();const r=rows.find(r=>r.r.style.display!=='none');if(r)r.r.click()}
  else if(e.key==='ArrowDown'){e.preventDefault();const r=rows.find(r=>r.r.style.display!=='none');if(r)r.r.focus()}});
 function go(b){close();tourEnd();setLock({body:b})}
 function show(){if(!avail())return;open=true;q.value='';render();pan.classList.add('open');btn.setAttribute('aria-expanded','true');const f=pan.querySelector('.drow');if(f&&!isTouch)f.focus({preventScroll:true})}
 function close(){if(!open)return;open=false;if(document.activeElement===q)q.blur();pan.classList.remove('open');btn.setAttribute('aria-expanded','false')}
 const toggle=()=>open?close():show();
-const txt=()=>{btn.textContent=isTouch?'Directory':'Directory ('+keyLabel('dir')+')'};
+let txtG=null;const txt=()=>{txtG=gal();const n=txtG?'Nearby stars':'Directory';btn.textContent=isTouch?n:n+' ('+keyLabel('dir')+')'};
 btn.addEventListener('click',toggle);$('dirX').addEventListener('click',close);
 // Nearest unscanned: the closest object here you have not scanned yet, so finishing a system's catalogue is one tap at a time.
 const nextB=()=>{let best=null,bd=1/0;for(const b of S.bodies){if(isScanned(b))continue;const d=dist(b);if(d<bd){bd=d;best=b}}return best};
@@ -116,11 +133,13 @@ addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||(e.target&
  if(S.gOpen||S.mapOpen)return;if(actionOf(e.code)==='dir'){e.preventDefault();toggle()}},{capture:true});
 
 // Sits in the right-hand column under the top bar, below the tour, constellation and home buttons when those show.
+let modeWas=null;
 function tick(now){requestAnimationFrame(tick);const a=avail()&&!document.body.classList.contains('photo');btn.style.display=a?'block':'none';if(!a){close();return}
+ if(txtG!==gal())txt();if(modeWas!==S.mode){if(modeWas&&open)close();modeWas=S.mode}
  let top=$('hudTR').getBoundingClientRect().bottom+12;for(const id of ['tourUI','constB','homeB']){const el=$(id);if(el&&getComputedStyle(el).display!=='none'){const r=el.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+8)}}
  btn.style.top=top+'px';
  // phones are short: the panel covers the right-hand column from just under the top bar (it has its own close button)
  pan.style.top=(isTouch||innerHeight<560?$('hudTR').getBoundingClientRect().bottom+8:top+btn.offsetHeight+8)+'px';
- if(open){acc+=1/60;if(acc>.5){acc=0;for(const r of rows)r.d.textContent=fmt(dist(r.b))}}}
+ if(open){acc+=1/60;if(acc>.5){acc=0;for(const r of rows)r.d.textContent=r.s?fmtLy(lyTo(r.s)):fmt(dist(r.b))}}}
 requestAnimationFrame(tick);
 export {show as dirOpen,close as dirClose};
