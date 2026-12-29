@@ -209,6 +209,8 @@ Run 72 (real-distances, spx-v106): labels, Directory and the autopilot button sh
 
 Run 73 (star-from-planet, spx-v107): exoplanet scan sheets get 'Its star from here' (starFrom/teffOf in scan.js): sunlight vs Earth and the star's width vs the Sun from Earth. Uses L/a^2 unless the star is an M dwarf (HYG luminosity is visual and undercounts red dwarfs) or has no L; then from the planet's catalogue temperature (Earth 278.6 K), marked Roughly. Also fixed realdist.js for real stars: their planets are pushed apart from 270*sqrt(a), so they now count at catalogue a, with a per-system ring table for the ship.
 
+Run 74 (sun-from-here, spx-v108): Sol scan sheets get 'The Sun from here' (sunFrom in scan.js, sunAU in realdist.js): today's sunlight vs Earth, the Sun's width vs from Earth, and beyond 4 AU how much brighter than the full Moon (Sun = 400,000 full Moons). Skipped for Earth/Moon. lightPhrase() is shared with the exoplanet row.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
