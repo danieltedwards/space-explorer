@@ -51,7 +51,7 @@ import {CAM_BACK,SHIP_G,SHIP_S,AU,S,camQ,fwd,off,pv,st,tmp,tmp3,v2} from './stat
 import {sysFact,sysType} from './systems.js';
 import {enterGalaxy,enterSystem,leaveSystem} from './world.js';
 import {LP,assignLabels} from './labels.js';
-import {fmtAU,realAU} from './realdist.js';
+import {fmtAU,realAU,scaleHere} from './realdist.js';
 import {fly,move} from './flight.js';
 import {drawMap} from './universe-map.js';
 import {holoRender} from './galaxy-map.js';
@@ -145,7 +145,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W-5}px,${(-p.y*.5+.5)*H-9}px)`}
  if(S.homeStar)S.homeStar(W,H,hudTop);
  const sg=S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.sysGeo,hk=hl.join();if(sg&&hk!==lastHl){const a=sg.attributes.hl.array;a.fill(0);for(const i of hl)a[i]=1;sg.attributes.hl.needsUpdate=true;lastHl=hk}
- if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;$('spdv').textContent=S.mode==='galaxy'?Math.round(v*S.lyU).toLocaleString():Math.round(v/AU*499).toLocaleString();
+ if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;if(S.mode==='galaxy')$('spdv').textContent=Math.round(v*S.lyU).toLocaleString();else{
+   // real speed where you are (see scaleHere in realdist.js): times light speed, or km/s when slower than a tenth of it
+   const c=v*scaleHere()*499.005,slow=c<.1,u=slow?'km/s':'× light speed';$('spdv').textContent=slow?Math.round(c*299792).toLocaleString():c<10?c.toFixed(c<1?2:1):Math.round(c).toLocaleString();if($('spdu').textContent!==u)$('spdu').textContent=u}
   const tb=$('thrbar');tb.style.width=(boost?100:st.thr*100)+'%';tb.classList.toggle('boost',boost);$('gfill').style.height=(boost?100:st.thr*82)+'%';$('gfill').style.background=boost?'var(--amber)':''}
  if(S.gOpen)holoRender(dt);else if(composer)composer.render();else ren.render(scene,cam);
  if(S.photoAfter)S.photoAfter()}
