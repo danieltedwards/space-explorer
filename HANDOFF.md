@@ -215,6 +215,8 @@ Run 75 (moon-goals, spx-v109): goals 'Galileo's moons' (Io, Europa, Ganymede, Ca
 
 Run 76 (real-speed, spx-v110): system speed readout uses the real scale where the ship is (scaleHere in realdist.js): near a planet its real size (km/s below 0.1 c), in open space the ring table; blended in log space over the same 1-4 zone fade as distances. Galaxy ly/s unchanged.
 
+Run 77 (nearby-stars, spx-v111): the Directory button (B) also works in galaxy flight as 'Nearby stars' (renderGal in directory.js): nearest 20 real stars, nearest 12 with known planets (planet + temperate counts), nearest 6 landmarks, live ly distances; picking one sets the autopilot. Search filters the list only.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
