@@ -68,6 +68,12 @@ function realAU(bd){
 // "3.19 AU", "19 AU", "4.2 million km", "380,000 km"
 function fmtAU(d,dp=2){if(d>=.01)return(d<10?d.toFixed(dp):Math.round(d).toLocaleString())+' AU';const km=d*KM;
  return km>=1e6?(km/1e6).toFixed(1)+' million km':km>=500?(Math.max(1,Math.round(km/1e3))*1e3).toLocaleString()+' km':'here'}
+// Real AU per game unit where the ship is, for the speed readout: near a planet its real size sets the
+// scale (same km frame as realAU), in open space the ring table (geometric mean of the radial and sideways stretch).
+function scaleHere(){if(!S.curSys||S.curSys.lm)return 1/AU;
+ const r=Math.max(2,ship.position.length()),rad=(rAt(r+1)-rAt(r-1))/2,tan=rAt(r)/r,open=Math.sqrt(Math.max(1e-12,rad*tan));
+ const An=anchor();if(!An)return open;const A=An.P,kA=radKm(A)/A.r||KM*.007,M=An.near&&root(An.near)===A?An.near:A,k=(M===A?kA:radKm(M)/M.r||kA)/KM;
+ return k*Math.pow(open/k,An.t)} // blend in log space: the two scales differ about 1,000 times
 // real distance of a body from its star today, in AU
 const sunAU=bd=>S.curSys&&!S.curSys.lm?realOf(bd,b).length():0;
-export {fmtAU,realAU,realAt,sunAU};
+export {fmtAU,realAU,realAt,scaleHere,sunAU};
