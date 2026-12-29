@@ -207,6 +207,8 @@ Run 71 (more-tips, spx-v105): one-time tips for newer features: 'time' (time spe
 
 Run 72 (real-distances, spx-v106): labels, Directory and the autopilot button show real distances (js/realdist.js). Game units /270 was wrong because systems are squeezed (Uranus read ~3 AU from Earth). Sol planets count at today's real distance from the Sun (planetPos) along their game direction; other objects undo 270*sqrt(AU); moons use real orbit size (moonKm in solar.js); L1/L2 craft 0.01 AU from Earth; near a body, distances use its real radius and fade into open-space values from 1 to 4 zones (8 r) out. Landmark systems keep the old scale.
 
+Run 73 (star-from-planet, spx-v107): exoplanet scan sheets get 'Its star from here' (starFrom/teffOf in scan.js): sunlight vs Earth and the star's width vs the Sun from Earth. Uses L/a^2 unless the star is an M dwarf (HYG luminosity is visual and undercounts red dwarfs) or has no L; then from the planet's catalogue temperature (Earth 278.6 K), marked Roughly. Also fixed realdist.js for real stars: their planets are pushed apart from 270*sqrt(a), so they now count at catalogue a, with a per-system ring table for the ship.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

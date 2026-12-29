@@ -3,7 +3,10 @@
 // (Uranus showed about 3 AU from Earth instead of about 19). This undoes the squeeze:
 // - Sol's eight planets sit on hand-set rings (150, 215, 270 ... 1300 units) at their real directions:
 //   they count at their real distance from the Sun today (JPL elements, planetPos).
-// - Everything else in Sol and every planet of a real star is placed at 270*sqrt(real AU) (SQ in solar.js).
+// - Everything else in Sol is placed at 270*sqrt(real AU) (SQ in solar.js).
+// - A real star's planets sit at 270*sqrt(a) but are pushed out to stay at least 40-60 units apart
+//   (realPlanets in systems.js), so they count at their catalogue orbit size, and the ship in between
+//   is placed by the same ring-to-AU table that Sol uses.
 // - Moons count at their real orbit size from their planet; the L1/L2 telescopes at 0.01 AU from Earth.
 // - Close to a planet or moon, distances use the body's real size (its radius in game units = its real radius).
 import {V3} from './core.js';
@@ -16,7 +19,14 @@ const KM=149597871,SOL=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Ura
 const KN=[[0,0],[150,.387],[215,.723],[270,1],[350,1.524],[600,5.203],[850,9.537],[1080,19.19],[1300,30.07],[270*Math.sqrt(50),50]];
 const a=new V3(),b=new V3(),c=new V3(),sh=new V3();
 const sol=()=>!!(S.curSys&&S.curSys.sol);
-function rAt(r){if(!sol()||r>=KN[KN.length-1][0])return r*r/(AU*AU);for(let i=1;i<KN.length;i++)if(r<KN[i][0]){const[r0,R0]=KN[i-1],[r1,R1]=KN[i];return R0+(R1-R0)*(r-r0)/(r1-r0)}}
+// ring table for a real star: each planet's game ring -> its real orbit size (catalogue a)
+let kSys=null,kTab=null;
+function knots(){if(sol())return KN;if(kSys!==S.curSys){kSys=S.curSys;kTab=[[0,0]];
+  for(const x of S.bodies.filter(x=>x.ex&&x.ex.a>0).map(x=>[x.obj.position.length(),x.ex.a]).sort((p,q)=>p[0]-q[0]))if(x[0]>kTab[kTab.length-1][0]&&x[1]>kTab[kTab.length-1][1])kTab.push(x);
+  if(kTab.length<2)kTab=null}return kTab}
+function rAt(r){const K=knots();if(!K)return r*r/(AU*AU);const[rl,Rl]=K[K.length-1];
+ if(r>=rl)return sol()?(r>=KN[KN.length-1][0]?r*r/(AU*AU):Rl):Rl*r/rl;
+ for(let i=1;i<K.length;i++)if(r<K[i][0]){const[r0,R0]=K[i-1],[r1,R1]=K[i];return R0+(R1-R0)*(r-r0)/(r1-r0)}}
 // game position (star at the origin) -> real position in AU, same directions
 function realAt(p,out){const r=p.length();return r<1e-9?out.set(0,0,0):out.copy(p).multiplyScalar(rAt(r)/r)}
 // a moon's planet, or Earth for the L1/L2 telescopes; else the body itself
@@ -28,6 +38,7 @@ function realOf(bd,out){
  if(bd.moon&&bd.moon.p){const P=root(bd);if(P!==bd)return realOf(P,out);return realAt(bd.moon.p.getWorldPosition(c),out)}
  if(bd.lag){const P=bd.lag.from;realAt(P.getWorldPosition(c),out);const d=c.copy(bd.obj.position).sub(P.position).normalize();return out.addScaledVector(d,.01)}
  const p=bd.obj.getWorldPosition(c);
+ if(bd.ex&&bd.ex.a>0){const r=p.length();return r>0?out.copy(p).multiplyScalar(bd.ex.a/r):out.set(0,0,0)}
  if(sol()&&SOL.includes(bd.name)){const q=planetPos(bd.name,solDate());const r=p.length();return q&&r>0?out.copy(p).multiplyScalar(Math.hypot(...q)/r):realAt(p,out)}
  return out.copy(realAt(p,out))}
 // the body the ship is close to (its planet, if it is a moon), or null in open space

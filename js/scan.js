@@ -51,8 +51,25 @@ function exoRows(b){const {q,a,aEst,T,tEst,Re,rEst}=b.ex,[,,P,R0,Me,,yr,m,e]=q,r
  if(R0||Me)r.push(['Size',(rG?'Roughly ':'')+num(Re)+' times Earth\'s width'+(rG?' (estimated from its mass)':'')]);
  if(Me)r.push(['Mass',(m==='RV'?'At least ':'')+num(Me)+' Earth masses'+(Me>=100?' ('+num(Me/317.8)+' Jupiters)':'')]);
  r.push(['Temperature',(tEst?'Roughly ':'About ')+Math.round(T-273).toLocaleString()+' °C'+(tEst?' (estimated from its star)':' if it had no air')]);
+ const sl=starFrom(a,q[5]);if(sl)r.push(['Its star from here',sl]);
  if(b.ly!=null)r.push(['From Earth',num(b.ly)+' light-years']);
  return r}
+// How strong the star's light is at this planet and how big the star looks in its sky, next to the Sun from Earth.
+// Light = L/a^2 when the catalogue gives the star's luminosity. HYG luminosities come from visual brightness,
+// which badly undercounts red dwarfs (Proxima would get 1/24 of Earth's sunlight instead of about 2/3), so for
+// M stars, or with no luminosity, it works back from the planet's catalogue temperature (zero-albedo
+// equilibrium, Earth = 278.6 K; papers differ on albedo, so that says Roughly). Star width from L and the usual surface temperature for its
+// spectral type (Pecaut & Mamajek dwarf scale), so it is approximate. With neither, it says Roughly.
+const TSEQ=[[5,42000],[10,31000],[15,15700],[20,9700],[25,8100],[30,7200],[35,6500],[40,5900],[45,5600],[50,5200],[55,4400],[60,3850],[62,3550],[64,3200],[65,3050],[66,2850],[67,2650],[68,2500],[69,2400]];
+function teffOf(sp){if(/^D/.test(sp||''))return 12000;const m=(sp||'').match(/([OBAFGKM])(\d(\.\d)?)?/);if(!m)return 0;const x='OBAFGKM'.indexOf(m[1])*10+(m[2]!=null?+m[2]:5);
+ if(x<=TSEQ[0][0])return TSEQ[0][1];for(let i=1;i<TSEQ.length;i++)if(x<=TSEQ[i][0]){const[x0,t0]=TSEQ[i-1],[x1,t1]=TSEQ[i];return t0+(t1-t0)*(x-x0)/(x1-x0)}return 2400}
+function starFrom(a,T0){const st=S.curSys&&S.curSys.real&&S.curSys.real[3]&&S.curSys.real[3][0];if(!st||!a)return '';
+ const si=specInfo(st[1]),Ts=teffOf(st[1])||TEFF[si.c];let L=st[2],f;const useL=L>0&&(si.c!=='M'||!T0),est=!useL;
+ if(useL)f=L/(a*a);else if(T0){f=(T0/278.6)**4;L=f*a*a}else{L={O:1e5,B:1e3,A:20,F:3,G:1,K:.3,M:.01,D:.003}[si.c];f=L/(a*a)}if(!Ts||!L)return '';
+ const w=Math.sqrt(L)*(5772/Ts)**2/a;
+ const lt=f>=1.1?num(f)+' times the sunlight Earth gets':f>.9?'About as much sunlight as Earth gets':f>=.1?Math.round(f*100)+'% of the sunlight Earth gets':'1/'+num(1/f)+' of the sunlight Earth gets';
+ const wd=w>=1.1?'looks '+num(w)+' times as wide as the Sun does from Earth':w>.9?'looks about as wide as the Sun does from Earth':'looks '+(w>=.1?Math.round(w*100)+'%':'1/'+num(1/w))+' as wide as the Sun does from Earth';
+ return (est?'Roughly ':'About ')+lt.replace(/^About /,'')+'. The star '+wd+'.'}
 function starRows(b){const [,sp,L]=b.st,si=specInfo(sp),r=[['Type',b.type]];
  if(L>0)r.push(['Brightness',L>=1?num(L)+' times the Sun':'1/'+Math.round(1/L).toLocaleString()+' of the Sun']);
  if(TEFF[si.c])r.push(['Surface',si.c==='D'?'White dwarf, very hot and tiny':'About '+(Math.round((TEFF[si.c]-273)/100)*100).toLocaleString()+' °C, typical for its type']);
