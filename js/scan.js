@@ -9,6 +9,7 @@ import {METHOD,TEFF,specInfo} from './systems.js';
 import {ship} from './ship.js';
 import {V3} from './core.js';
 import {sfx} from './audio.js';
+import {sunAU} from './realdist.js';
 
 const DUR=1.6,scans=new Set(load('spx_scans',[]));
 const btn=document.createElement('button');btn.id='scanB';btn.innerHTML='<span></span><i></i>';document.body.appendChild(btn);
@@ -67,15 +68,24 @@ function starFrom(a,T0){const st=S.curSys&&S.curSys.real&&S.curSys.real[3]&&S.cu
  const si=specInfo(st[1]),Ts=teffOf(st[1])||TEFF[si.c];let L=st[2],f;const useL=L>0&&(si.c!=='M'||!T0),est=!useL;
  if(useL)f=L/(a*a);else if(T0){f=(T0/278.6)**4;L=f*a*a}else{L={O:1e5,B:1e3,A:20,F:3,G:1,K:.3,M:.01,D:.003}[si.c];f=L/(a*a)}if(!Ts||!L)return '';
  const w=Math.sqrt(L)*(5772/Ts)**2/a;
- const lt=f>=1.1?num(f)+' times the sunlight Earth gets':f>.9?'About as much sunlight as Earth gets':f>=.1?Math.round(f*100)+'% of the sunlight Earth gets':'1/'+num(1/f)+' of the sunlight Earth gets';
- const wd=w>=1.1?'looks '+num(w)+' times as wide as the Sun does from Earth':w>.9?'looks about as wide as the Sun does from Earth':'looks '+(w>=.1?Math.round(w*100)+'%':'1/'+num(1/w))+' as wide as the Sun does from Earth';
- return (est?'Roughly ':'About ')+lt.replace(/^About /,'')+'. The star '+wd+'.'}
+ return (est?'Roughly ':'About ')+lightPhrase(f,w,'The star','the Sun does')}
+// "4.2 times the sunlight Earth gets. The star looks 3 times as wide as the Sun does from Earth."
+const ip=v=>v>=10?Math.round(v).toLocaleString():num(v);
+function lightPhrase(f,w,who,ref){
+ const lt=f>=1.1?num(f)+' times the sunlight Earth gets':f>.9?'About as much sunlight as Earth gets':f>=.1?Math.round(f*100)+'% of the sunlight Earth gets':'1/'+ip(1/f)+' of the sunlight Earth gets';
+ const wd=w>=1.1?'looks '+num(w)+' times as wide as the Sun does from Earth':w>.9?'looks about as wide as the Sun does from Earth':'looks '+(w>=.1?Math.round(w*100)+'%':'1/'+ip(1/w))+' as wide as the Sun does from Earth';
+ return lt.replace(/^About /,'')+'. '+who+' '+wd.replace('the Sun does',ref)+'.'}
+// Sol: the Sun from this world today (real distance from the Sun, see realdist.js). The Sun is about
+// 400,000 times brighter than the full Moon from Earth, so even from far out it outshines it.
+function sunFrom(b){if(b.sun||!S.curSys||!S.curSys.sol)return null;const d=sunAU(b);if(!(d>0)||Math.abs(d-1)<.03)return null;
+ const f=1/(d*d),m=4e5*f;
+ return ['The Sun from here','About '+lightPhrase(f,1/d,'The Sun','it does')+(d>4?' It still shines about '+(m>=1e3?Math.round(m/1e3)*1e3:Math.round(m/10)*10).toLocaleString()+' times brighter than the full Moon does on Earth.':'')]}
 function starRows(b){const [,sp,L]=b.st,si=specInfo(sp),r=[['Type',b.type]];
  if(L>0)r.push(['Brightness',L>=1?num(L)+' times the Sun':'1/'+Math.round(1/L).toLocaleString()+' of the Sun']);
  if(TEFF[si.c])r.push(['Surface',si.c==='D'?'White dwarf, very hot and tiny':'About '+(Math.round((TEFF[si.c]-273)/100)*100).toLocaleString()+' °C, typical for its type']);
  if(b.ly!=null){r.push(['From Earth',num(b.ly)+' light-years']);r.push(lightRow(b.ly))}
  return r}
-function rows(b){if(b.ex)return exoRows(b);if(b.st)return starRows(b);const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k])return SCAN_DATA[k];if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
+function rows(b){if(b.ex)return exoRows(b);if(b.st)return starRows(b);const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k]){const s=sunFrom(b);return s?[...SCAN_DATA[k],s]:SCAN_DATA[k]}if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
  const r=[['Type',b.type]];
  if(!b.sun&&!b.moon&&b.body&&b.obj&&S.sunMesh){const d=b.obj.position.length();if(d>0&&!(S.curSys&&S.curSys.lm))r.push(['From its star','About '+((d/AU)**2).toFixed(d<AU?2:1)+' AU'])}
  return r}

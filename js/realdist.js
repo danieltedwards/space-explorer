@@ -63,4 +63,6 @@ function realAU(bd){
 // "3.19 AU", "19 AU", "4.2 million km", "380,000 km"
 function fmtAU(d,dp=2){if(d>=.01)return(d<10?d.toFixed(dp):Math.round(d).toLocaleString())+' AU';const km=d*KM;
  return km>=1e6?(km/1e6).toFixed(1)+' million km':km>=500?(Math.max(1,Math.round(km/1e3))*1e3).toLocaleString()+' km':'here'}
-export {fmtAU,realAU,realAt};
+// real distance of a body from its star today, in AU
+const sunAU=bd=>S.curSys&&!S.curSys.lm?realOf(bd,b).length():0;
+export {fmtAU,realAU,realAt,sunAU};
