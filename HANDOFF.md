@@ -223,6 +223,8 @@ Run 79 (moon-phase, spx-v113): Moon phase names fixed (phaseOf in solar.js: new/
 
 Run 80 (faint-rings, spx-v114): Jupiter's main ring (1.72-1.81 RJ) and Neptune's rings (2.1-2.56 RN) as faint dusty rings; ringMat takes an opacity (ring[3]); faint rings cast no globe shadow.
 
+Run 81 (photo-caption, spx-v115): saved photos get a caption (photo.js captioned()/captionLines(): object · system, real distance from its star via sunAU, light-years from Earth for real stars, date); 'Caption off/on' button, spx_phcap 'on'/'off' (core load() treats false as missing, so store strings). Regression sweep clean: tour, tours, dsearch, home, goals, daily, time, orbits, shadowplay.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
