@@ -12,7 +12,7 @@ import {isScanned,widthE} from './scan.js';
 import {V3} from './core.js';
 import {fmtAU,realAU} from './realdist.js';
 import {galilean,skyTonight} from './solar.js';
-import {nextEclipses,nextSeason} from './skycal.js';
+import {nextApsis,nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
 import {isTemperate,sysType} from './systems.js';
@@ -50,6 +50,9 @@ function tonight(L){const k=skyTonight(),box=document.createElement('div');box.i
  // seasons and eclipses (js/skycal.js)
  const s=nextSeason(),sd=Math.round((new Date(s.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
  line(sd<=0?'today: '+s.say+'.':fmtD(s.d)+', in '+sd+' day'+(sd>1?'s':''),sd<=0?s.n:'Next: '+s.n);
+ // perihelion / aphelion: a reminder that seasons come from the tilt, not the distance
+ const ap=nextApsis();if(ap){const ad=Math.round((new Date(ap.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),when=ad<=0?'today':fmtD(ap.d)+', in '+ad+' day'+(ad>1?'s':'');
+  line(when+', '+ap.km+' million km away. '+(ap.peri?'It is winter in the north then: seasons come from Earth\'s tilt, not its distance.':'It is summer in the north then: seasons come from Earth\'s tilt, not its distance.'),ap.peri?'Earth closest to the Sun':'Earth farthest from the Sun')}
  const fy=e=>e.d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
  nextEclipses().forEach((e,i)=>{const kind=e.t.toLowerCase()+' '+e.k+' eclipse',lab=i===0?'Next eclipse':'Next total '+e.k;
   line(fy(e)+(i===0?', '+kind:'')+(e.dur?', '+(e.k==='solar'?'up to ':'')+e.dur:'')+(e.k==='solar'?', seen from '+e.w:', seen wherever the Moon is up'),lab)});
