@@ -19,4 +19,21 @@ export const VISITED=[
  {n:'67P/Churyumov-Gerasimenko',k:'Comet',el:[3.457,.64989,3.8719,36.33,22.15,73.57],jd:2460000.5,d:4,comet:1,
   f:"A two-lobed comet about 4 km across. ESA's Rosetta orbited it from 2014 to 2016, and its lander Philae made the first landing on a comet in November 2014."},
  {n:'Arrokoth',k:'Kuiper belt object',el:[44.231,.0378,2.45,159.045,183.861,315.242],jd:2461000.5,d:36,sc:[1.6,.9,.7],
-  f:"A 36 km snowman-shaped world of two lobes that gently stuck together. New Horizons flew past it on 1 January 2019, the farthest object ever explored up close."}];
+  f:"A 36 km snowman-shaped world of two lobes that gently stuck together. New Horizons flew past it on 1 January 2019, the farthest object ever explored up close."},
+ // Flown past on the way somewhere else (elements: JPL Horizons, epoch 2027-01-01 TDB)
+ {n:'Gaspra',k:'Main-belt asteroid',el:[2.20935,0.17401,4.1048,252.9503,129.9571,174.8308],jd:2461406.5,d:12.2,sc:[1.5,0.85,0.75],flyby:1,
+  f:"An 18 km long, potato-shaped stony asteroid. NASA's Galileo flew past it in October 1991 on its way to Jupiter: the first close-up pictures of an asteroid."},
+ {n:'Ida',k:'Main-belt asteroid',el:[2.86142,0.04624,1.1300,323.5324,112.3044,92.4917],jd:2461406.5,d:31.4,sc:[1.9,0.8,0.6],flyby:1,
+  f:"A 60 km long asteroid. Galileo flew past it in August 1993 and found Dactyl, a 1.4 km moon: the first moon ever found around an asteroid."},
+ {n:'Mathilde',k:'Main-belt asteroid',el:[2.64725,0.26436,6.7403,179.4902,157.5395,320.7054],jd:2461406.5,d:52.8,sc:[1.2,0.95,0.9],flyby:1,
+  f:"A very dark, 53 km asteroid covered in giant craters. NEAR Shoemaker flew past it in June 1997 on the way to Eros. It is so light for its size that it must be a loose pile of rubble."},
+ {n:'Lutetia',k:'Main-belt asteroid',el:[2.43457,0.16477,3.0643,80.8375,249.8479,352.2500],jd:2461406.5,d:98,sc:[1.2,1,0.75],flyby:1,
+  f:"A 100 km asteroid that ESA's Rosetta flew past in July 2010, on its way to comet 67P. Its surface is old and battered, with landslides and deep grooves."},
+ {n:'Steins',k:'Main-belt asteroid',el:[2.36337,0.14685,9.9243,55.2931,251.4086,331.3214],jd:2461406.5,d:5.2,sc:[1.2,1,0.8],flyby:1,
+  f:"A 5 km, cut-diamond-shaped asteroid that Rosetta flew past in September 2008. A 2 km crater sits at one end."},
+ {n:'Toutatis',k:'Near-Earth asteroid',el:[2.54315,0.62452,0.4481,125.3603,277.8635,175.5976],jd:2461406.5,d:2.45,sc:[1.9,0.95,0.8],flyby:1,
+  f:"A 4.75 km long, slowly tumbling near-Earth asteroid shaped like two lumps stuck together. China's Chang'e 2 photographed it up close in December 2012."},
+ {n:'Dinkinesh',k:'Main-belt asteroid',el:[2.19119,0.11268,2.0934,21.3432,66.7667,92.3369],jd:2461406.5,d:0.79,flyby:1,
+  f:"A 790 m asteroid that NASA's Lucy flew past in November 2023. Lucy found it has a moon, Selam, which is itself two small balls touching: the first contact-binary moon known."},
+ {n:'Donaldjohanson',k:'Main-belt asteroid',el:[2.38394,0.18681,4.4247,262.7729,212.9134,202.9760],jd:2461406.5,d:3.9,sc:[2,0.7,0.6],flyby:1,
+  f:"An 8 km long asteroid shaped like two cones joined end to end. Lucy flew past it in April 2025 on the way to Jupiter's Trojan asteroids. It is named after Donald Johanson, who found the 'Lucy' fossil."}];

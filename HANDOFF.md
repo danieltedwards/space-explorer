@@ -225,6 +225,8 @@ Run 80 (faint-rings, spx-v114): Jupiter's main ring (1.72-1.81 RJ) and Neptune's
 
 Run 81 (photo-caption, spx-v115): saved photos get a caption (photo.js captioned()/captionLines(): object · system, real distance from its star via sunAU, light-years from Earth for real stars, date); 'Caption off/on' button, spx_phcap 'on'/'off' (core load() treats false as missing, so store strings). Regression sweep clean: tour, tours, dsearch, home, goals, daily, time, orbits, shadowplay.
 
+Run 82 (flyby-asteroids, spx-v116): 8 asteroids photographed by passing spacecraft added to visited-data.js (Gaspra, Ida, Mathilde, Lutetia, Steins, Toutatis, Dinkinesh, Donaldjohanson; Horizons elements at 2027-01-01 TDB, flyby:1) with scan sheets, goal 'Flyby album' (33 goals). Sol now 89 objects. Fix in realdist.js: SQ-placed Sol objects (not the 8 planets) undo 270*sqrt(AU) exactly instead of the planet ring table (Toutatis read 4.45 AU, beyond its aphelion).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
