@@ -1,4 +1,4 @@
-// Earth's sky calendar: the next solstice or equinox, and the next eclipses.
+// Earth's sky calendar: the next solstice or equinox, Earth's closest and farthest points from the Sun, and the next eclipses.
 // Solstices and equinoxes: Meeus, Astronomical Algorithms, table 27.a (mean instants, years 2000-3000; within about
 // an hour, so the date is right). Eclipses: NASA / Wikipedia lists of 21st-century solar and lunar eclipses (UTC dates).
 const SEASONS=[['March equinox',[2451623.80984,365242.37404,.05169,-.00411,-.00057]],['June solstice',[2451716.56767,365241.62603,.00325,.00888,-.0003]],
@@ -26,4 +26,11 @@ const ECL=[['2027-02-06','solar','Annular','7 min 51 s','Chile, Argentina and th
 // The next eclipse of any kind, and the next total ones (where those differ).
 function nextEclipses(now=new Date()){const day0=+now-864e5,up=ECL.filter(e=>+e.d>=day0);if(!up.length)return[];
  const out=[up[0]];for(const k of ['solar','lunar']){const t=up.find(e=>e.k===k&&e.t==='Total');if(t&&!out.includes(t))out.push(t)}return out}
-export {nextSeason,nextEclipses};
+// Earth's closest and farthest points from the Sun: Meeus ch. 38 with his Earth corrections (the Moon's pull
+// shifts them by up to a day; good to a few hours, so the date is right).
+function apsis(k){const D=Math.PI/180,s=x=>Math.sin(x*D),ap=k%1!==0,JDE=2451547.507+365.2596358*k+1.56e-8*k*k;
+ const A1=328.41+132.788585*k,A2=316.13+584.903153*k,A3=346.2+450.380738*k,A4=136.95+659.306737*k,A5=249.52+329.653368*k;
+ return jdDate(JDE+(ap?-1.352*s(A1)+.061*s(A2)+.062*s(A3)+.029*s(A4)+.031*s(A5):1.278*s(A1)-.055*s(A2)-.091*s(A3)-.056*s(A4)-.045*s(A5)))}
+function nextApsis(now=new Date()){const day0=new Date(now);day0.setHours(0,0,0,0);let k=Math.floor((now.getFullYear()-2000.01)*.99997)-1;
+ for(let i=0;i<8;i++,k+=.5){const d=apsis(k);if(d>=day0){const peri=k%1===0;return{peri,d,km:peri?147.1:152.1}}}}
+export {nextSeason,nextEclipses,nextApsis};

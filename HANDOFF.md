@@ -217,6 +217,8 @@ Run 76 (real-speed, spx-v110): system speed readout uses the real scale where th
 
 Run 77 (nearby-stars, spx-v111): the Directory button (B) also works in galaxy flight as 'Nearby stars' (renderGal in directory.js): nearest 20 real stars, nearest 12 with known planets (planet + temperate counts), nearest 6 landmarks, live ly distances; picking one sets the autopilot. Search filters the list only.
 
+Run 78 (perihelion, spx-v112): Sol Directory's Tonight's sky gets Earth's next perihelion/aphelion (nextApsis in skycal.js, Meeus ch. 38 + Earth corrections; checked 2025-2028 dates) with distance and a 'seasons come from the tilt' note.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
