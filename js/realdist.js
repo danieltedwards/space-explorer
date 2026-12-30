@@ -40,7 +40,8 @@ function realOf(bd,out){
  const p=bd.obj.getWorldPosition(c);
  if(bd.ex&&bd.ex.a>0){const r=p.length();return r>0?out.copy(p).multiplyScalar(bd.ex.a/r):out.set(0,0,0)}
  if(sol()&&SOL.includes(bd.name)){const q=planetPos(bd.name,solDate());const r=p.length();return q&&r>0?out.copy(p).multiplyScalar(Math.hypot(...q)/r):realAt(p,out)}
- return out.copy(realAt(p,out))}
+ // placed at 270*sqrt(AU) (comets, asteroids, dwarf planets, spacecraft): undo exactly, not through the ring table
+ {const r=p.length();return r<1e-9?out.set(0,0,0):out.copy(p).multiplyScalar(r/(AU*AU))}}
 // the body the ship is close to (its planet, if it is a moon), or null in open space
 let aT=-1,aB=null;const anchor=()=>{const t=performance.now();if(t-aT>100){aT=t;aB=findAnchor()}return aB};
 function findAnchor(){let best=null,bd=1e9;for(const x of S.bodies){if(x.sun)continue;const d=x.obj.getWorldPosition(a).distanceTo(ship.position)-x.r;if(d<bd){bd=d;best=x}}

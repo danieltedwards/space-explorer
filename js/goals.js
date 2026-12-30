@@ -40,6 +40,7 @@ const GOALS=[
  ['shadow','Shadow play','Near Jupiter, watch one of its big moons cast a shadow on the planet, or slip into Jupiter\'s shadow. Tip: speed up time in Sol.',()=>!!S.shadowSeen],
  ['galileo',"Galileo's moons",'Scan Io, Europa, Ganymede and Callisto, the four big moons of Jupiter that Galileo found with his small telescope in 1610.',()=>GAL.every(has)],
  ['oceans','Ocean worlds','Scan Europa, Ganymede, Enceladus and Titan, moons with good evidence of liquid water oceans under their icy crusts.',()=>OCEAN.every(has)],
+ ['flybys','Flyby album','Scan the 8 asteroids spacecraft photographed while flying past: Gaspra, Ida, Mathilde, Lutetia, Steins, Toutatis, Dinkinesh and Donaldjohanson.',()=>FLYBY.every(has)],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
@@ -54,7 +55,8 @@ const cnt=list=>list.filter(has).length;
 let METH=null;const methN=()=>{METH??=new Map(NEAR.flatMap(R=>R[4].filter(p=>p[7]).map(p=>[p[0],p[7]])));const got=new Set();for(const k of scans){if(!k.startsWith('mw:r'))continue;const m=METH.get(k.slice(k.lastIndexOf(':')+1));if(m)got.add(m)}return got.size};
 let TEMP=null;const tempN=()=>{TEMP??=new Set(NEAR.flatMap(R=>R[4].filter(isTemperate).map(p=>p[0])));let n=0;for(const k of scans){const i=k.lastIndexOf(':');if(k.startsWith('mw:r')&&TEMP.has(k.slice(i+1)))n++}return n};
 const GAL=['Io','Europa','Ganymede','Callisto'],OCEAN=['Europa','Ganymede','Enceladus','Titan'];
-const PROG={galileo:()=>[cnt(GAL),4],oceans:()=>[cnt(OCEAN),4],planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
+const FLYBY=['Gaspra','Ida','Mathilde','Lutetia','Steins','Toutatis','Dinkinesh','Donaldjohanson'];
+const PROG={flybys:()=>[cnt(FLYBY),8],galileo:()=>[cnt(GAL),4],oceans:()=>[cnt(OCEAN),4],planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
  samples:()=>[cnt(['Bennu','Ryugu','Itokawa']),3],themes:()=>[S.toursDone||0,3],quiz:()=>[S.quizBest||0,10],craft:()=>[cnt(CRAFT),6],comets:()=>[cnt(COMETS),8],
  interstellar:()=>[cnt(ALIENS),3],temperate:()=>[tempN(),3],methods:()=>[methN(),5],scan100:()=>[scans.size,100]};
 function has(n){for(const k of scans)if(k.endsWith(':'+n))return true;return false}
