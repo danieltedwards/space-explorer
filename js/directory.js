@@ -38,7 +38,7 @@ const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
 function tonight(L){const k=skyTonight(),box=document.createElement('div');box.id='dirSky';
  const h=document.createElement('h3');h.textContent="Tonight's sky from Earth";box.append(h);
  const line=(t,lab)=>{const p=document.createElement('p');if(lab){const b=document.createElement('b');b.textContent=lab+' ';p.append(b)}p.append(t);box.append(p);return p};
- line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.full&&k.moon.lit<99?' · full on '+fmtD(k.moon.full):''),'Moon');
+ line(k.moon.ph+', '+k.moon.lit+'% lit'+(k.moon.next?' · '+k.moon.next.n.replace(' moon','').toLowerCase()+' '+fmtD(k.moon.next.d):'')+(k.moon.full&&k.moon.lit<99?' · full '+fmtD(k.moon.full):''),'Moon');
  for(const pl of k.planets){const p=line(pl.when,'');const a=document.createElement('button');a.className='skyp'+(pl.vis?'':' dim');a.textContent=pl.n;
   a.addEventListener('click',()=>{const b=S.bodies.find(x=>x.name===pl.n);if(b)go(b)});p.prepend(a,' ')}
  // Jupiter's big moons as binoculars or a small telescope show them tonight: east on the left, west on the right.

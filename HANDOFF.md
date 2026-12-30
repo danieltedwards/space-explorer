@@ -219,6 +219,8 @@ Run 77 (nearby-stars, spx-v111): the Directory button (B) also works in galaxy f
 
 Run 78 (perihelion, spx-v112): Sol Directory's Tonight's sky gets Earth's next perihelion/aphelion (nextApsis in skycal.js, Meeus ch. 38 + Earth corrections; checked 2025-2028 dates) with distance and a 'seasons come from the tilt' note.
 
+Run 79 (moon-phase, spx-v113): Moon phase names fixed (phaseOf in solar.js: new/quarter/full only within 12 degrees, about a day; was ±22.5 degrees, so 'Last quarter' showed at 59% lit). Tonight's sky adds the next new moon or quarter with its date (skyTonight moon.next).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

@@ -247,6 +247,10 @@ function aurora(E){const R=E.r,g=new T.Group();
 // The Moon sits at its real place around Earth today (low-precision lunar theory, good to about a degree),
 // moving at its real rate, so its phase seen from Earth is tonight's phase. Its card names the phase.
 const PHASES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+// Phase name from the Moon's angle past the Sun: new, quarters and full only within about a day of the exact
+// moment (12 degrees, as almanacs use them); crescent or gibbous in between.
+const MAIN4=['New moon','First quarter','Full moon','Last quarter'];
+function phaseOf(el){const d=el*180/Math.PI,k=Math.round(d/90)%4;if(Math.abs(d-Math.round(d/90)*90)<=12)return MAIN4[k];return PHASES[2*Math.floor(d/90)+1]}
 function moonNow(date){const d=(date-Date.UTC(2000,0,1,12))/864e5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*D2R,F=(93.272+13.22935*d)*D2R;
  return{lon:(L+6.289*Math.sin(M))*D2R,lat:5.128*Math.sin(F)*D2R}}
 // Real rates for the time-speed control (js/timewarp.js): planet days and moon months (sidereal, in Earth days; minus =
@@ -277,7 +281,7 @@ function syncNow(list){const E=list.find(b=>b.name==='Earth');if(E&&E.body){cons
 function realMoon(list){const m=list.find(b=>b.name==='The Moon'),E=list.find(b=>b.name==='Earth');if(!m||!m.moon||!E)return;
  const now=new Date(),{lon}=moonNow(now),q=planetPos('Earth',now),sunLon=Math.atan2(-q[1],-q[0]);
  m.moon.a=lon;m.moon.s=2*Math.PI/(27.32*86400);
- const el=((lon-sunLon)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ const el=((lon-sunLon)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),lit=Math.round((1-Math.cos(el))/2*100),ph=phaseOf(el);
  const days=Math.round((el/(2*Math.PI))*29.53*10)/10;
  m.fact+=' Tonight it is a '+ph.toLowerCase()+(/moon$/i.test(ph)?'':' moon')+', '+lit+'% lit ('+days+' days since new moon). It sits where it really is around Earth right now.';
  m.phase={name:ph,lit}}
@@ -310,10 +314,12 @@ function skyTonight(now=new Date()){const E=planetPos('Earth',now),sun=Math.atan
  for(const n of NAKED){const q=planetPos(n,now),g=[q[0]-E[0],q[1]-E[1]],d=wrap(Math.atan2(g[1],g[0])-sun),el=Math.abs(d)*180/Math.PI;
   const min=n==='Mercury'?18:n==='Venus'?15:20;if(el<min){up.push({n,when:'hidden in the Sun\'s glare',el,vis:false});continue}
   up.push({n,el,vis:true,when:el>145?'up all night':d>0?'evening sky, '+(el>90?'high after dark':'in the west after sunset'):'morning sky, '+(el>90?'high before dawn':'in the east before sunrise')})}
- const el=moonEl(now),lit=Math.round((1-Math.cos(el))/2*100),ph=PHASES[Math.round(el/(Math.PI/4))%8];
+ const el=moonEl(now),lit=Math.round((1-Math.cos(el))/2*100),ph=phaseOf(el);
  let full=null,prev=el;for(let h=6;h<24*31;h+=6){const t=new Date(+now+h*36e5),e=moonEl(t);if(prev<Math.PI&&e>=Math.PI){full=t;break}prev=e}
+ // the next new moon or quarter (full has its own line): the next 90-degree mark ahead of now
+ let next=null;{const q=Math.floor(el/(Math.PI/2))+1,tgt=q*Math.PI/2,n=MAIN4[q%4];if(n!=='Full moon'){let p=el;for(let h=3;h<24*10;h+=3){const t=new Date(+now+h*36e5);let e=moonEl(t);if(e<p-1)e+=2*Math.PI;if(e>=tgt){next={n,d:t};break}p=e}}}
  const y=now.getFullYear(),pk=MAJOR.map(([n,m,dd,zhr])=>{let d=new Date(y,m-1,dd);if(d<now-2*864e5)d=new Date(y+1,m-1,dd);return{n,d,zhr}}).sort((a,b)=>a.d-b.d)[0];
- return{planets:up,moon:{ph,lit,full},shower:pk}}
+ return{planets:up,moon:{ph,lit,full,next},shower:pk}}
 // distance of a Sol moon from its planet's center in km (real orbit size), 0 if unknown
 const MOON_KM={'The Moon':384400,Io:421700,Europa:671100,Ganymede:1070400,Callisto:1882700};
 const moonKm=n=>MOON_KM[n]||(MOON_EPH[n]?Math.hypot(...MOON_EPH[n]):0);
