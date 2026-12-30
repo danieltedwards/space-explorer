@@ -53,15 +53,15 @@ void main(){vec3 q=vP*vec3(2.2,4.2,2.2)+uSeed;q.x+=fbm(q*1.3)*1.2;float a=smooth
 const atmMat=(col,str)=>new T.ShaderMaterial({uniforms:{uSun:sunU(),uCol:{value:new T.Color(...col)},uS:{value:str}},vertexShader:VS,transparent:true,depthWrite:false,blending:ADD,fragmentShader:`uniform vec3 uSun,uCol;uniform float uS;varying vec3 vP,vWN,vWP;
 void main(){${LIGHT}float a=pow(1.-max(dot(N,V),0.),2.6)*smoothstep(-.3,.35,ndl)*uS*.5;gl_FragColor=vec4(uCol*a,1.);}`});
 // Rings. uPR: planet radius; uCen: planet centre (world); uSat 1 = Saturn's C/B/A rings with the Cassini division and Encke gap.
-const ringMat=(col,ri,ro,seed,pr,sat)=>new T.ShaderMaterial({uniforms:{uCol:{value:new T.Color(...col)},uIn:{value:ri},uOut:{value:ro},uSeed:{value:seed%31},uPR:{value:pr},uSat:{value:sat?1:0},uCen:{value:new V3()}},transparent:true,depthWrite:false,side:T.DoubleSide,
+const ringMat=(col,ri,ro,seed,pr,sat,op=1)=>new T.ShaderMaterial({uniforms:{uOp:{value:op},uCol:{value:new T.Color(...col)},uIn:{value:ri},uOut:{value:ro},uSeed:{value:seed%31},uPR:{value:pr},uSat:{value:sat?1:0},uCen:{value:new V3()}},transparent:true,depthWrite:false,side:T.DoubleSide,
  vertexShader:`varying float vR;varying vec3 vWP;void main(){vR=length(position.xy);vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform vec3 uCol,uCen;uniform float uIn,uOut,uSeed,uPR,uSat;varying float vR;varying vec3 vWP;${NOISE}
+ fragmentShader:`uniform vec3 uCol,uCen;uniform float uIn,uOut,uSeed,uPR,uSat,uOp;varying float vR;varying vec3 vWP;${NOISE}
 void main(){float t=(vR-uIn)/(uOut-uIn);float n=n3(vec3(t*70.,uSeed,0.))*.6+n3(vec3(t*14.,uSeed,3.))*.4,g=n3(vec3(t*90.,uSeed,7.));float a;vec3 c=uCol*(.8+.4*n);
  if(uSat>.5){float x=vR/uPR;a=x<1.53?.22*smoothstep(1.24,1.3,x):x<1.95?.85+.15*n:x<2.03?.05:.72*(1.-.95*smoothstep(.012,0.,abs(x-2.215)));a*=smoothstep(2.3,2.27,x)*(.8+.35*g);
   c=x<1.53?uCol*vec3(.62,.56,.5):x<1.95?uCol*(.92+.16*g):uCol*vec3(.82,.8,.78)*(.9+.2*g);}
  else{a=(.25+.75*n)*smoothstep(0.,.06,t)*smoothstep(1.,.88,t);a*=1.-.85*smoothstep(.025,0.,abs(t-.62));}
  vec3 dir=normalize(-vWP),oc=uCen-vWP;float tc=dot(oc,dir),d2=dot(oc,oc)-tc*tc;float sh=tc>0.?smoothstep(uPR*uPR*.9,uPR*uPR*1.05,d2):1.;
- gl_FragColor=vec4(c*(.12+.7*sh),min(1.,a)*.92);}`});
+ gl_FragColor=vec4(c*(.12+.7*sh),min(1.,a)*.92*uOp);}`});
 // Star surface: limb darkening (the edge is cooler and dimmer, I = 0.4 + 0.6*mu^0.7 roughly as on the Sun), boiling granulation,
 // and a few sunspots with penumbras in the mid-latitude bands where sunspots form. Kept near the bloom threshold so the disc
 // shows detail up close (within about 5 radii; it brightens back to a dazzle from 12 radii out); the glow sprites around the star still give the dazzle.

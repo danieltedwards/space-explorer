@@ -221,6 +221,8 @@ Run 78 (perihelion, spx-v112): Sol Directory's Tonight's sky gets Earth's next p
 
 Run 79 (moon-phase, spx-v113): Moon phase names fixed (phaseOf in solar.js: new/quarter/full only within 12 degrees, about a day; was ±22.5 degrees, so 'Last quarter' showed at 59% lit). Tonight's sky adds the next new moon or quarter with its date (skyTonight moon.next).
 
+Run 80 (faint-rings, spx-v114): Jupiter's main ring (1.72-1.81 RJ) and Neptune's rings (2.1-2.56 RN) as faint dusty rings; ringMat takes an opacity (ring[3]); faint rings cast no globe shadow.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
