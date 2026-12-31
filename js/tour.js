@@ -16,7 +16,7 @@ const P=new V3(),near=b=>b.obj.getWorldPosition(P).distanceTo(ship.position)-b.r
 const SOL_STOPS=['Mercury','Venus','Earth','The Moon','James Webb Space Telescope','Mars','Ceres','Jupiter','Io','Europa','Saturn','Enceladus','Titan','Uranus','Miranda','Neptune','Triton','Pluto'];
 // Themed tours in Sol: [id, title, stops]. Stops missing from the scene are skipped.
 const THEMES=[
- ['craft','Spacecraft at work',['SOHO','James Webb Space Telescope','Euclid','Parker Solar Probe','Europa Clipper','JUICE','Hera','Psyche spacecraft','Lucy','New Horizons','Voyager 2','Voyager 1']],
+ ['craft','Spacecraft at work',['SOHO','James Webb Space Telescope','Euclid','Parker Solar Probe','BepiColombo','Europa Clipper','JUICE','Hera','OSIRIS-APEX','Hayabusa2','Psyche spacecraft','Lucy','New Horizons','Voyager 2','Voyager 1']],
  ['small','Comets and asteroids',['2P/Encke','3200 Phaethon','Apophis','Bennu','Ryugu','Itokawa','Eros','Didymos and Dimorphos','Vesta','Psyche','67P/Churyumov-Gerasimenko','1P/Halley','3I/ATLAS','2I/Borisov',"1I/'Oumuamua"]],
  ['dwarf','Dwarf planets',['Ceres','Pluto','Charon','Haumea','Makemake','Quaoar','Orcus','Gonggong','Eris','Arrokoth','Sedna']]];
 const toursDone=new Set(load('spx_tours',[]));S.toursDone=toursDone.size;
