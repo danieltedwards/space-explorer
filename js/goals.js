@@ -1,6 +1,7 @@
 // Explorer goals: real things to see and do, ticked off automatically and saved (spx_goals).
 // A toast shows each one as it is reached; "Goals" on the start / help screen lists them all.
-import {$,load,save} from './core.js';
+import {$,T,V3,load,save} from './core.js';
+import {ship} from './ship.js';
 import {S} from './state.js';
 import {scans} from './scan.js';
 import {isTemperate} from './systems.js';
@@ -41,6 +42,8 @@ const GOALS=[
  ['galileo',"Galileo's moons",'Scan Io, Europa, Ganymede and Callisto, the four big moons of Jupiter that Galileo found with his small telescope in 1610.',()=>GAL.every(has)],
  ['oceans','Ocean worlds','Scan Europa, Ganymede, Enceladus and Titan, moons with good evidence of liquid water oceans under their icy crusts.',()=>OCEAN.every(has)],
  ['flybys','Flyby album','Scan the 8 asteroids spacecraft photographed while flying past: Gaspra, Ida, Mathilde, Lutetia, Steins, Toutatis, Dinkinesh and Donaldjohanson.',()=>FLYBY.every(has)],
+ ['handfly','Stick pilot','Take the stick from the autopilot and fly yourself the rest of the way to where it was taking you (follow the amber arrow).',()=>!!S.handFlown],
+ ['poles','Polar flyover','Fly over Saturn\'s north pole to see its six-sided storm, as Cassini did, and over one of Jupiter\'s poles to see its rings of cyclones, as Juno did.',()=>poles.has('Saturn')&&poles.has('Jupiter')],
  ['scan100','Cartographer','Scan 100 objects.',()=>scans.size>=100],
  ['solall','Home turf','Scan every object in Sol, our solar system.',()=>S.mode==='system'&&!!S.curSys&&S.curSys.sol&&S.bodies.length>0&&S.bodies.every(b=>has(b.name))]];
 // Helpers for the goals above.
@@ -56,11 +59,18 @@ let METH=null;const methN=()=>{METH??=new Map(NEAR.flatMap(R=>R[4].filter(p=>p[7
 let TEMP=null;const tempN=()=>{TEMP??=new Set(NEAR.flatMap(R=>R[4].filter(isTemperate).map(p=>p[0])));let n=0;for(const k of scans){const i=k.lastIndexOf(':');if(k.startsWith('mw:r')&&TEMP.has(k.slice(i+1)))n++}return n};
 const GAL=['Io','Europa','Ganymede','Callisto'],OCEAN=['Europa','Ganymede','Enceladus','Titan'];
 const FLYBY=['Gaspra','Ida','Mathilde','Lutetia','Steins','Toutatis','Dinkinesh','Donaldjohanson'];
-const PROG={flybys:()=>[cnt(FLYBY),8],galileo:()=>[cnt(GAL),4],oceans:()=>[cnt(OCEAN),4],planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
+const PROG={poles:()=>[poles.size,2],flybys:()=>[cnt(FLYBY),8],galileo:()=>[cnt(GAL),4],oceans:()=>[cnt(OCEAN),4],planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
  samples:()=>[cnt(['Bennu','Ryugu','Itokawa']),3],themes:()=>[S.toursDone||0,3],quiz:()=>[S.quizBest||0,10],craft:()=>[cnt(CRAFT),6],comets:()=>[cnt(COMETS),8],
  interstellar:()=>[cnt(ALIENS),3],temperate:()=>[tempN(),3],methods:()=>[methN(),5],scan100:()=>[scans.size,100]};
 function has(n){for(const k of scans)if(k.endsWith(':'+n))return true;return false}
 const visits=new Set(load('spx_visits',[]));
+// Polar flyover: within 30 degrees of the pole (Saturn's north; either of Jupiter's) and within 6 radii of the planet.
+const poles=new Set(load('spx_poles',[]));const _q=new T.Quaternion(),_p=new V3(),_d=new V3();
+function poleCheck(){const b=S.nearBody;if(S.mode!=='system'||!S.curSys||!S.curSys.sol||!b||!['Jupiter','Saturn'].includes(b.name)||poles.has(b.name))return;
+ let m=null;b.obj.traverse(o=>{if(!m&&o.material&&o.material.uniforms&&o.material.uniforms.uSpot)m=o});if(!m)return;
+ const c=b.obj.getWorldPosition(_p);_d.copy(ship.position).sub(c);const r=_d.length();if(r>b.r*6)return;_d.divideScalar(r);
+ const up=new V3(0,1,0).applyQuaternion(m.getWorldQuaternion(_q)),k=_d.dot(up);
+ if(k>.866||(b.name==='Jupiter'&&k<-.866)){poles.add(b.name);save('spx_poles',[...poles])}}
 const done=new Set(load('spx_goals',[]));
 const toast=document.createElement('div');toast.id='goalT';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
 // list screen, styled like the credits screen
@@ -81,7 +91,7 @@ function check(){if(!S.started||S.trans)return;for(const [id,t,,f] of GOALS){if(
 let last=performance.now(),acc=0;
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;if(acc>.5){acc=0;
   if(S.mode==='system'&&S.curSys&&!S.trans&&!visits.has(S.curSys.name)){visits.add(S.curSys.name);save('spx_visits',[...visits])}
-  check()}
+  poleCheck();check()}
  if(tt>0){tt-=dt;if(tt<=0)toast.classList.remove('on')}
  else if(tq.length){toast.textContent='★ Goal reached: '+tq.shift()+'  ·  '+done.size+' of '+GOALS.length;toast.classList.add('on');tt=4;sfx('goal')}}
 requestAnimationFrame(tick);

@@ -231,6 +231,8 @@ Run 83 (waypoint-arrow, spx-v117): js/waypoint.js edge arrow (#wpA) to the autop
 
 Run 84 (polar-storms, spx-v118): planetMat uSpot is now a code (1 Jupiter: Great Red Spot + bluish polar caps with Juno's cyclone clusters, 8 around 1 at ~83N and 6 around 1 at ~84S; 2 Saturn: Cassini's north-pole hexagon at 78N with jet edge and polar vortex). Scan rows 'Poles' (Jupiter) and 'North pole' (Saturn). Both poles sit near the terminator in real lighting (Jupiter tilt 3 deg; Saturn's north is heading into winter), so they show dimly. Test /tmp/scripts/poles-test.js; poles-lit.js forces light from above for checking.
 
+Run 85 (pilot-goals, spx-v119): goals 'Stick pilot' (S.handFlown, set in waypoint.js check() when you reach the waypoint yourself) and 'Polar flyover' (poleCheck in goals.js: within 30 deg of Saturn's north pole / either Jupiter pole and 6 radii; spx_poles, progress bar). 35 goals. Test /tmp/scripts/pilot-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

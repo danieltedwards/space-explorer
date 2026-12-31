@@ -20,8 +20,8 @@ const pv=new V3(),tmp=new V3();
 const tgtOf=t=>t&&(t.sys||t.body);
 // Is the waypoint still worth showing? Drop it once you arrive or it's no longer in this place.
 function check(){const w=S.wp;if(!w)return;
- if(w.body&&(S.mode!=='system'||!S.bodies.includes(w.body)||S.nearBody===w.body))S.wp=null;
- else if(w.sys&&(S.mode!=='galaxy'||S.nearSys===w.sys))S.wp=null}
+ if(w.body&&(S.mode!=='system'||!S.bodies.includes(w.body)||S.nearBody===w.body)){if(S.nearBody===w.body)S.handFlown=true;S.wp=null}
+ else if(w.sys&&(S.mode!=='galaxy'||S.nearSys===w.sys)){if(S.nearSys===w.sys)S.handFlown=true;S.wp=null}}
 function distTxt(t){if(t.sys){const ly=t.sys.pos.distanceTo(ship.position)*S.lyU;return (ly<10?ly.toFixed(1):Math.round(ly).toLocaleString())+' ly'}return fmtAU(realAU(t.body))}
 let fr=0;
 function wpTick(cam,W,H,hudTop){check();const t=S.lock||S.wp,o=tgtOf(t);
