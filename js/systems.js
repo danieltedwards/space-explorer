@@ -162,7 +162,7 @@ function buildSystem(s){if(s.lm)return buildLandmark(s);const grp=new T.Group(),
  S.sysEdge=Math.max(defs[defs.length-1].orbit*1.25,list.filter(b=>b.sun).reduce((m,b)=>Math.max(m,b.obj.position.length()*1.3),0));if(s.sol){S.sysEdge=Math.max(S.sysEdge,addSol(grp,list)+150);for(const it of list)if(it.moon&&it.moon.p.userData.poleQ)it.moon.q=it.moon.p.userData.poleQ/* moons circle in their planet's equator */}
  // Shadows (main.js loop fills uOcc each frame): a planet takes its four biggest moons, a moon takes its planet.
  const hasOcc=b=>b.body&&b.body.material.uniforms&&b.body.material.uniforms.uOcc;
- for(const it of list)if(!it.moon&&hasOcc(it)){const ms=list.filter(m=>m.moon&&m.moon.p===it.obj).sort((a,b)=>b.r-a.r).slice(0,4);if(ms.length)it.occ=ms;
+ for(const it of list)if(!it.moon&&hasOcc(it)){const ms=list.filter(m=>m.moon&&!m.craft&&m.moon.p===it.obj).sort((a,b)=>b.r-a.r).slice(0,4);if(ms.length)it.occ=ms;
   for(const m of list)if(m.moon&&m.moon.p===it.obj&&hasOcc(m))m.occ=[it]}
  return{grp,list,start,look:fp}}
 // A known planet with an Earth-like temperature (equilibrium 180 to 310 K, roughly -90 to 40 °C) that is probably rocky

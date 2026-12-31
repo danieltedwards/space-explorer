@@ -159,7 +159,8 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
   const body=probe(.45);body.lookAt(new V3());pg.add(body);
   // the probe's colors are set for the dim outer solar system; this close to the Sun they would blow out under bloom
   body.traverse(m=>{if(m.isMesh&&m.material.color){m.material=m.material.clone();m.material.color.multiplyScalar(.18*Math.min(1,q[0]**2+q[1]**2+q[2]**2))}});
-  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0,el:c.at?null:[a,e,i,O,w]};todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
+  const it={name:c.n,type:c.k,fact:c.f,obj:pg,r:.6,craft:true,spin:0,el:c.at?null:[a,e,i,O,w]};
+  if(c.orb){const t=list.find(b=>b.name===c.at);if(t)it.moon={p:t.obj,a:1,s:2*Math.PI/(c.orb[1]*3600),d:c.orb[0],real:1}}todayComet(it,q);list.push(it);far=Math.max(far,pg.position.length())}
  // Meteor shower dust streams along the parents' real orbits, and a marker where Earth crosses each one.
  const now=new Date();
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
