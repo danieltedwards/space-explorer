@@ -235,6 +235,8 @@ Run 85 (pilot-goals, spx-v119): goals 'Stick pilot' (S.handFlown, set in waypoin
 
 Run 86 (more-spacecraft, spx-v120): cruise-data.js adds BepiColombo (at:'Mercury', new orb:[d,hours] field makes it circle Mercury like a moon via it.moon; craft excluded from planet shadow casters in systems.js), OSIRIS-APEX and Hayabusa2 (Horizons elements 2027-01-01). Scan sheets for all three. Sol 92 objects. Test /tmp/scripts/craft2-test.js.
 
+Run 87 (tour-new-craft, spx-v121): regression sweep clean (12 suites: tour, tours, dsearch, home, goals, daily, time, orbits, look, photo, tail, shadowplay; logs /tmp/sweep2). Spacecraft tour now 15 stops (BepiColombo, OSIRIS-APEX, Hayabusa2 added).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
