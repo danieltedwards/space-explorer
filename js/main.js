@@ -51,6 +51,7 @@ import {CAM_BACK,SHIP_G,SHIP_S,AU,S,camQ,fwd,off,pv,st,tmp,tmp3,v2} from './stat
 import {sysFact,sysType} from './systems.js';
 import {enterGalaxy,enterSystem,leaveSystem} from './world.js';
 import {LP,assignLabels} from './labels.js';
+import {wpTick} from './waypoint.js';
 import {fmtAU,realAU,scaleHere} from './realdist.js';
 import {fly,move} from './flight.js';
 import {drawMap} from './universe-map.js';
@@ -125,6 +126,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else if(out&&!S.lock){S.actState='leave';act.textContent='Leave this '+(S.curSys.lm?'area':'system')+K('leave')}
   else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+apLeft()+' · cancel'+K('lock')}
   else if(S.cand){S.actState='lock';act.textContent=(S.mode==='galaxy'?'Lock on ':'Fly to ')+S.cand.name+K('lock')}
+  else if(S.wp){S.actState='resume';act.textContent='Autopilot to '+(S.wp.sys||S.wp.body).name+K('lock')}
   act.style.display=S.actState?'block':'none';
   // In the galaxy, how long a real probe would take: Voyager 1 cruises at about 17 km/s, 3.6 AU a year, so ~17,600 years per light-year.
   {const e=S.apEta,on=S.mode==='galaxy'&&S.lock&&e&&e.lock===S.lock&&e.x*S.lyU>.05;apV.style.display=on?'block':'none';if(on){const y=e.x*S.lyU*17600,r=y<1e4?Math.round(y/100)*100:y<1e6?Math.round(y/1e3)*1e3:Math.round(y/1e5)*1e5,t='Voyager 1 would need '+r.toLocaleString()+' years for this trip';if(apV.textContent!==t)apV.textContent=t}}
@@ -144,6 +146,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(!l.item.tg&&placed.some(r=>x<r[2]+6&&x2>r[0]-6&&y<r[3]+3&&y2>r[1]-3))vis=false;else{placed.push([x,y,x2,y2]);if(l.item.sys)hl.push(l.item.sys.gi)}}
   l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(p.x*.5+.5)*W-5}px,${(-p.y*.5+.5)*H-9}px)`}
  if(S.homeStar)S.homeStar(W,H,hudTop);
+ wpTick(cam,W,H,hudTop);
  const sg=S.mode==='galaxy'&&S.galRoot&&S.galRoot.userData.sysGeo,hk=hl.join();if(sg&&hk!==lastHl){const a=sg.attributes.hl.array;a.fill(0);for(const i of hl)a[i]=1;sg.attributes.hl.needsUpdate=true;lastHl=hk}
  if(frame%4===0){const v=S.trans?I*(S.mode==='galaxy'?2e4:600):st.speed;if(S.mode==='galaxy')$('spdv').textContent=Math.round(v*S.lyU).toLocaleString();else{
    // real speed where you are (see scaleHere in realdist.js): times light speed, or km/s when slower than a tenth of it

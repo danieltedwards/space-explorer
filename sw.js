@@ -1,4 +1,4 @@
-const C='spx-v116';
+const C='spx-v117';
 const ASSETS=[
  './',
  './index.html',
@@ -12,7 +12,7 @@ const ASSETS=[
  './js/galaxy.js',
  './js/input.js',
  './js/keybinds.js',
- './js/labels.js','./js/realdist.js',
+ './js/labels.js','./js/realdist.js','./js/waypoint.js',
  './js/main.js',
  './js/milkyway.js',
  './js/starfield.js',

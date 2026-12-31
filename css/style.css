@@ -31,6 +31,12 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 .bcn{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;color:var(--hud);text-shadow:0 1px 4px #000;display:none;pointer-events:auto;cursor:pointer;padding:8px 10px;margin:-8px -10px}
 .bcn.pl{color:#c4f5d4}.bcn.lm{color:#ffb8f2}.bcn.tgt{color:var(--amber);font-weight:700}
 .bcn::before{content:'';display:inline-block;width:8px;height:8px;border:1.5px solid currentColor;transform:rotate(45deg);margin-right:7px}
+#wpA{position:absolute;left:0;top:0;display:none;align-items:center;gap:2px;z-index:4;margin:-22px 0 0 -70px;width:140px;justify-content:center;pointer-events:none}
+#wpA .wpGo{pointer-events:auto;display:flex;flex-direction:column;align-items:center;background:rgba(10,16,30,.85);border:1px solid rgba(255,190,90,.5);border-radius:12px;padding:4px 10px 5px;color:var(--amber);font:inherit;font-size:12px;cursor:pointer;max-width:130px}
+#wpA .wpGo i{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:13px solid var(--amber);margin:2px 0 3px;filter:drop-shadow(0 0 4px rgba(255,180,80,.7))}
+#wpA .wpGo b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}#wpA .wpGo span{color:var(--dim);font-size:11px;white-space:nowrap}
+#wpA .wpX{pointer-events:auto;align-self:flex-start;background:rgba(10,16,30,.7);border:1px solid rgba(255,255,255,.25);color:var(--hud);border-radius:50%;width:22px;height:22px;padding:0;font-size:14px;line-height:1;cursor:pointer}
+#wpA.ap .wpX{display:none}#wpA.ap .wpGo{cursor:default}
 .bcn span{color:var(--dim);margin-left:6px}.bcn.near{color:var(--amber)}.bcn.tgt::before{background:var(--amber)}
 #pcard{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;width:min(300px,34vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none;pointer-events:none}
 #pcard b{font-size:17px;display:block}#pcard i{font-style:normal;color:var(--hud);font-size:12px}#pcard p{margin:4px 0 0;font-size:13px;color:var(--dim)}
