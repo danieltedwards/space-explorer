@@ -14,13 +14,13 @@ const keys={},clamp=v=>Math.max(-1,Math.min(1,v)),dz=v=>Math.abs(v)<.05?0:Math.s
 const held=a=>binds[a].some(c=>c&&keys[c]),releaseKeys=()=>{for(const k in keys)keys[k]=false};
 let steer=false,mx=innerWidth/2,my=innerHeight/2,tStick={x:0,y:0},tBoost=false;
 function setSteer(on){steer=on;$('ret').style.display=on?'block':'none';cv.style.cursor=on?'none':'crosshair';if(!isTouch)$('hint').textContent=on?'Steering. Click again or press Esc to let go':'Click the screen to take the stick'}
-function doAct(){const a=S.actState;if(a==='enter')startTrans('enter',S.nearSys);else if(a==='leave')startTrans('leave');else if(a==='cancel')setLock(null);else if(a==='lock'&&S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand})}
+function doAct(){const a=S.actState;if(a==='enter')startTrans('enter',S.nearSys);else if(a==='leave')startTrans('leave');else if(a==='cancel')setLock(null);else if(a==='lock'&&S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand});else if(a==='resume'&&S.wp)setLock(S.wp)}
 // Keys go through the bindings in keybinds.js; Esc is fixed. Ignored while the controls screen is open.
 addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||(e.target&&e.target.tagName==='INPUT'))return;keys[e.code]=true;const a=actionOf(e.code);
  if(e.code==='Escape'&&holoKey(e)){}
- else if(e.code==='Escape'){S.mapOpen?toggleMap():S.gOpen?toggleG():S.lock?setLock(null):setSteer(false)}
+ else if(e.code==='Escape'){S.mapOpen?toggleMap():S.gOpen?toggleG():S.lock?setLock(null):S.wp?setLock(null):setSteer(false)}
  else if(a==='gmap'){if(S.mapOpen)toggleMap();toggleG()}else if(a==='umap'){if(S.gOpen)toggleG();toggleMap()}else if(a==='jump'&&S.mapOpen&&S.sel)startTrans('jump',S.sel);else if(a==='warp'&&S.gOpen)warp();
- else if(a==='lock'){if(S.lock)setLock(null);else if(S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand})}
+ else if(a==='lock'){if(S.lock)setLock(null);else if(S.cand)setLock(S.mode==='galaxy'?{sys:S.cand}:{body:S.cand});else if(S.wp)setLock(S.wp)}
  else if(a==='enter'&&S.mode==='galaxy'&&S.nearSys)startTrans('enter',S.nearSys);else if(a==='leave'&&S.mode==='system')startTrans('leave');
  else if(a==='stop')st.thr=0;
  if(e.code.startsWith('Arrow')||e.code==='Space'||(a&&e.code==='Tab'))e.preventDefault()});

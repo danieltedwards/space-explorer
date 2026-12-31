@@ -227,6 +227,8 @@ Run 81 (photo-caption, spx-v115): saved photos get a caption (photo.js captioned
 
 Run 82 (flyby-asteroids, spx-v116): 8 asteroids photographed by passing spacecraft added to visited-data.js (Gaspra, Ida, Mathilde, Lutetia, Steins, Toutatis, Dinkinesh, Donaldjohanson; Horizons elements at 2027-01-01 TDB, flyby:1) with scan sheets, goal 'Flyby album' (33 goals). Sol now 89 objects. Fix in realdist.js: SQ-placed Sol objects (not the 8 planets) undo 270*sqrt(AU) exactly instead of the planet ring table (Toutatis read 4.45 AU, beyond its aphelion).
 
+Run 83 (waypoint-arrow, spx-v117): js/waypoint.js edge arrow (#wpA) to the autopilot target when it's off screen. Taking the stick (flight.js setLock(null,true)) keeps the target as S.wp: arrow + act button 'Autopilot to X' (state 'resume', L key) hand back to autopilot; × or Esc clears; arriving (nearBody/nearSys) or changing place clears. Labels treat S.wp as the target. Bottom-middle placements slide to the side to keep clear of the ship and buttons. Tip 'wp'. Test /tmp/scripts/wp-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
