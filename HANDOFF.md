@@ -233,6 +233,8 @@ Run 84 (polar-storms, spx-v118): planetMat uSpot is now a code (1 Jupiter: Great
 
 Run 85 (pilot-goals, spx-v119): goals 'Stick pilot' (S.handFlown, set in waypoint.js check() when you reach the waypoint yourself) and 'Polar flyover' (poleCheck in goals.js: within 30 deg of Saturn's north pole / either Jupiter pole and 6 radii; spx_poles, progress bar). 35 goals. Test /tmp/scripts/pilot-test.js.
 
+Run 86 (more-spacecraft, spx-v120): cruise-data.js adds BepiColombo (at:'Mercury', new orb:[d,hours] field makes it circle Mercury like a moon via it.moon; craft excluded from planet shadow casters in systems.js), OSIRIS-APEX and Hayabusa2 (Horizons elements 2027-01-01). Scan sheets for all three. Sol 92 objects. Test /tmp/scripts/craft2-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
