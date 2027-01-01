@@ -239,6 +239,8 @@ Run 87 (tour-new-craft, spx-v121): regression sweep clean (12 suites: tour, tour
 
 Run 88 (star-in-our-sky, spx-v122): star scan sheets get 'In our sky' (js/skyspot.js): constellation from IAU boundaries (js/const-bounds.js, built by tools/build-const-bounds.py from d3-celestial; rings unwrapped, polar rings closed through the pole) using the system's galactic xyz -> J2000 RA/Dec, plus apparent magnitude from HYG visual luminosity and distance (naked eye / binoculars / telescope). Checked: Sirius CMa -1.5, Proxima Cen ~10, Vega Lyra 0.0, Canopus Carina -0.6. Test /tmp/scripts/sky-test.js.
 
+Run 89 (map-constellations, spx-v123): star map search takes a constellation name ('orion', 'lyra'): lists what lies inside it (landmarks by their l/b, real stars by galactic xyz; skyspot.js + const-bounds.js), landmarks first then brightest from Earth; matching names still show first ('tau' finds Tau Ceti, then Taurus). Star map card gets the 'In our sky' row. Test /tmp/scripts/mapcon-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
