@@ -124,7 +124,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const act=$('act'),out=S.mode==='system'&&ship.position.length()>S.sysEdge,K=a=>isTouch?'':'  ('+keyLabel(a)+')';S.actState=null;
   if(S.mode==='galaxy'&&S.nearSys&&!S.lock){S.actState='enter';act.textContent=(S.nearSys.lm?'Explore ':'Enter the ')+S.nearSys.name+(S.nearSys.lm?'':' system')+K('enter')}
   else if(out&&!S.lock){S.actState='leave';act.textContent='Leave this '+(S.curSys.lm?'area':'system')+K('leave')}
-  else if(S.lock){S.actState='cancel';act.textContent='Autopilot to '+(S.lock.sys||S.lock.body).name+apLeft()+' · cancel'+K('lock')}
+  else if(S.lock){S.actState='cancel';act.textContent=isTouch?'➜ '+(S.lock.sys||S.lock.body).name+apLeft()+'  ✕':'Autopilot to '+(S.lock.sys||S.lock.body).name+apLeft()+' · cancel'+K('lock')}
   else if(S.cand){S.actState='lock';act.textContent=(S.mode==='galaxy'?'Lock on ':'Fly to ')+S.cand.name+K('lock')}
   else if(S.wp){S.actState='resume';act.textContent='Autopilot to '+(S.wp.sys||S.wp.body).name+K('lock')}
   act.style.display=S.actState?'block':'none';

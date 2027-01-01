@@ -289,3 +289,17 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 @media (max-height:560px){#otd{font-size:12px;margin:-6px 0 8px}}
 #timeB{display:none;pointer-events:auto;margin-top:8px;min-height:32px;padding:0 12px;border-radius:16px;font-size:13px;color:var(--dim)}
 #timeB.on{color:#02121a;background:var(--hud);border-color:var(--hud);font-weight:500}
+/* Layout fixes from a phone overlap check (run 91): the card stops below the top-left HUD (name and Live time); on
+   phones the toasts stack without covering each other and sit right of the card, the card is a little narrower, and the
+   action buttons sit clear of the speed readout. */
+#pcard{max-height:calc(100vh - 150px);overflow:auto}
+.touch #pcard{width:min(260px,30vw);max-height:calc(100vh - 132px)}
+.touch #act,.touch #scanB{bottom:max(74px,calc(env(safe-area-inset-bottom) + 68px));max-width:calc(100vw - 2*(30vw + 40px));overflow:hidden;text-overflow:ellipsis}
+.touch #scanT,.touch #goalT,.touch #dailyT{left:57%;max-width:40vw;font-size:12px;padding:6px 12px;text-align:center}
+.touch #scanT{top:max(56px,calc(env(safe-area-inset-top) + 50px))}
+.touch #goalT{top:max(96px,calc(env(safe-area-inset-top) + 90px))}
+.touch #dailyT{top:max(136px,calc(env(safe-area-inset-top) + 130px))}
+.touch #hint{max-width:calc(100vw - 2*(30vw + 40px));margin:0 auto;font-size:11px;white-space:normal}
+.thr-left.touch #pcard{left:calc(max(14px,env(safe-area-inset-left)) + 20px)}
+.touch .hud.bc .bar{max-width:calc(100vw - 2*(30vw + 40px));margin-left:auto;margin-right:auto}
+.touch #act{font-size:13px;padding:0 14px}
