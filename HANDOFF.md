@@ -241,6 +241,8 @@ Run 88 (star-in-our-sky, spx-v122): star scan sheets get 'In our sky' (js/skyspo
 
 Run 89 (map-constellations, spx-v123): star map search takes a constellation name ('orion', 'lyra'): lists what lies inside it (landmarks by their l/b, real stars by galactic xyz; skyspot.js + const-bounds.js), landmarks first then brightest from Earth; matching names still show first ('tau' finds Tau Ceti, then Taurus). Star map card gets the 'In our sky' row. Test /tmp/scripts/mapcon-test.js.
 
+Run 90 (sky-goals, spx-v124): goals 'Sky tourist' (5 constellations) and 'Zodiac' (all 12), 37 goals. Constellations of visited Milky Way systems in spx_cons (goals.js addCon; older spx_visits counted once the map loads). sysCon moved to skyspot.js (shared with galaxy-map search). Test /tmp/scripts/skygoal-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."

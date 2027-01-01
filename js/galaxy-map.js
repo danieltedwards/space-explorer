@@ -10,7 +10,7 @@ import {ship} from './ship.js';
 import {S} from './state.js';
 import {CLS,isTemperate,sysFact,sysType} from './systems.js';
 import {lightRow,scanInfo} from './scan.js';
-import {skyText,raDec,constOf,appMag} from './skyspot.js';
+import {skyText,appMag,sysCon as conOf} from './skyspot.js';
 import {BOUNDS} from './const-bounds.js';
 import {startTrans} from './world.js';
 import {setLock} from './labels.js';
@@ -148,9 +148,6 @@ q.addEventListener('input',search);
 q.addEventListener('focus',search);q.addEventListener('blur',()=>setTimeout(()=>{if(!q.value.trim()&&document.activeElement!==q)res.style.display='none'},200));
 q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){q.value='';search();q.blur()}else if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}});
 // constellation and brightness from Earth for real systems, worked out once each (skyspot.js)
-// landmarks (Betelgeuse, the Orion Nebula...) use their galactic longitude and latitude
-const lbDir=(l,b)=>{l*=Math.PI/180;b*=Math.PI/180;return [Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)]};
-const conOf=s=>s._con!==undefined?s._con:(s._con=s.real?constOf(...raDec(s.real[2])):s.lm&&s.lm.l!=null&&s.lm.b!=null?constOf(...raDec(lbDir(s.lm.l,s.lm.b))):null);
 const magOf=s=>{if(s._mag===undefined){const m=s.real&&appMag(s.real[3][0][2],s.real[1]);s._mag=m==null?99:m}return s._mag};
 function pickBtn(s,go){const b=document.createElement('button');b.className='pk';const n=document.createElement('b');n.textContent=s.name;const t=document.createElement('span');t.textContent=sysType(s)+' · '+ly(s);b.append(n,t);
  b.addEventListener('click',go);b.addEventListener('pointerenter',()=>{hov=s});b.addEventListener('pointerleave',()=>{if(hov===s)hov=null});return b}

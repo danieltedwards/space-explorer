@@ -15,4 +15,8 @@ function skyText(xyz,L,ly){const c=xyz?constOf(...raDec(xyz)):null,m=appMag(L,ly
  if(m!=null){const s=m<1.5?'one of the brightest stars in the night sky':m<6?'you can see it without a telescope from a dark place':m<9?'you need binoculars':'you need a telescope';
   t+=(t?' ':'')+'About magnitude '+(Math.abs(m)<10?m.toFixed(1):Math.round(m))+': '+s+'.'}
  return t||null}
-export {raDec,constOf,appMag,skyText};
+// The constellation a star-map system lies in, worked out once: real stars by their galactic x, y, z; landmarks
+// (Betelgeuse, the Orion Nebula...) by their galactic longitude and latitude. Null for Sol and other galaxies' objects.
+const lbDir=(l,b)=>{l*=Math.PI/180;b*=Math.PI/180;return [Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)]};
+const sysCon=s=>s._con!==undefined?s._con:(s._con=s.real?constOf(...raDec(s.real[2])):s.lm&&!s.lm.gal&&s.lm.l!=null&&s.lm.b!=null?constOf(...raDec(lbDir(s.lm.l,s.lm.b))):null);
+export {raDec,constOf,appMag,skyText,sysCon};
