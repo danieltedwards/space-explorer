@@ -55,7 +55,7 @@ const OTHER=[['Earth','NASA Blue Marble (day) and Black Marble (city lights), pu
  ['Working spacecraft, Gonggong, Orcus, Varuna, interstellar visitors','Orbital elements from NASA JPL Horizons (December 2026)','https://ssd.jpl.nasa.gov/horizons/'],
  ['Explored small worlds','Orbital elements from the JPL Small-Body Database, as given on Wikipedia','https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html'],
  ['Scan data sheets','NASA planetary and lunar fact sheets and NASA/JPL mission pages, rounded','https://nssdc.gsfc.nasa.gov/planetary/factsheet/'],
- ['Constellation lines','d3-celestial by Olaf Frohn (BSD 3-clause licence)','https://github.com/ofrohn/d3-celestial'],
+ ['Constellation lines and boundaries','d3-celestial by Olaf Frohn (BSD 3-clause licence)','https://github.com/ofrohn/d3-celestial'],
  ['Habitable zone','Kopparapu et al. 2014, conservative limits','https://doi.org/10.1088/2041-8205/787/2/L29'],
  ['Seasons and eclipses','Meeus, Astronomical Algorithms (solstices, equinoxes); NASA eclipse lists',''],
  ['3D engine','three.js r128 (MIT licence)','https://threejs.org/'],['Positions and distances','Rounded published figures (galactic coordinates and distances)','']];
