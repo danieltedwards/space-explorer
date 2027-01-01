@@ -10,6 +10,8 @@ import {ship} from './ship.js';
 import {S} from './state.js';
 import {CLS,isTemperate,sysFact,sysType} from './systems.js';
 import {lightRow,scanInfo} from './scan.js';
+import {skyText,raDec,constOf,appMag} from './skyspot.js';
+import {BOUNDS} from './const-bounds.js';
 import {startTrans} from './world.js';
 import {setLock} from './labels.js';
 import {setSteer} from './input.js';
@@ -131,13 +133,25 @@ function showRecent(){const list=recent.filter(k=>k.startsWith(S.cur.id+'|')).ma
  for(const s of list)res.append(pickBtn(s,()=>{q.blur();res.style.display='none';select(s);focus(s)}));res.style.display='block'}
 function search(){const t=q.value.trim().toLowerCase();res.innerHTML='';if(!t){if(document.activeElement===q)showRecent();else res.style.display='none';return}
  // names first, then type words, so "black hole", "pulsar" or "red dwarf" work too
+ // a constellation's name lists the real stars inside it, brightest (as seen from Earth) first
+ const cn=S.cur.id==='mw'&&t.length>=3?[...new Set(BOUNDS.map(b=>b[0]))].find(n=>n.toLowerCase().startsWith(t)):null;
+ if(cn){const inC=S.systems.filter(s=>(s.real||s.lm)&&conOf(s)===cn).sort((a,b)=>(!!b.lm-!!a.lm)||magOf(a)-magOf(b));const h=document.createElement('div');h.className='none';
+  h.textContent=inC.length?'In '+cn+' on this map: '+inC.length.toLocaleString()+', famous sights and brightest stars first':'No stars in '+cn+' on this map';res.append(h);
+  for(const s of inC.slice(0,8))res.append(pickBtn(s,()=>{q.value='';search();q.blur();select(s);focus(s)}))}
  const sc=s=>{const n=s.name.toLowerCase();return n.startsWith(t)?3:n.includes(t)?2:sysType(s).toLowerCase().includes(t)?1:0};
  const hits=S.systems.filter(s=>sc(s)>0).sort((a,b)=>(sc(b)-sc(a))||(!!b.lm-!!a.lm)||(!!(b.real||b.sol)-!!(a.real||a.sol))||a.name.localeCompare(b.name)).slice(0,8);
- if(!hits.length){const d=document.createElement('div');d.className='none';d.textContent='Nothing by that name in '+S.cur.name;res.append(d)}
+ if(!hits.length&&!cn){const d=document.createElement('div');d.className='none';d.textContent='Nothing by that name in '+S.cur.name;res.append(d)}
+ // names that match come first when a constellation also matches (typing "tau" should still find Tau Ceti)
+ if(cn){const top=hits.filter(s=>sc(s)>=2).slice(0,4);if(top.length){const h=document.createElement('div');h.className='none';h.textContent='Names';res.prepend(h);for(const s of top.reverse())h.after(pickBtn(s,()=>{q.value='';search();q.blur();select(s);focus(s)}))}res.style.display='block';return}
  for(const s of hits)res.append(pickBtn(s,()=>{q.value='';search();q.blur();select(s);focus(s)}));res.style.display='block'}
 q.addEventListener('input',search);
 q.addEventListener('focus',search);q.addEventListener('blur',()=>setTimeout(()=>{if(!q.value.trim()&&document.activeElement!==q)res.style.display='none'},200));
 q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){q.value='';search();q.blur()}else if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}});
+// constellation and brightness from Earth for real systems, worked out once each (skyspot.js)
+// landmarks (Betelgeuse, the Orion Nebula...) use their galactic longitude and latitude
+const lbDir=(l,b)=>{l*=Math.PI/180;b*=Math.PI/180;return [Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)]};
+const conOf=s=>s._con!==undefined?s._con:(s._con=s.real?constOf(...raDec(s.real[2])):s.lm&&s.lm.l!=null&&s.lm.b!=null?constOf(...raDec(lbDir(s.lm.l,s.lm.b))):null);
+const magOf=s=>{if(s._mag===undefined){const m=s.real&&appMag(s.real[3][0][2],s.real[1]);s._mag=m==null?99:m}return s._mag};
 function pickBtn(s,go){const b=document.createElement('button');b.className='pk';const n=document.createElement('b');n.textContent=s.name;const t=document.createElement('span');t.textContent=sysType(s)+' · '+ly(s);b.append(n,t);
  b.addEventListener('click',go);b.addEventListener('pointerenter',()=>{hov=s});b.addEventListener('pointerleave',()=>{if(hov===s)hov=null});return b}
 
@@ -181,6 +195,7 @@ function select(s){sel=s;const i=$('ginfo');if(!s){i.style.display='none';return
  if(s.real){const st=s.real[3];rows.push(['Stars',st.length+' · '+st.map(x=>x[1]).filter(Boolean).slice(0,2).join(', ')],['Known planets',String(s.real[4].length||'none')]);const t=temps(s);if(t.length)rows.push(['Temperate',t.map(p=>p[0]).join(', ')])}
  else if(s.sol)rows.push(['Planets','8, plus dwarf planets and comets']);
  const lyS=s.real?s.real[1]:s.lm&&s.lm.d;if(lyS>0&&S.cur.id==='mw'){const lr=lightRow(lyS);rows.push(['Light we see left',lr[1]])} // from Earth: the starlight reaching us now
+ if(s.real&&S.cur.id==='mw'){const k=skyText(s.real[2],s.real[3][0][2],s.real[1]);if(k)rows.push(['In our sky',k])}
  const si=scanInfo(s);if(si.n)rows.push(['Your scans',si.n+(si.N?' of '+si.N:'')+(si.N&&si.n>=si.N?' · all done':'')]);
  const dl=$('gdl');dl.innerHTML='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
  $('gf').textContent=sysFact(s);$('gWarp').disabled=here;$('gGo').disabled=here}
