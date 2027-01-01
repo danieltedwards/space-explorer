@@ -245,6 +245,8 @@ Run 90 (sky-goals, spx-v124): goals 'Sky tourist' (5 constellations) and 'Zodiac
 
 Run 91 (phone-layout, spx-v125): HUD overlap audit (/tmp/scripts/layout-test.js lists visible HUD pieces whose boxes intersect). Fixes at the end of style.css: card max-height stops below the top-left HUD (desktop card covered Live time); phone: card 30vw, toasts stacked 40px apart right of the card (goal and daily toasts covered each other), act/scan buttons above the speed readout and no wider than the gap beside the card, hint/throttle bar likewise; touch autopilot label '➜ Neptune · 21 AU · 6 s ✕'. Both devices now show no overlaps.
 
+Run 92 (more-showers, spx-v126): js/shower-data.js adds Quadrantids (2003 EH1), Lyrids (Thatcher), Draconids (21P), Taurids (2P/Encke) and Ursids (8P) with Horizons 2027-01-01 elements, merged into SHOWERS in solar.js. earthCrossing falls back to the parent's node nearest 1 AU when the parent no longer crosses Earth's orbit; mk (Earth's longitude at peak) overrides the marker for drifted streams (Taurids). Markers checked against peak solar longitudes. Sol 97 objects. Test /tmp/scripts/shower-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
