@@ -8,7 +8,9 @@ import {atmMat,outlineMat,planetMat} from './shaders.js';
 import {S,tmp} from './state.js';
 import {addCraft,addLagrange,probe} from './spacecraft.js';
 import {stepK} from './gfx.js';
-import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS} from './sol-data.js';
+import {COMETS,DWARFS,PLANET_LON,SB_CLASSES,SHOWERS as SH0} from './sol-data.js';
+import {MORE_SHOWERS} from './shower-data.js';
+const SHOWERS=[...SH0,...MORE_SHOWERS];
 import {VISITED} from './visited-data.js';
 import {MORE_TNO} from './tno-data.js';
 import {MORE_COMETS} from './comet-data.js';
@@ -28,7 +30,10 @@ function keplerH(M,e){let H=Math.asinh(M/e);for(let k=0;k<40;k++)H-=(e*Math.sinh
 function rotEl(el,X,Y){const[,,i,O,w]=el,ci=Math.cos(i*D2R),si=Math.sin(i*D2R),cO=Math.cos(O*D2R),sO=Math.sin(O*D2R),cw=Math.cos(w*D2R),sw=Math.sin(w*D2R);
  return[X*(cw*cO-sw*sO*ci)+Y*(-sw*cO-cw*sO*ci),X*(cw*sO+sw*cO*ci)+Y*(-sw*sO+cw*cO*ci),X*sw*si+Y*cw*si]}
 // Where an orbit crosses 1 AU (Earth's distance), picking the crossing nearer the ascending or descending node.
-function earthCrossing(el,node){const[a,e,i,O,w]=el,p=a*(1-e*e),c=(p-1)/e;if(Math.abs(c)>1)return null;
+function earthCrossing(el,node){const[a,e,i,O,w]=el,p=a*(1-e*e),c=(p-1)/e;
+ // the parent no longer crosses Earth's orbit (e.g. 2003 EH1): mark the stream where its node nearest 1 AU meets Earth's orbit
+ if(Math.abs(c)>1){const ns=[-w*D2R,Math.PI-w*D2R].map(nu=>{const E=2*Math.atan(Math.sqrt((1-e)/(1+e))*Math.tan(nu/2)),q=orbitPos(el,E),r=Math.hypot(...q);return{q,r}}).sort((A,B)=>Math.abs(A.r-1)-Math.abs(B.r-1));
+  const{q,r}=ns[0];return Math.abs(r-1)<.5?q.map(x=>x/r):null}
  const cands=[Math.acos(c),-Math.acos(c)].map(nu=>{const E=2*Math.atan(Math.sqrt((1-e)/(1+e))*Math.tan(nu/2));return{nu,pos:orbitPos(el,E)}});
  const want=node==='desc'?Math.PI:0;cands.sort((A,B)=>{const d=n=>Math.abs(Math.atan2(Math.sin(n.nu+w*D2R-want),Math.cos(n.nu+w*D2R-want)));return node?d(A)-d(B):Math.abs(A.pos[2])-Math.abs(B.pos[2])});return cands[0].pos}
 
@@ -166,10 +171,11 @@ function addSol(grp,list){const r=rng(2000);let far=0;belt(grp);addMoons(grp,lis
  for(const sh of SHOWERS){if(sh.stream!==false){const N=isTouch?700:1400,pos=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),v=new V3();
    for(let i=0;i<N;i++){const E=(r()*2-1)*Math.PI,q=orbitPos(sh.el,E),rr=Math.hypot(...q),j=.012*rr;toGame(q[0]+gauss(r)*j,q[1]+gauss(r)*j,q[2]+gauss(r)*j,v);pos.set([v.x,v.y,v.z],i*3);const b=.35+r()*.4;col.set(sh.col.map(c=>c*b*.8),i*3);sz[i]=.4}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('ac',new T.BufferAttribute(col,3));g.setAttribute('sz',new T.BufferAttribute(sz,1));const p=new T.Points(g,pointsMat());scaleHook(p);grp.add(p)}
-  const x=earthCrossing(sh.el,sh.node);if(!x)continue;const pg=new T.Group();toGame(...x,pg.position);grp.add(pg);
+  // mk: Earth's heliocentric longitude at the peak, for a stream that has drifted away from its parent's orbit
+  const x=sh.mk!=null?[Math.cos(sh.mk*D2R),Math.sin(sh.mk*D2R),0]:earthCrossing(sh.el,sh.node);if(!x)continue;const pg=new T.Group();toGame(...x,pg.position);grp.add(pg);
   const m=new T.SpriteMaterial({map:dotTex,color:new T.Color(...sh.col),transparent:true,opacity:.7,blending:ADD,depthWrite:false}),sp=new T.Sprite(m);sp.scale.set(7,7,1);pg.add(sp);
   const pk=new Date(now.getFullYear(),sh.peak[0]-1,sh.peak[1]),days=Math.round((pk-now)/864e5),mon=pk.toLocaleString(undefined,{month:'long',day:'numeric'});
-  list.push({name:sh.n,type:'Meteor shower stream',fact:'Dust shed by '+sh.parent+'. Earth passes through here around '+mon+' each year, when it gives up to about '+sh.zhr+' meteors an hour.'+(Math.abs(days)<=3?' The peak is happening now!':days>3&&days<45?' Next peak in '+days+' days.':''),obj:pg,r:3})}
+  list.push({name:sh.n,type:'Meteor shower stream',fact:'Dust shed by '+sh.parent+'. Earth passes through here around '+mon+' each year, when it gives up to about '+sh.zhr+' meteors an hour.'+(sh.note?' '+sh.note:'')+(Math.abs(days)<=3?' The peak is happening now!':days>3&&days<45?' Next peak in '+days+' days.':''),obj:pg,r:3})}
  return far}
 
 // Sol's planets sit at their real longitudes today (the belts above are moved forward to match).
