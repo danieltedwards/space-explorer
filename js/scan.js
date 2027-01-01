@@ -10,6 +10,7 @@ import {ship} from './ship.js';
 import {V3} from './core.js';
 import {sfx} from './audio.js';
 import {sunAU} from './realdist.js';
+import {skyText} from './skyspot.js';
 
 const DUR=1.6,scans=new Set(load('spx_scans',[]));
 const btn=document.createElement('button');btn.id='scanB';btn.innerHTML='<span></span><i></i>';document.body.appendChild(btn);
@@ -84,6 +85,8 @@ function starRows(b){const [,sp,L]=b.st,si=specInfo(sp),r=[['Type',b.type]];
  if(L>0)r.push(['Brightness',L>=1?num(L)+' times the Sun':'1/'+Math.round(1/L).toLocaleString()+' of the Sun']);
  if(TEFF[si.c])r.push(['Surface',si.c==='D'?'White dwarf, very hot and tiny':'About '+(Math.round((TEFF[si.c]-273)/100)*100).toLocaleString()+' °C, typical for its type']);
  if(b.ly!=null){r.push(['From Earth',num(b.ly)+' light-years']);r.push(lightRow(b.ly))}
+ // where to look for it from Earth: constellation, and whether you need binoculars or a telescope (skyspot.js)
+ const R=S.curSys&&S.curSys.real,sk=R&&skyText(R[2],L,b.ly);if(sk)r.push(['In our sky',sk]);
  return r}
 function rows(b){if(b.ex)return exoRows(b);if(b.st)return starRows(b);const k=b.sun&&S.curSys&&S.curSys.sol?'Sun':b.name;if(S.curSys&&S.curSys.sol&&SCAN_DATA[k]){const s=sunFrom(b);return s?[...SCAN_DATA[k],s]:SCAN_DATA[k]}if(S.curSys&&S.curSys.lm&&LM_DATA[b.name])return LM_DATA[b.name];
  const r=[['Type',b.type]];
