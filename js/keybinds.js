@@ -21,6 +21,7 @@ const ACTIONS=[
  ['home','Fly home to the Sun',['KeyH',null]],
  ['dir','System directory',['KeyB',null]],
  ['time','Time speed (Sol and real systems)',['KeyY',null]],
+ ['smap','System map (from above)',['KeyO',null]],
  ['enter','Enter system',['KeyE',null]],
  ['leave','Leave system',['KeyX',null]],
  ['gmap','Star map',['KeyM',null]],

@@ -34,6 +34,7 @@ import './daily.js';
 import './quiz.js';
 import './look.js';
 import './directory.js';
+import './sysmap.js';
 import './tips.js';
 import './homestar.js';
 import './timewarp.js';

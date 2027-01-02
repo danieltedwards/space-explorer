@@ -16,10 +16,11 @@ import {nextApsis,nextEclipses,nextSeason} from './skycal.js';
 import {beamStart} from './sunbeam.js';
 import {hzInfo,hzShown,hzToggle} from './hz.js';
 import {isTemperate,sysType} from './systems.js';
+import {smapOpen,smapLabel,smapOnBinds} from './sysmap.js';
 
 const btn=document.createElement('button');btn.id='dirB';btn.setAttribute('aria-haspopup','dialog');document.body.appendChild(btn);
 const pan=document.createElement('section');pan.id='dirP';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Directory');
-pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span><button id="dirNext" title="Fly to the closest object you have not scanned yet">Nearest unscanned →</button></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
+pan.innerHTML='<header><div><b id="dirT"></b><span id="dirS"></span><button id="dirNext" title="Fly to the closest object you have not scanned yet">Nearest unscanned →</button><button id="dirMap" title="See the whole system from above">🗺 Map</button></div><button id="dirX" aria-label="Close directory">✕</button></header><div id="dirF"><input id="dirQ" type="search" placeholder="Find by name or kind" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Find in this system" aria-controls="dirL"></div><div id="dirL"></div>';
 document.body.appendChild(pan);
 for(const el of [btn,pan])for(const e of ['pointerdown','click','wheel','touchstart'])el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
 
@@ -97,7 +98,7 @@ function renderGal(L){const all=S.systems.map(s=>({s,d:lyTo(s)})).sort((a,b)=>a.
    r.append(nm,ty,d);r.addEventListener('click',()=>{close();tourEnd();setLock({sys:s})});L.append(r);
    const row={s,d,r,g,key:norm(s.name+' '+ty.textContent+' '+g)};rows.push(row);hd.rows.push(row)}}
  const none=document.createElement('p');none.id='dirNone';none.textContent='Nothing here matches.';L.append(none);filter();
- $('dirT').textContent='Nearby stars';$('dirS').textContent='Closest to you now · real distances';$('dirNext').style.display='none'}
+ $('dirT').textContent='Nearby stars';$('dirS').textContent='Closest to you now · real distances';$('dirNext').style.display='none';$('dirMap').style.display='none'}
 function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];q.placeholder=gal()?'Filter this list (the star map finds any star)':'Find by name or kind';if(gal()){renderGal(L);return}try{habZone(L)}catch(e){}try{lineup(L)}catch(e){}if(S.curSys&&S.curSys.sol){try{themed(L)}catch(e){}try{tonight(L)}catch(e){}}const by={};for(const b of S.bodies)(by[groupOf(b)]||(by[groupOf(b)]=[])).push(b);
  let n=0;for(const g of ORDER){const list=by[g];if(!list)continue;
   if(g!=='Star'&&g!=='Planets')list.sort((a,b)=>dist(a)-dist(b));
@@ -106,7 +107,7 @@ function render(){const L=$('dirL');L.textContent='';rows=[];heads=[];q.placehol
    const sc=isScanned(b);if(sc)n++;nm.textContent=(sc?'✓ ':'')+b.name;r.classList.toggle('ok',sc);ty.textContent=b.type||'';d.textContent=fmt(dist(b));
    r.append(nm,ty,d);r.title=(b.fact||'').slice(0,200);r.addEventListener('click',()=>go(b));L.append(r);const row={b,d,r,g,key:norm(b.name+' '+(b.type||'')+' '+g+' '+initials(b.name))};rows.push(row);hd.rows.push(row)}}
  const none=document.createElement('p');none.id='dirNone';none.textContent='Nothing here matches.';L.append(none);filter()
- $('dirT').textContent=S.curSys.name;$('dirS').textContent=S.bodies.length+' objects · '+n+' scanned';const nb=$('dirNext');nb.style.display=n<S.bodies.length?'':'none'}
+ $('dirT').textContent=S.curSys.name;$('dirS').textContent=S.bodies.length+' objects · '+n+' scanned';const nb=$('dirNext');nb.style.display=n<S.bodies.length?'':'none';$('dirMap').style.display=''}
 // Search: letters and digits only, so "swift tuttle" finds 109P/Swift-Tuttle and "67p" finds 67P/Churyumov-Gerasimenko.
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'');
 const initials=n=>n.split(/\s+/).length>2?n.split(/\s+/).map(w=>w[0]).join(''):''; // "jwst" finds the James Webb Space Telescope
@@ -129,7 +130,8 @@ let txtG=null;const txt=()=>{txtG=gal();const n=txtG?'Nearby stars':'Directory';
 btn.addEventListener('click',toggle);$('dirX').addEventListener('click',close);
 // Nearest unscanned: the closest object here you have not scanned yet, so finishing a system's catalogue is one tap at a time.
 const nextB=()=>{let best=null,bd=1/0;for(const b of S.bodies){if(isScanned(b))continue;const d=dist(b);if(d<bd){bd=d;best=b}}return best};
-$('dirNext').addEventListener('click',()=>{const b=nextB();if(b)go(b)});onBindsChange(txt);txt();
+$('dirNext').addEventListener('click',()=>{const b=nextB();if(b)go(b)});
+const mapB=$('dirMap');mapB.addEventListener('click',()=>{close();smapOpen()});const mapT=()=>{mapB.textContent=smapLabel()};mapT();smapOnBinds(mapT);onBindsChange(txt);txt();
 addEventListener('keydown',e=>{if(!S.started||S.keysOpen||S.credOpen||(e.target&&e.target.tagName==='INPUT'))return;
  if(open&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
  if(open&&e.key==='/'){e.preventDefault();e.stopImmediatePropagation();q.focus();return}
