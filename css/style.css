@@ -315,3 +315,5 @@ kbd{font:500 11px 'Exo 2',sans-serif;border:1px solid var(--line);border-radius:
 #smX{min-height:30px;padding:0 10px;border-color:var(--line)}
 #smC{flex:1;min-height:0;width:100%;touch-action:none}
 #smH{margin:0;padding:2px 14px 10px;font-size:12px;opacity:.65;text-align:center}
+#smZ{display:flex;gap:6px;align-items:center}#smZ button{min-height:30px;min-width:34px;padding:0 10px;border-color:var(--line)}
+#smIn,#smOut{font-size:17px;line-height:1}
