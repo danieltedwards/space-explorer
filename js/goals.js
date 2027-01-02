@@ -38,6 +38,7 @@ const GOALS=[
  ['interstellar','From another star','Scan all three interstellar visitors: \'Oumuamua, Borisov and 3I/ATLAS.',()=>ALIENS.every(has)],
  ['temperate','Second Earths?','Scan 3 known planets with Earth-like temperatures (Temperate on the star map), such as Proxima Cen b or TRAPPIST-1 e.',()=>tempN()>=3],
  ['methods','Planet hunter','Scan a planet found each of the five ways astronomers find them: wobble (radial velocity), transit, direct imaging, timing and microlensing. AU Mic has three in one system; HR 8799\'s planets were photographed.',()=>methN()>=5],
+ ['glow','Red hot','Scan 3 planets hot enough to glow with their own heat (over 800 K), such as HD 189733 b, WASP-12 b or KELT-9 b, the hottest planet known.',()=>hotN()>=3],
  ['helio','Interstellar space','Fly out of Sol past the heliopause, about 120 AU from the Sun, where Voyager 1 crossed in 2012.',()=>!!S.helioOut],
  ['shadow','Shadow play','Near Jupiter, watch one of its big moons cast a shadow on the planet, or slip into Jupiter\'s shadow. Tip: speed up time in Sol.',()=>!!S.shadowSeen],
  ['galileo',"Galileo's moons",'Scan Io, Europa, Ganymede and Callisto, the four big moons of Jupiter that Galileo found with his small telescope in 1610.',()=>GAL.every(has)],
@@ -59,12 +60,14 @@ const ALIENS=["1I/'Oumuamua",'2I/Borisov','3I/ATLAS'];
 const cnt=list=>list.filter(has).length;
 // Discovery method of every known planet, by name, for the Planet hunter goal.
 let METH=null;const methN=()=>{METH??=new Map(NEAR.flatMap(R=>R[4].filter(p=>p[7]).map(p=>[p[0],p[7]])));const got=new Set();for(const k of scans){if(!k.startsWith('mw:r'))continue;const m=METH.get(k.slice(k.lastIndexOf(':')+1));if(m)got.add(m)}return got.size};
+// Planets whose catalogue temperature is high enough to glow (the heat glow in planetMat), for the Red hot goal.
+let HOT=null;const hotN=()=>{HOT??=new Set(NEAR.flatMap(R=>R[4].filter(p=>p[5]>=800).map(p=>p[0])));let n=0;for(const k of scans){const i=k.lastIndexOf(':');if(k.startsWith('mw:r')&&HOT.has(k.slice(i+1)))n++}return n};
 let TEMP=null;const tempN=()=>{TEMP??=new Set(NEAR.flatMap(R=>R[4].filter(isTemperate).map(p=>p[0])));let n=0;for(const k of scans){const i=k.lastIndexOf(':');if(k.startsWith('mw:r')&&TEMP.has(k.slice(i+1)))n++}return n};
 const GAL=['Io','Europa','Ganymede','Callisto'],OCEAN=['Europa','Ganymede','Enceladus','Titan'];
 const FLYBY=['Gaspra','Ida','Mathilde','Lutetia','Steins','Toutatis','Dinkinesh','Donaldjohanson'];
 const PROG={skytour:()=>[cons.size,5],zodiac:()=>[ZOD.filter(z=>cons.has(z)).length,12],poles:()=>[poles.size,2],flybys:()=>[cnt(FLYBY),8],galileo:()=>[cnt(GAL),4],oceans:()=>[cnt(OCEAN),4],planets:()=>[PLANETS.filter(has).length,8],scan25:()=>[scans.size,25],moons:()=>[cnt(MOONS),12],dwarfs:()=>[cnt(DWARFS),5],hop:()=>[visits.size,10],
  samples:()=>[cnt(['Bennu','Ryugu','Itokawa']),3],themes:()=>[S.toursDone||0,3],quiz:()=>[S.quizBest||0,10],craft:()=>[cnt(CRAFT),6],comets:()=>[cnt(COMETS),8],
- interstellar:()=>[cnt(ALIENS),3],temperate:()=>[tempN(),3],methods:()=>[methN(),5],scan100:()=>[scans.size,100]};
+ interstellar:()=>[cnt(ALIENS),3],temperate:()=>[tempN(),3],methods:()=>[methN(),5],glow:()=>[hotN(),3],scan100:()=>[scans.size,100]};
 function has(n){for(const k of scans)if(k.endsWith(':'+n))return true;return false}
 const visits=new Set(load('spx_visits',[]));
 // Constellations of the Milky Way systems you've visited (spx_cons; older visits are counted the first time the map loads).
