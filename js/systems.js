@@ -105,6 +105,7 @@ function realPlanets(s,sunR){const R=s.real,st=R[3][0],si=specInfo(st[1]),L=st[2
   else{kind=T>900?'lava':T>400?'rocky':T>=180?'rocky':'ice';tn=T>900?'Lava world':T>400?'Hot rocky planet':T>=180?'Rocky planet, temperate zone':'Frozen rocky planet'}
   const pals=kind==='gas'&&T>900?[PAL.gas[0]]:PAL[kind],orbit=Math.max(prev+(Re>6?60:40),a?270*Math.sqrt(a):prev+60);prev=orbit;
   const d={ex:{q,a,aEst:!q[1]&&a!=null,T,tEst:!T0,rEst:!Re0,Re},name,kind,type:{rocky:0,gas:2,icegiant:2,ice:3,lava:4}[kind],orbit,ang:r()*6.283,pal:pals[(r()*pals.length)|0],seed:(r()*1e6)|0,r:Math.max(2.2,Math.min(26,5.3*Re**.6)),tname:tn,band:kind==='icegiant'?.35:1,tilt:(r()-.5)*.3};
+  if(T>750)d.heat=T; // thermal glow in planetMat
   if(kind==='gas'||kind==='icegiant')d.atm=d.pal[2];else if(kind==='lava')d.atm=[1,.4,.15];else if(kind==='rocky'&&T<400&&Re>1)d.atm=[.6,.75,1];
   const f=v=>v<10?v.toFixed(2):Math.round(v).toLocaleString();
   d.fact='Real planet, found '+(yr||'')+(m?' by '+(METHOD[m]||m):'')+'. '+(P?'Orbits in '+f(P)+' days':'Orbit')+(a?' at '+f(a)+' AU':'')+'. About '+f(Re)+' Earth radii'+(T0||a?', around '+Math.round(T-273)+' °C':'')+'. Colors are a guess.';

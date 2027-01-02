@@ -53,6 +53,7 @@ function exoRows(b){const {q,a,aEst,T,tEst,Re,rEst}=b.ex,[,,P,R0,Me,,yr,m,e]=q,r
  if(R0||Me)r.push(['Size',(rG?'Roughly ':'')+num(Re)+' times Earth\'s width'+(rG?' (estimated from its mass)':'')]);
  if(Me)r.push(['Mass',(m==='RV'?'At least ':'')+num(Me)+' Earth masses'+(Me>=100?' ('+num(Me/317.8)+' Jupiters)':'')]);
  r.push(['Temperature',(tEst?'Roughly ':'About ')+Math.round(T-273).toLocaleString()+' °C'+(tEst?' (estimated from its star)':' if it had no air')]);
+ if(T>=800)r.push(['Glow',T<1300?'Hot enough to glow a dull red, like a stove ring':T<2200?'Hot enough to glow orange, like embers':T<3200?'Its day side glows yellow-orange, as hot as a lamp filament':'Its day side glows nearly white, hotter than some stars']);
  const sl=starFrom(a,q[5]);if(sl)r.push(['Its star from here',sl]);
  if(b.ly!=null)r.push(['From Earth',num(b.ly)+' light-years']);
  return r}

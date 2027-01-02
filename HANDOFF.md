@@ -247,6 +247,8 @@ Run 91 (phone-layout, spx-v125): HUD overlap audit (/tmp/scripts/layout-test.js 
 
 Run 92 (more-showers, spx-v126): js/shower-data.js adds Quadrantids (2003 EH1), Lyrids (Thatcher), Draconids (21P), Taurids (2P/Encke) and Ursids (8P) with Horizons 2027-01-01 elements, merged into SHOWERS in solar.js. earthCrossing falls back to the parent's node nearest 1 AU when the parent no longer crosses Earth's orbit; mk (Earth's longitude at peak) overrides the marker for drifted streams (Taurids). Markers checked against peak solar longitudes. Sol 97 objects. Test /tmp/scripts/shower-test.js.
 
+Run 93 (hot-glow, spx-v127): real planets hotter than 750 K glow with their own heat (planetMat uHeat = equilibrium temperature, set as d.heat in realPlanets): dull red near 1,000 K, orange near 2,000 K, yellow-white above 3,000 K, brighter on the day side. Exoplanet scan sheets get a 'Glow' row from 800 K. 134 known planets are over 2,000 K. Test /tmp/scripts/glow-test.js (KELT-9 b, WASP-12 b, HD 189733 b).
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
