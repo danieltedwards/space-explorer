@@ -18,8 +18,8 @@ const TERRA=`vec3 terra(vec3 deep,vec3 shal,vec3 green,float land,float dry,floa
  vec3 c=mix(sea,lc,land);return mix(c,vec3(.86,.9,.95),smoothstep(.955,.975,lat+(v-.5)*.03)*(1.-land));}`;
 // Shared lighting stays below the bloom threshold, so only suns and lava glow. d.map: Earth's real day photo (NASA Blue Marble);
 // d.mask: R water (ocean glint), G city lights (NASA Black Marble).
-function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.map?5:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot||0},uCap:{value:d.cap||0},uFreq:{value:d.bandFreq||1},uTurb:{value:d.turb??1},uMap:{value:d.map||null},uMask:{value:d.mask||null},uOcc:{value:[0,1,2,3].map(()=>new T.Vector4())},uRingN:{value:new V3(0,1,0)},uRingC:{value:new V3()},uRingR:{value:new T.Vector4()}},vertexShader:VS,fragmentShader:`
-uniform vec4 uOcc[4],uRingR;uniform vec3 uRingN,uRingC;uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot,uCap,uFreq,uTurb;uniform sampler2D uMap,uMask;varying vec3 vP,vWN,vWP;varying vec2 vUv;${NOISE}${TERRA}
+function planetMat(d){return new T.ShaderMaterial({uniforms:{uC1:{value:new T.Color(...d.pal[0])},uC2:{value:new T.Color(...d.pal[1])},uC3:{value:new T.Color(...d.pal[2])},uAtm:{value:new T.Color(...(d.atm||[0,0,0]))},uSun:sunU(),uType:{value:d.map?5:d.type},uSeed:{value:d.seed%97},uBand:{value:d.band??1},uSpot:{value:d.spot||0},uHeat:{value:d.heat||0},uCap:{value:d.cap||0},uFreq:{value:d.bandFreq||1},uTurb:{value:d.turb??1},uMap:{value:d.map||null},uMask:{value:d.mask||null},uOcc:{value:[0,1,2,3].map(()=>new T.Vector4())},uRingN:{value:new V3(0,1,0)},uRingC:{value:new V3()},uRingR:{value:new T.Vector4()}},vertexShader:VS,fragmentShader:`
+uniform vec4 uOcc[4],uRingR;uniform vec3 uRingN,uRingC;uniform vec3 uC1,uC2,uC3,uAtm,uSun;uniform float uType,uSeed,uBand,uSpot,uCap,uFreq,uTurb,uHeat;uniform sampler2D uMap,uMask;varying vec3 vP,vWN,vWP;varying vec2 vUv;${NOISE}${TERRA}
 void main(){vec3 col;float emis=0.,wet=0.,city=0.;
  if(uType<.5){float h=fbm(vP*2.2+uSeed),d=fbm(vP*7.+uSeed*2.);col=mix(uC2,uC1,smoothstep(.3,.65,h));col=mix(col,uC3,smoothstep(.55,.75,d)*.6);
   float cn=n3(vP*9.+uSeed);col*=1.-.2*smoothstep(.6,.7,cn)+.12*smoothstep(.54,.6,cn)*(1.-smoothstep(.6,.66,cn));col=mix(col,vec3(.93,.92,.9),smoothstep(.88,.93,abs(vP.y)+(h-.5)*.12)*uCap);}
@@ -62,6 +62,12 @@ void main(){vec3 col;float emis=0.,wet=0.,city=0.;
  dif*=shd;
  vec3 R=reflect(-L,N);float spec=pow(max(dot(R,V),0.),36.)*wet*.4*smoothstep(0.,.3,ndl);
  vec3 c=col*(.05+dif*.92)+uAtm*fr*(.06+.4*smoothstep(-.2,.4,ndl))+vec3(1.,.95,.85)*spec;c+=uC2*emis*1.7;c+=vec3(1.,.72,.38)*city*.6*smoothstep(.02,-.2,ndl);
+ // Heat glow: planets hotter than about 750 K (uHeat = equilibrium temperature) glow with their own thermal light, like a
+ // stove element: dull red near 1,000 K, orange near 2,000 K, yellow-white above 3,000 K. The day side of a close-in planet
+ // is hotter than the night side, so it is brighter there; the night side shows the glow against the dark.
+ if(uHeat>750.){float tl=uHeat*mix(.78,1.12,smoothstep(-.4,.8,ndl))*(.92+.16*fbm(vP*4.+uSeed));
+  vec3 bb=vec3(1.,clamp(pow(max(tl-700.,0.)/3800.,.8),0.,1.)*.9,clamp((tl-2200.)/4000.,0.,1.)*.85);
+  c+=bb*clamp((tl-700.)/2200.,0.,1.)*.8*(.45+.75*dot(col,vec3(.3,.5,.2)));}
  if(uType>4.5){float nt=smoothstep(.05,-.25,ndl);c+=col*vec3(.55,.65,1.)*.16*nt+vec3(1.,.78,.45)*city*.55*nt;} // Earth's night side: moonlit land and city lights stay readable
  gl_FragColor=vec4(c,1.);}`})}
 const cloudMat=seed=>new T.ShaderMaterial({uniforms:{uSun:sunU(),uSeed:{value:seed%53}},vertexShader:VS,transparent:true,depthWrite:false,fragmentShader:`uniform vec3 uSun;uniform float uSeed;varying vec3 vP,vWN,vWP;${NOISE}
