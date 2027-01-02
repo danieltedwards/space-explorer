@@ -253,6 +253,8 @@ Run 94 (red-hot, spx-v128): goal 'Red hot' (scan 3 planets with catalogue temper
 
 Run 95 (system-map, spx-v129): js/sysmap.js top-down map of the current system (key O, action 'smap'; 'Map' button in the Directory header). Canvas overlay #smP: orbit rings, objects by kind, scanned rings, locked target, ship arrow with heading; sqrt-squeezed radius out to 1.35x the farthest planet, farther objects on the rim. Click/tap flies there (setLock). S.smapOpen while open. Test /tmp/scripts/smap-test.js.
 
+Run 96 (map-zoom, spx-v130): system map zoom and pan (sysmap.js zm/panX/panY: wheel, pinch, drag, + − You All buttons, +/- keys; 'You' follows the ship; reset on a new system), small objects get names from 6x zoom; tip 'smap' in tips.js. Test /tmp/scripts/mapzoom-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
