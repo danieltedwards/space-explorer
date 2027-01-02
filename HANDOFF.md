@@ -251,6 +251,8 @@ Run 93 (hot-glow, spx-v127): real planets hotter than 750 K glow with their own 
 
 Run 94 (red-hot, spx-v128): goal 'Red hot' (scan 3 planets with catalogue temperature >= 800 K, hotN() in goals.js, progress bar), pairs with run 93's heat glow. 38 goals. Test /tmp/scripts/redhot-test.js.
 
+Run 95 (system-map, spx-v129): js/sysmap.js top-down map of the current system (key O, action 'smap'; 'Map' button in the Directory header). Canvas overlay #smP: orbit rings, objects by kind, scanned rings, locked target, ship arrow with heading; sqrt-squeezed radius out to 1.35x the farthest planet, farther objects on the rim. Click/tap flies there (setLock). S.smapOpen while open. Test /tmp/scripts/smap-test.js.
+
 11. GitHub repo: `danieltedwards/space-explorer`. Pages serves `main` from the root folder.
 12. **Phase 2:** scanning planets, XP and upgrades (hyperdrive range, scanner tiers), map reveal, and a discovery gallery.
 13. Like No Man's Sky: hyperdrive jump range limits, and possibly "reach the core to go to the next galaxy."
